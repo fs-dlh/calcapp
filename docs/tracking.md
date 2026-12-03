@@ -44,9 +44,9 @@ Rule of the course: **at least one change or one refusal per activity**. A Gate 
 
 | Gate | What GSE-One proposed | My answers to the 3 questions | My change (split, reorder or remove a task) |
 |---|---|---|---|
-| Sprint plan | | | |
+| Sprint plan | 4 tasks · 5 of 10 points — TASK-009 (repo wiring), TASK-001 (trim the date), TASK-004 (ids without `crypto.randomUUID`), TASK-003 (survive a storage failure). Chosen to close the three ways an expense can be lost, plus the repo. The coach argued for 5–6 points rather than the full 10. | Three changes: (1) cut TASK-005 (2 pts) after checking it was already satisfied by the RVW-1 fix — same coverage, not re-bought; (2) declined widening TASK-001 to date integrity at 2 pts, keeping the narrow 1-pt write-path fix; (3) added TASK-004 (1 pt) with its unique-id condition, which retired TASK-012 instead of scheduling it too. |
 
-Tasks in `.gse/plan.yaml`: ___ — complexity points: ___
+Tasks in `.gse/plan.yaml`: 4 — complexity points: 5
 
 ### Exercise — Requirements and design
 
@@ -157,6 +157,11 @@ above are the agent's summary of your intent and are yours to correct.
 | 14 | 2026-12-03 | Learning goals — revisit | Kept the 3, added "reading and improving code" and "the GSE-One method" | Inline explanation of every GSE-One concept, on first use |
 | 15 | 2026-12-03 | Merge the vocabulary rule into `main`? | Yes | The rule now applies in every session |
 | 16 | 2026-12-03 | Keep my answers in this file? | Yes | This log |
+| 17 | 2026-12-03 | Sprint 1 scope: how ambitious? | 5–6 points, must-haves plus one | PLN-001 created at 4 tasks / 6 points, following the coach's argument over the agent's 10-point proposal |
+| 18 | 2026-12-03 | Branch model for every task? | Course convention, no worktrees | `feat/…` / `fix/…` / `test/…` off `main`, `branch-only` — a recorded deviation from GSE's default (DEC-008) |
+| 19 | 2026-12-03 | Approve PLN-001? | Yes, as written | Plan active; requirements is the next step |
+| 20 | 2026-12-03 | What would a 2–3 task demo show? → replan | Drop TASK-005, keep TASK-001 narrow | 4 points; TASK-005 deferred as already covered, RVW-7 marked resolved in the review (DEC-010) |
+| 21 | 2026-12-03 | Which task to add? | TASK-004, with the unique-id condition | 5 points; TASK-012 retired as absorbed rather than scheduled twice (DEC-011) |
 
-**Still to be decided** (the exercise rows above stay blank until then): sprint plan,
-requirements, design, preview, test strategy, review, fix, deliver, capitalise.
+**Still to be decided** (the exercise rows above stay blank until then): requirements,
+design, preview, test strategy, review, fix, deliver, capitalise.

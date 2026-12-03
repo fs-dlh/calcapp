@@ -14,7 +14,7 @@ unvalidated, tests that prove nothing.
 | RVW-4 | MEDIUM | `src/expense.ts` | later | open |
 | RVW-5 | MEDIUM | `src/storage.ts` | later | open |
 | RVW-6 | MEDIUM | `src/pages/AddExpense.tsx` | later | open |
-| RVW-7 | MEDIUM | `tests/storage.test.ts` | later | open |
+| RVW-7 | MEDIUM | `tests/storage.test.ts` | later | resolved — already covered by the RVW-1 fix (`tests/storage.test.ts:35` covers `{}`, `"hello"`, `null`, `42`, `{"expenses": []}`; `:44` covers a mixed list of seven broken rows). The `later` label was never updated after that fix. |
 | RVW-8 | LOW | `tests/money.test.ts` | later | open |
 | RVW-9 | LOW | `tests/App.test.tsx` | later | open |
 | RVW-10 | LOW | `tests/AddExpense.test.tsx` | later | open |
