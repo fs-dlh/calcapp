@@ -113,7 +113,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Acceptance Criteria:**
   1. Given `localStorage.setItem` throws, when the user submits 42.5 / Food / today, then the app
      returns to the dashboard showing the expense **carried in session state** (not re-read from
-     storage) and the message "Not saved — the browser refused to store it."
+     storage), **marked `(not saved)` in the list itself**, and the message
+     "Not saved — the browser refused to store it." The marker is text, not colour or icon alone
+     (REQ-103).
   2. Given that message is shown, then it is exposed as `role="alert"` and carries text (never
      colour alone).
   3. Given `setItem` succeeds, when the user submits, then no warning is present.
