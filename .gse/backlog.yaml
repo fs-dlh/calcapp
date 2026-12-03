@@ -322,3 +322,38 @@ items:
       summary: null
     created: "2026-12-03T13:57:00"
     updated: "2026-12-03T13:57:00"
+
+  - id: TASK-010
+    title: "Record the learner's GSE-One vocabulary rule"
+    description: "The learner is studying the methodology itself and asked that every GSE-One concept used in chat be explained on first use. Recorded as a project convention so it survives sessions and applies to every future agent."
+    artefact_type: doc
+    sprint: null
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: []
+    acceptance_criteria: "AGENTS.md carries the rule, and a fresh session that reads the project applies it without being reminded."
+    status: in-progress
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: ad-hoc
+    origin_ref: quick
+    git:
+      branch: "docs/learn-gse-vocabulary"
+      branch_status: active
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: skipped
+      campaign_ref: null
+      timestamp: "2026-12-03T14:10:00"
+      pass_rate: null
+      code_coverage: null
+      summary: "Documentation-only change; no behaviour to test."
+    created: "2026-12-03T14:10:00"
+    updated: "2026-12-03T14:10:00"

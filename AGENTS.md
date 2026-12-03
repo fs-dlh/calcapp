@@ -50,6 +50,24 @@ built step by step by the learner. Keep changes small and explain them.
    `.env*` files stay out of git (already in `.gitignore`).
 6. Ask before deleting files, rewriting history, or changing the stack or the Dockerfile.
 
+## Communication — the learner is studying GSE-One itself (added 2026-12-03)
+
+In every message, question and proposal:
+
+- **Name the GSE-One concept you are using and explain it in one plain sentence the
+  first time it appears in a session** — Gate, sprint, backlog/task list, artefact,
+  red/green test, review finding, traceability, worktree, merge, sprint freeze.
+  After that first explanation, use the word freely.
+- **Teach the real vocabulary, do not only translate it.** The beginner filter normally
+  hides GSE/agile terms; here, show the plain word *and* the term:
+  "work cycle (GSE-One calls it a *sprint*)".
+- **Keep it to one line inside the flow.** Never a glossary dump, never a lecture, and
+  never let the explanation push the actual answer off the screen.
+- **When a question uses a concept, explain it inside the question**, not in a separate
+  paragraph before it.
+- If the learner asks "what does X mean", answer concretely with an example from this
+  project — not a generic definition.
+
 <!-- GSE-ONE START -->
 <!-- gse-one-version: 0.93.5 -->
 # GSE-One Methodology (opencode edition)
