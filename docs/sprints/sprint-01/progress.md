@@ -8,7 +8,7 @@
 **1 · Setup.** GSE-One was installed but blind — no state, no plan. Now: Full mode, profile, plan.
 
 **2 · Specified.** 6 functional + 4 non-functional requirements · 1 design · 5 screens · 25 decisions
-journaled · 30 commits.
+journaled · 34 commits.
 
 **3 · Caught, before any code.** Five blocking defects — 2 in the requirements, 1 security, 2 UX.
 Including a corrupt-store bug that would have let the next save erase the whole history.
@@ -24,7 +24,7 @@ Including a corrupt-store bug that would have let the next save erase the whole 
 
 ---
 
-## The requirements, in one table
+## The requirements, in two tables
 
 ### Functional — what the app must do
 
@@ -71,4 +71,4 @@ Including a corrupt-store bug that would have let the next save erase the whole 
 
 - *Which five defects?* RVW-101/102 (a requirement contradicting its own metric; a "never collide" rule no test checked), RVW-201 (corrupt store read as empty), RVW-301/302 (an expense added while storage was unreadable had nowhere to appear; the unsaved row died on the next click while the warning blamed reload).
 - *Why no code?* Test strategy is the last gate before building; it hasn't run. Skipping it would have produced code the requirements could not verify.
-- *What is proven?* 41 tests green, 98.63 % coverage, the working tree clean, and 30 commits on `main` — all of it local until `TASK-009` lands.
+- *What is proven?* 41 tests green, 98.63 % coverage, the working tree clean, and 34 commits on `main` — all of it local until `TASK-009` lands.
