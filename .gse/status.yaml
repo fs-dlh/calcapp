@@ -139,7 +139,18 @@ activity_history:
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot: {}               # map TASK-id → status at the end of the last /gse:go or /gse:resume — comparison source for sessions_without_progress
+task_status_snapshot:                  # refreshed 2026-12-03 (first /gse:go after adoption)
+  TASK-001: open
+  TASK-002: open
+  TASK-003: open
+  TASK-004: open
+  TASK-005: open
+  TASK-006: open
+  TASK-007: open
+  TASK-008: open
+  TASK-009: open
+  TASK-010: delivered
+  TASK-011: open
 
 # Review findings counter (used by hooks)
 review_findings_open: 10               # docs/review.md RVW-3..12 still open; RVW-13 refused
