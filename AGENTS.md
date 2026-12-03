@@ -67,6 +67,9 @@ In every message, question and proposal:
   paragraph before it.
 - If the learner asks "what does X mean", answer concretely with an example from this
   project — not a generic definition.
+- **After every Gate, append the answer to `docs/tracking.md`** — the agent-kept
+  decision log at the end of the sheet. The course audit reads that file, and nothing
+  else records what the learner actually chose. Do it at the time, never from memory.
 
 <!-- GSE-ONE START -->
 <!-- gse-one-version: 0.93.5 -->

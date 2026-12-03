@@ -37,8 +37,8 @@ Rule of the course: **at least one change or one refusal per activity**. A Gate 
 
 | Gate | What GSE-One proposed | My answers to the 3 questions | My choice |
 |---|---|---|---|
-| Mode | | | |
-| Commit straight on `main` (guardrail) | | | |
+| Mode | Full — inventory → plan → requirements → design → preview → tests → build → review → fix → deliver → capitalise. Proposed because CalcApp has CI, 41 tests and a container image, which puts it above the "simple app" threshold. | *agent's reading, correct or accept: understood after asking for the Lightweight / Full comparison; cost if wrong is three extra document steps per cycle; no change of mind.* | **Full** |
+| Commit straight on `main` (guardrail) | GSE-One writes its own state on `main` only when every file is record-only (`.gse/`, `.gitignore`); anything else is refused and must go through a branch. | *agent's reading, correct or accept: the guardrail blocked the first attempt because it inspects the repository before the command runs; accepted branch + merge rather than bypassing it.* | Branch + merge |
 
 ### Exercise — Plan the sprint
 
@@ -131,3 +131,32 @@ Copy this sheet once into your mini-project (in its folder, the same command wit
 | 2 | | | |
 | 3 | | | |
 | 4 | | | |
+
+## Decision log kept by the agent (from 2026-12-03)
+
+Written after each Gate so nothing is reconstructed from memory. The exercise
+tables above stay your own reading; this log records the facts — what was put to
+you, what you answered, what followed. Rows marked *agent's reading* in the tables
+above are the agent's summary of your intent and are yours to correct.
+
+| # | Date | Question put to you | Your answer | What followed |
+|---|---|---|---|---|
+| 1 | 2026-12-03 | Which language for chat and documents? | English | All chat and documents in English |
+| 2 | 2026-12-03 | IT expertise | Beginner | One question at a time, plain vocabulary first |
+| 3 | 2026-12-03 | Background | Learning web development | Web-page examples |
+| 4 | 2026-12-03 | Answer length | Balanced | — |
+| 5 | 2026-12-03 | Explanation style | Example first | A concrete case before the rule |
+| 6 | 2026-12-03 | Comfort with formal documents | Can read them | Full-mode documents kept at full precision |
+| 7 | 2026-12-03 | Who decides | Ask me when it matters (collaborative) | Gate on consequential choices, small ones reported |
+| 8 | 2026-12-03 | Learning goals | 5: tests, safe changes, planning, reading code, the method | Coach may offer up to 3 short sessions per cycle |
+| 9 | 2026-12-03 | Tips while working | On | One-line explanation the first time a concept appears |
+| 10 | 2026-12-03 | Emoji | On | Status markers in output |
+| 11 | 2026-12-03 | Your name | Faruk | Display name in pages and documents |
+| 12 | 2026-12-03 | Working mode | Full | Nine steps per cycle (see the Mode row above) |
+| 13 | 2026-12-03 | Add linking labels to the existing documents? | Leave them untouched | `plan.md`, `review.md` and this sheet are not rewritten |
+| 14 | 2026-12-03 | Learning goals — revisit | Kept the 3, added "reading and improving code" and "the GSE-One method" | Inline explanation of every GSE-One concept, on first use |
+| 15 | 2026-12-03 | Merge the vocabulary rule into `main`? | Yes | The rule now applies in every session |
+| 16 | 2026-12-03 | Keep my answers in this file? | Yes | This log |
+
+**Still to be decided** (the exercise rows above stay blank until then): sprint plan,
+requirements, design, preview, test strategy, review, fix, deliver, capitalise.
