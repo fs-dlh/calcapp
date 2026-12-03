@@ -335,26 +335,26 @@ _Consumed by the activity-entry scan; resolution fields stay empty until resolve
   returned by `loadExpenses`/`saveExpenses`, or exceptions caught at the three call sites?
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
+  - status: resolved
   - raised_at: REQ-002
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
+  - resolved_at: "2026-12-03"
+  - resolved_in: DESIGN
+  - answer: "Discriminated Result types on both functions: loadExpenses returns {ok, expenses} | {ok:false, error:'unreadable'}; saveExpenses returns {ok} | {ok:false, error:'unwritable'}. Same shape as the existing ValidationResult; the compiler forces all three call sites."
+  - answered_by: user
+  - confidence: high
   - traces: []
 
 - **OQ-002** — When the store cannot be read, what replaces the list **and the total**: a warning
   above an empty list, a warning above an unavailable total, or a warning replacing both?
   - resolves_in: DESIGN
   - impact: behavioral
-  - status: pending
+  - status: resolved
   - raised_at: REQ-002
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
+  - resolved_at: "2026-12-03"
+  - resolved_in: DESIGN
+  - answer: "The warning replaces both the list and the total. An empty list beside a warning is still the claim 'you have no expenses'."
+  - answered_by: user
+  - confidence: high
   - traces: []
 
 - **OQ-003** — Must generated ids stay unique across sessions (after a reload), or is uniqueness
@@ -375,13 +375,13 @@ _Consumed by the activity-entry scan; resolution fields stay empty until resolve
   or radio buttons? Accessibility and the existing form's layout both bear on it.
   - resolves_in: DESIGN
   - impact: behavioral
-  - status: pending
+  - status: resolved
   - raised_at: REQ-006
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
+  - resolved_at: "2026-12-03"
+  - resolved_in: DESIGN
+  - answer: "Native <select> with six options, matching the Category control."
+  - answered_by: user
+  - confidence: high
   - traces: [REQ-006]
 
 - **OQ-006** — Backward compatibility: treat an absent classification as `once-off` at read time,
@@ -405,11 +405,11 @@ _Consumed by the activity-entry scan; resolution fields stay empty until resolve
   context, or a module store) for REQ-003 AC1 to hold.
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
+  - status: resolved
   - raised_at: REQ-003
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
+  - resolved_at: "2026-12-03"
+  - resolved_in: DESIGN
+  - answer: "React Router location state: navigate('/', { state: { unsaved, warning } }), read with useLocation(). Survives exactly one navigation, dies on reload as REQ-003 AC4 requires."
+  - answered_by: user
+  - confidence: high
   - traces: [REQ-003]

@@ -208,3 +208,80 @@
 - **Rationale:** A quality signal that cannot fail is a decoration. The coverage floor is the highest-value of the three because the test suite is the project's main asset and its slow erosion is invisible.
 - **Consequences:** Now: 8 of 10 points; ~48 kB of payload headroom. 3 months: a dependency or an untested branch fails loudly instead of accruing quietly. Reversible: three config/CI edits.
 - **Traces:** derives_from: [REQ-104, TASK-014] → amends PLN-001
+
+### DEC-016 — Storage failures travel as discriminated Results, not exceptions
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Activity:** /gse:design — resolves OQ-001
+- **Options considered:** A. Result types on both functions · B. Exceptions caught at the three call sites · C. Swallow inside storage · D. Shared error-state module
+- **Chosen:** A
+- **Rationale:** `validateExpense` already returns `{ok:false, field, message} | {ok:true, value}` — Results are the house style, so B would introduce a second paradigm into a 300-line app. REQ-003 AC5 ("nothing written when the store could not be read") is only expressible if the write path can inspect the read's outcome, and the compiler then forces all three call sites. C is excluded outright: it produces green tests and a lying app.
+- **Consequence horizon:**
+  - **Now:** ~8 existing tests adapt; declared contract change under REQ-102 AC1.
+  - **3 months:** every storage call site is checked by `tsc`; a new caller cannot forget.
+  - **1 year:** if the app gains a backend, the same shape generalises to async Results.
+- **Reversibility:** Medium cost — signatures and tests, no data migration.
+- **Review trigger:** if call sites exceed ~6, or async I/O arrives.
+- **Traces:** derives_from [OQ-001, REQ-002, REQ-003]; impacts [DES-001, TASK-003]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-017 — An unreadable store replaces both the list and the total
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Activity:** /gse:design — resolves OQ-002
+- **Options considered:** A. Warning replaces list and total · B. Warning above an empty list · C. Warning above a total marked unavailable
+- **Chosen:** A
+- **Rationale:** an empty list beside a warning is still the statement "you have no expenses", which is the false claim REQ-002 exists to prevent. One state, no partial truths.
+- **Consequence horizon:**
+  - **Now:** the dashboard has three states instead of two.
+  - **3 months:** no code path can render a total it did not read.
+- **Reversibility:** Low cost — one conditional.
+- **Review trigger:** if a cached-read or offline mode is introduced.
+- **Traces:** derives_from [OQ-002, REQ-002]; impacts [DES-005, TASK-003]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-018 — The unsaved expense travels in router location state
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Activity:** /gse:design — resolves OQ-004
+- **Options considered:** A. Router location state · B. React context provider · C. Module-level store
+- **Chosen:** A
+- **Rationale:** REQ-003 AC1 needs the row to survive exactly one navigation; AC4 needs it gone after a reload. Location state gives precisely that lifetime with no new file and no global mutable state. C would leak across tests; B adds a provider for one value.
+- **Consequence horizon:**
+  - **Now:** `Home` merges `location.state.unsaved` into its loaded list.
+  - **3 months:** a single well-known carrier; no hidden global.
+- **Reversibility:** Low cost — swap the carrier without touching storage.
+- **Review trigger:** if a second consumer needs the unsaved expense, or if it must survive a reload.
+- **Traces:** derives_from [OQ-004, REQ-003]; impacts [DES-004, DES-005, TASK-003]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-019 — Native `<select>` for the classification control
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Activity:** /gse:design — resolves OQ-005
+- **Options considered:** A. Native `<select>` · B. Radio group
+- **Chosen:** A
+- **Rationale:** the Category field is already a native `<select>`; six options fit one control; keyboard and screen-reader behaviour come for free. Two control idioms in one form would be a needless inconsistency.
+- **Consequence horizon:**
+  - **Now:** one more field, same pattern.
+  - **3 months:** no custom widget to maintain or test for accessibility.
+- **Reversibility:** Low cost.
+- **Review trigger:** if classifications need descriptions or grouping.
+- **Traces:** derives_from [OQ-005, REQ-006]; impacts [DES-003, TASK-013]
+- **Status:** accepted
+- **Decided by:** user
