@@ -4,7 +4,7 @@ gse:
   sprint: 1
   branch: main
   preview_variant: static
-  status: draft
+  status: approved
   created: "2026-12-03"
   updated: "2026-12-03"
   traces:
@@ -141,8 +141,21 @@ as a walkthrough rather than a screen.
 
 ## UX Notes
 
-_Pending the UX heuristic pass (Nielsen + WCAG AA over the four states)._
+_UX heuristic pass (Nielsen + WCAG AA) was still running when this preview was accepted by the
+learner. Its findings will be appended here and triaged — and the preview reopened if any is HIGH._
 
 ## Inform-tier Decisions
 
-_Filled at activity closure._
+Accepted at closure (default: all as-is; any of these can be promoted later).
+
+- Four **states of the existing screens** rather than a redesign — the cycle changes what the
+  dashboard says, not how it looks.
+- The control is labelled **"Type"**, not "Repeats" — a label never promises repetition the
+  requirements fence out.
+- **ASCII wireframes** rather than rendered images — disposable, diffable in git, no asset pipeline.
+- Sample data (42.50 Food 2026-11-10 / 7.50 Transport 2026-10-31) reused from the existing tests,
+  so the wireframes and the test fixtures describe the same world.
+- State 2 shows **no total at all** rather than a greyed-out one — a dimmed `0.00 €` is still a
+  readable claim.
+- TASK-001 previewed as a **walkthrough** rather than a screen — the fix changes a number, not a
+  layout.

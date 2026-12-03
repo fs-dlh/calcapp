@@ -121,8 +121,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:design"             # design approved (5 components, 6 decisions)
-last_activity_timestamp: "2026-12-03T17:25:00"
+last_activity: "/gse:preview"            # four wireframes approved; UX pass outstanding
+last_activity_timestamp: "2026-12-03T17:55:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -148,6 +148,10 @@ activity_history:
     completed_at: "2026-12-03T15:35:00"
     sprint: 1
     notes: "PLN-001 approved, then replanned twice: TASK-005 dropped (already covered by the RVW-1 fix), TASK-004 added -> 5 pts / 4 tasks."
+  - activity: preview
+    completed_at: "2026-12-03T17:55:00"
+    sprint: 1
+    notes: "Four static wireframes approved. Surfaced an unrequested marker (unsaved row) — REQ-003 AC1 amended. UX heuristic pass outstanding."
   - activity: design
     completed_at: "2026-12-03T17:25:00"
     sprint: 1
