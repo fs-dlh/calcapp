@@ -166,3 +166,17 @@
 - **Rationale:** A requirement that cannot fail for the reason it was written is worse than no requirement: the tests would pass while the defect shipped.
 - **Consequences:** Now: REQ-003 covers three failure paths (add write, delete write, write after unreadable store) plus a session-state carrier — TASK-003 is likely 3 points, not 2, and that re-size is a separate Gate at DESIGN. 3 months: no requirement in this cycle is unverifiable. Reversible: the amendments are viewable in the requirement history (status draft → approved).
 - **Traces:** derives_from: [RVW-101..RVW-112] → amends REQ-001..005, REQ-101..103
+
+### DEC-013 — Recurring classification added to sprint 1 as a label, not as repetition
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** REQ-006 and TASK-013 (2 pts) add a label-only classification — once-off, daily, weekly, monthly, quarterly, yearly — to the expense model, the add form and the dashboard list. The app does **not** create future expenses from it. REQS was reopened to add it; sprint 1 moves from 5 to 7 of 10 points.
+- **Context:** The learner asked, as their first product request, for expenses to be classified as regular (daily/weekly/monthly/quarterly/yearly) or once-off. Two readings were possible: a label on the expense, or an expense that repeats itself. The sentence supports both; a budget tracker's usual motivation for the second is stronger.
+- **Options considered:** 1. Capture for cycle 2 · 2. Label-only in this cycle (chosen) · 3. Auto-repeating now · 4. Discuss what it should do first
+- **Excluded alternative:** Auto-repeating — excluded because it needs 5+ points against 5 remaining, and its real design questions (when an occurrence materialises, how one is edited, skipped or ended) deserve a cycle of their own rather than the margins of a hardening sprint.
+- **Rationale:** The label costs 2 points, fits at 7/10, and satisfies the stated need. The limitation is written into the requirement and the fence so it cannot later be mistaken for a bug.
+- **Consequences:** Now: 7 of 10 points; three tasks share `expense.ts` and `Home.tsx`, so the merge order (001 → 013 → 004 → 003) is load-bearing. 3 months: the app records how often an expense recurs but still requires adding each one — a documented limitation with a named successor feature. Reversible: drop TASK-013 and the sprint returns to 5 points.
+- **Traces:** derives_from: [REQ-006, TASK-013] → amends REQ-006, PLN-001

@@ -15,7 +15,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-008, DEC-009, DEC-010, DEC-011]
-  status: approved
+  status: draft
   created: "2026-12-03"
   updated: "2026-12-03"
 ---
@@ -34,6 +34,7 @@ Four tasks, five functional requirements, three quality requirements.
 | TASK-003 survive a storage failure | REQ-002 (read), REQ-003 (write) |
 | TASK-004 ids without `crypto.randomUUID` | REQ-004 |
 | TASK-009 point the repo at the learner's GitHub | REQ-005 |
+| TASK-013 classify an expense as regular or once-off | REQ-006 |
 | cross-cutting | REQ-101, REQ-102, REQ-103 |
 
 ## Out of scope — deliberate, not forgotten
@@ -49,6 +50,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Error page for unknown paths** (TASK-007) — an `errorElement` does not catch a throw inside a
   submit handler, so it does not serve this cycle's purpose.
 - **Dependency upgrades** (TASK-008) and **deployment** — both out, on the record (DEC-007).
+- **Recurring expenses that create themselves.** REQ-006 classifies — it does not repeat. A
+  monthly expense is still added by hand each month. Auto-generation needs its own design
+  (when it materialises, how one occurrence is edited or skipped) and is deferred to cycle 2.
 - **Any visual design work.** The app stays unstyled this cycle.
 - **Second-tab concurrent writers.** The add flow is read-modify-write, so two tabs can overwrite
   each other's list. Out of scope this cycle: the app is single-user, single-tab by assumption
@@ -163,6 +167,32 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      41 tests pass — the pushed repository is complete, not just present.
 - **Traces:** derives_from (TASK-009) | tested_by (—)
 
+### REQ-006 — An expense is classified as regular or once-off
+
+- **Type:** functional
+- **Actor:** the person adding an expense, and the person reading the dashboard
+- **Capability:** say whether an expense is once-off or regular, and — if regular — over which
+  period (daily, weekly, monthly, quarterly, yearly), and see that classification in the list
+- **Rationale:** the largest entries in a budget are recurring (rent, insurance, subscriptions)
+  and are currently indistinguishable from one-off spending. **This is classification only:** the
+  app does not create future expenses from it (see Out of scope).
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given the add form, when the user submits without touching the new control, then the stored
+     row carries classification `once-off` — the default.
+  2. Given the user selects "Monthly", when they submit 42.5 / Food / today, then the stored row
+     carries classification `monthly`.
+  3. Given the add form, then it offers exactly six choices — once-off, daily, weekly, monthly,
+     quarterly, yearly — and `validateExpense` rejects any other value at input.
+  4. Given a row stored before this change (no classification field) or a row whose classification
+     is not one of the six, when the dashboard renders, then the row is **kept** and treated as
+     `once-off`. Losing an expense over a label is forbidden (REQ-101).
+  5. Given an expense of any classification, when its date falls in the displayed month, then it
+     contributes to the total exactly as before — classification never changes the arithmetic.
+  6. Given the dashboard list, then each row shows its classification in words ("Monthly",
+     "Once-off"), never by colour or icon alone (REQ-103).
+- **Traces:** derives_from (TASK-013) | tested_by (—)
+
 ## Non-Functional Requirements
 
 ### REQ-101 — Data integrity: nothing this build accepts is silently excluded
@@ -222,6 +252,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 | REQ-003 | — | — | draft |
 | REQ-004 | — | — | draft |
 | REQ-005 | — | — | draft |
+| REQ-006 | — | — | draft |
 | REQ-101 | — | — | draft |
 | REQ-102 | — | — | draft |
 | REQ-103 | — | — | draft |
@@ -232,6 +263,7 @@ _ISO 25010-inspired checklist (Step 7)._
 
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
+| Functionality | yes | REQ-001..006 | All six user-facing behaviours of this cycle are named; repetition is fenced out by decision, not omission. |
 | Performance | n/a | — | No constraint is meaningful here: synchronous `localStorage`, single user, tens of rows. Recorded as acceptable, not overlooked. |
 | Security | n/a | — | No accounts, no network, no server. The only exposure is data at rest in the browser, accepted at v0.1 and unchanged. |
 | Reliability | yes | REQ-002, REQ-003, REQ-101 | Failure paths covered on both read and write; recovery is "warn and continue". |
@@ -283,6 +315,33 @@ _Consumed by the activity-entry scan; resolution fields stay empty until resolve
   - answered_by: user
   - confidence: high
   - traces: [REQ-004]
+
+- **OQ-005** — How is the classification control presented — a native `<select>` with six options,
+  or radio buttons? Accessibility and the existing form's layout both bear on it.
+  - resolves_in: DESIGN
+  - impact: behavioral
+  - status: pending
+  - raised_at: REQ-006
+  - resolved_at: ""
+  - resolved_in: ""
+  - answer: ""
+  - answered_by: ""
+  - confidence: ""
+  - traces: [REQ-006]
+
+- **OQ-006** — Backward compatibility: treat an absent classification as `once-off` at read time,
+  or migrate existing rows with a one-off write? Read-time defaulting never risks a rewrite of
+  data that could not be read (REQ-003 AC5); a migration can fail halfway.
+  - resolves_in: DESIGN
+  - impact: architectural
+  - status: pending
+  - raised_at: REQ-006
+  - resolved_at: ""
+  - resolved_in: ""
+  - answer: ""
+  - answered_by: ""
+  - confidence: ""
+  - traces: [REQ-006]
 
 - **OQ-004** — Where does an unsaved expense live between the add page and the dashboard? The
   dashboard re-reads storage on mount, so the row must be carried in session state (router state,

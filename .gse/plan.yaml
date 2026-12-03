@@ -17,19 +17,23 @@ tasks:
     order: 2
     complexity: 1
     branch: "fix/trim-expense-date"
-  - id: TASK-004
+  - id: TASK-013
     order: 3
+    complexity: 2
+    branch: "feat/expense-classification"
+  - id: TASK-004
+    order: 4
     complexity: 1
     branch: "fix/safe-expense-id"
   - id: TASK-003
-    order: 4
+    order: 5
     complexity: 2
     branch: "fix/storage-error-guard"
 
 budget:
-  total: 5                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
+  total: 7                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
   consumed: 0
-  remaining: 5
+  remaining: 7
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -54,6 +58,10 @@ workflow:
 coherence:
   last_evaluated: "2026-12-03T14:55:00"
   scope_changes:
+    - timestamp: "2026-12-03T16:10:00"
+      trigger: user-request
+      description: "TASK-013 added (2 pts, label-only expense classification, REQ-006). REQS reopened for the addition. Ordered third: it shares expense.ts with TASK-001 and Home.tsx with TASK-003, so it must land between them."
+      budget_impact: "+2 pts (5 → 7)"
     - timestamp: "2026-12-03T15:35:00"
       trigger: tactical-replan
       description: "TASK-004 added (1 pt) with the unique-id condition in its acceptance criteria; TASK-012 retired as absorbed. Ordered before TASK-003 because both rewrite AddExpense's submit path."
@@ -75,6 +83,9 @@ risks:
   - description: "Three critical dev-only advisories remain open in the testing toolchain (vitest, @vitest/coverage-v8, cross-spawn)."
     likelihood: medium
     mitigation: "TASK-008 spike in the pool; not deferred silently (DEC-007)."
+  - description: "TASK-013 touches expense.ts (shared with TASK-001) and Home.tsx (shared with TASK-003) — three tasks editing two files."
+    likelihood: medium
+    mitigation: "Sequenced 001 → 013 → 004 → 003; each task's branch merges before the next opens, so conflicts surface at one merge, not three."
   - description: "TASK-004's fallback id must be unique, or Home's delete-by-id removes several rows at once."
     likelihood: low
     mitigation: "Uniqueness written into TASK-004's acceptance criteria (retires TASK-012); the requirement is checked before PRODUCE."
