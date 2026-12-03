@@ -1,0 +1,98 @@
+# Decision Journal
+
+<!-- Append DEC-NNN entries below. Gate/Inform: full format. Auto-tier: logged in decisions-auto.log. -->
+<!-- Target: .gse/decisions.md -->
+<!-- This is the AUTHORITATIVE format — spec §11 and activities reference this template. -->
+
+<!-- Begin DEC entries below this line. Entries are appended chronologically. -->
+
+### DEC-001 — Adopt `main` as the baseline instead of resuming the rehearsal sprint
+
+- **Sprint:** null
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Adopt `main` as a fresh sprint-0 baseline, running HUG first, and leave the "Rehearsal Learner" sprint-1 lineage on its tags.
+- **Context:** `.gse/` held only `registry`; a complete sprint-1 run existed on divergent refs (`p7-start`, `p7-branch/*`) authored by a demo identity. Both paths were technically open — `main` has touched no `src/` file since `v0.1`, so a merge would have applied cleanly.
+- **Options considered:** 1. HUG first, then adopt `main` (chosen) · 2. Adopt with a default profile · 3. Merge `p7-start` and resume at FIX · 4. Discuss
+- **Excluded alternative:** Merge `p7-start` — excluded because its commits are a rehearsal, not the learner's work, and it would hand them a sprint they did not do, carrying 2 tasks stuck in `fixing`, 28 findings and health 6.3.
+- **Rationale:** The course grades the learner's own traversal of the method; a clean baseline plus the open findings in `docs/review.md` preserves every real defect without preserving someone else's answers.
+- **Consequences:** Now: one setup session instead of an instant resume. 3 months: traceability starts from a committed baseline rather than an unexplained divergence. Reversible: the tags remain; nothing was deleted.
+- **Traces:** derives_from: [docs/review.md]
+
+### DEC-002 — Working mode: Full
+
+- **Sprint:** null
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Run the project in Full mode.
+- **Context:** Complexity assessment scored CI/CD as present, 41 existing tests, 20 dependencies and a container image — the Full-mode conditions.
+- **Options considered:** 1. Full (chosen) · 2. Lightweight · 3. Micro · 4. Discuss
+- **Excluded alternative:** Lightweight — excluded as the working mode because it removes the design, preview and review steps, which are exactly the exercises the course records in `docs/tracking.md`.
+- **Rationale:** The learner is enrolled in the course and must produce the graded artefacts; Full is also the only mode where the 13-point pool forces a real selection against the 10-point capacity.
+- **Consequences:** Now: nine steps per cycle. 3 months: every change carries a written reason. Reversible: `/gse:go` can downgrade and scaffold removal, at the cost of the artefacts already produced.
+- **Traces:** derives_from: [docs/tracking.md]
+
+### DEC-003 — Existing documents are not annotated
+
+- **Sprint:** null
+- **Type:** behavioral
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Leave `docs/plan.md`, `docs/review.md` and `docs/tracking.md` unmodified; link them by reference only.
+- **Context:** Adopt mode offers to add traceability frontmatter to pre-existing artefacts.
+- **Options considered:** 1. Leave untouched (chosen) · 2. Label all three · 3. No linking at all
+- **Rationale:** The three files are the learner's own day-2 output and, for the tracking sheet, a course document the trainer reads; rewriting them risks destroying evidence of what the learner actually wrote.
+- **Consequences:** Now: no automated trace from those docs. 3 months: they stay readable as authored. Reversible: labelling can be done later without loss.
+- **Traces:** derives_from: [docs/tracking.md]
+
+### DEC-004 — Explain every GSE-One concept on first use
+
+- **Sprint:** null
+- **Type:** behavioral
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Every GSE-One term is named and explained in one plain sentence the first time it appears in a session, and the learner may add learning goals at any time.
+- **Context:** The learner is studying the methodology itself; the beginner output filter normally hides GSE/agile vocabulary, which would prevent exactly that.
+- **Options considered:** 1. Merge the rule into `main` (chosen) · 2. Keep it on the branch · 3. Reconsider the mode first
+- **Rationale:** A teaching rule that exists only in a conversation dies with the conversation; the project file is read at the start of every session.
+- **Consequences:** Now: slightly longer messages at first mention. 3 months: the learner accumulates the real vocabulary. Reversible: remove the rule from `AGENTS.md`.
+- **Traces:** derives_from: [TASK-010]
+
+### DEC-005 — Gate answers are recorded in `docs/tracking.md`
+
+- **Sprint:** null
+- **Type:** behavioral
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** After each Gate, the learner's answer is appended to the agent-kept log at the end of `docs/tracking.md`.
+- **Context:** The course audit reads the tracking sheet; a decision kept only in chat is invisible to it.
+- **Options considered:** 1. Merge the log into `main` (chosen) · 2. Keep it on the branch · 3. Learner corrects the rows first
+- **Rationale:** The sheet is the only artefact the trainer reads that records what the learner *chose*, as opposed to what the agent produced.
+- **Consequences:** Now: one extra edit per session. 3 months: a complete supervision record. Reversible: the file is plain Markdown.
+- **Traces:** derives_from: [docs/tracking.md]
+
+### DEC-006 — The decision journal lives in `.gse/decisions.md`, the sheet is synced at session end
+
+- **Sprint:** null
+- **Type:** methodology-deviation
+- **Tier:** Inform
+- **Date:** 2026-12-03
+- **Decision:** Gate decisions are appended to `.gse/decisions.md` immediately (a record-only path, committable on `main`), and summarised into `docs/tracking.md` once per practice session rather than once per Gate.
+- **Context:** `docs/tracking.md` is not a record-only path for the protect-`main` guardrail, so every single-row write would need its own branch and its own merge Gate — cost with no benefit.
+- **Rationale:** Splitting the authoritative journal (machine-committable) from its course-facing summary (batched) keeps the guardrail intact and the record complete.
+- **Consequences:** Now: the sheet can lag its journal by one session. 3 months: no drift, since the journal is the source. Reversible.
+- **Traces:** derives_from: [DEC-005]
+
+### DEC-007 — Dependency advisories deferred, not ignored
+
+- **Sprint:** null
+- **Type:** architectural
+- **Tier:** Inform
+- **Date:** 2026-12-03
+- **Decision:** The 3 critical and 1 high dev-only advisories (`vitest`, `@vitest/coverage-v8`, `cross-spawn`, `ws`) are recorded and investigated by TASK-008 rather than upgraded now.
+- **Context:** `AGENTS.md` pins the stack and forbids upgrading without asking; the advisories sit in the testing toolchain, not in code shipped to users.
+- **Rationale:** Upgrading four major versions mid-course risks the 41-test safety net that everything else depends on; measuring the cost first is cheaper than a blind upgrade.
+- **Consequences:** Now: a known exposure confined to the development environment. 3 months: TASK-008 either closes it or produces an accepted-risk record. Reversible.
+- **Traces:** derives_from: [TASK-008]
