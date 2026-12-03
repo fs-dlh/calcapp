@@ -152,3 +152,17 @@
 - **Rationale:** TASK-004's existing acceptance criterion already required a unique id, so it covers most of TASK-012; buying both would repeat the TASK-005 mistake (paying twice for one coverage). Sprint stays well under capacity at 5 points.
 - **Consequences:** Now: 5 of 10 points; one more crash class closed before the demo. 3 months: two of the three ways an expense can be lost are fixed in one cycle. Reversible: a tactical replan can drop it.
 - **Traces:** derives_from: [RVW-6, TASK-012] → retires TASK-012
+
+### DEC-012 — Requirements amended from the REQ-QUALITY pass; REQ-005 verified manually
+
+- **Sprint:** 1
+- **Type:** requirement
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** All eight REQ-QUALITY findings were amended into `reqs.md` rather than accepted as risk; REQ-005 (a repository operation) is verified manually and exempt from REQ→TST coverage at DELIVER.
+- **Context:** The requirements-analyst pass returned 2 HIGH, 5 MEDIUM and 4 LOW findings on a document the agent had just written and declared coherent. Two of the eight were reasoning errors: a metric contradicting its own out-of-scope fence, and a "never collide" capability that no criterion tested. RVW-103 was the most dangerous: the add flow is read-modify-write, so a naive try/catch fix would have written `[newExpense]` over an unreadable history.
+- **Options considered:** 1. Amend all findings before approval (chosen) · 2. Accept HIGH/MEDIUM as documented risk via this DEC · 3. Weaken the unsaved-expense promise · 4. Drop the delete-path and unreadable-store requirements
+- **Excluded alternative:** Accepting the findings as risk — excluded because the two HIGHs are internal contradictions, not trade-offs; an unreachable metric and an untested capability cannot be "accepted", only fixed.
+- **Rationale:** A requirement that cannot fail for the reason it was written is worse than no requirement: the tests would pass while the defect shipped.
+- **Consequences:** Now: REQ-003 covers three failure paths (add write, delete write, write after unreadable store) plus a session-state carrier — TASK-003 is likely 3 points, not 2, and that re-size is a separate Gate at DESIGN. 3 months: no requirement in this cycle is unverifiable. Reversible: the amendments are viewable in the requirement history (status draft → approved).
+- **Traces:** derives_from: [RVW-101..RVW-112] → amends REQ-001..005, REQ-101..103

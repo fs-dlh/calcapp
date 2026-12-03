@@ -44,8 +44,11 @@ workflow:
     - activity: plan
       completed_at: "2026-12-03T14:55:00"
       notes: "PLN-001 created: 4 tasks, 6 points (capacity 10). Selection follows coach advice (5-6 pts) over the agent's earlier 10-pt proposal; two 'could' items and the spike held for sprint 2."
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-03T15:55:00"
+      notes: "8 REQs (5 FR, 3 NFR) approved. REQ-QUALITY pass: 2 HIGH + 5 MEDIUM + 4 LOW findings, all amended — delete-path write, unreadable-store write guard, navigation carrier, total suppression, cross-session id uniqueness. OQ-001/002/004 routed to DESIGN."
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
@@ -80,4 +83,4 @@ risks:
     mitigation: "Sprint scoped to 6 points rather than 10; planned-vs-consumed measured at DELIVER."
 
 created: "2026-12-03T14:55:00"
-updated: "2026-12-03T15:35:00"
+updated: "2026-12-03T15:55:00"

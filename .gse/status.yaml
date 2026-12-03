@@ -4,7 +4,7 @@
 
 gse_version: "0.93.5"                        # filled by /gse:hug from VERSION registry at project init
 current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-001) on 2026-12-03
-current_phase: LC01                    # LC00 | LC01 | LC02 | LC03
+current_phase: LC02                    # first LC02 activity closed: reqs (2026-12-03)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # true between /gse:pause and /gse:resume
@@ -89,6 +89,14 @@ workflow_observations:
     sprint: 0
     summarized: false
   - axis: quality_trends
+    moment: "/gse:reqs REQ-QUALITY pass"
+    observation: "The first draft had two HIGH defects: a metric that contradicted its own out-of-scope fence, and a capability ('never collide') no criterion tested. Both were self-inflicted, not inherited — the analyst caught what the author could not."
+    evidence: "RVW-101, RVW-102 (requirements-analyst); amendments in docs/sprints/sprint-01/reqs.md"
+    severity: info
+    timestamp: "2026-12-03T15:55:00"
+    sprint: 1
+    summarized: false
+  - axis: quality_trends
     moment: "/gse:assess coverage measurement"
     observation: "Coverage 98.63% stmts / 97.56% branches. The single uncovered branch (Home.tsx:21, no-id delete guard) was introduced by the RVW-1 fix and never exercised — a fix that added untested behaviour."
     evidence: "npm run test:coverage; Home.tsx stmts 94.44 / branch 83.33, line 21"
@@ -113,8 +121,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:plan"              # PLN-001 created (draft, awaiting approval)
-last_activity_timestamp: "2026-12-03T14:55:00"
+last_activity: "/gse:reqs"              # requirements approved (8 REQs)
+last_activity_timestamp: "2026-12-03T15:55:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -131,13 +139,19 @@ activity_history:
   - activity: collect
     completed_at: "2026-12-03T14:25:00"
     sprint: 0
-    notes: "Internal inventory: 41 project files (9 src / 8 tests, 298 vs 390 LOC), 0 frontmatter on 4 docs, 0 sprint artefacts, 0 learning notes; deps 3 runtime + 17 dev, 7 outdated; audit 3 critical / 1 high dev-only."
+    notes: "Internal inventory: 41 project files (9 src / 8 tests, 298 vs 390 LOC), 0 frontmatter on 4 docs, 0 sprint artefacts; deps 3 runtime + 17 dev, 7 outdated; audit 3 critical / 1 high dev-only."
   - activity: assess
     completed_at: "2026-12-03T14:35:00"
     sprint: 0
-    notes: "Gap analysis against README+plan product scope and Full-mode obligations: 3 covered, 1 at risk, 2 partial, 2 uncovered. Coverage measured 98.63/97.56/100. One gap became TASK-011 (uncovered delete guard)."
-
-# Stale sprint detection (complexity/session-based, not calendar-based)
+    notes: "Gap analysis against README+plan scope and Full-mode obligations: 3 covered, 1 at risk, 2 partial, 2 uncovered. Coverage 98.63/97.56/100. GAP-04 became TASK-011."
+  - activity: plan
+    completed_at: "2026-12-03T15:35:00"
+    sprint: 1
+    notes: "PLN-001 approved, then replanned twice: TASK-005 dropped (already covered by the RVW-1 fix), TASK-004 added -> 5 pts / 4 tasks."
+  - activity: reqs
+    completed_at: "2026-12-03T15:55:00"
+    sprint: 1
+    notes: "8 REQs approved after a REQ-QUALITY pass (2 HIGH, 5 MEDIUM, 4 LOW, all amended): write path, delete path, unreadable-store guard and navigation carrier now covered."
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
 task_status_snapshot:                  # refreshed 2026-12-03 (first /gse:go after adoption)
   TASK-001: open

@@ -1,0 +1,299 @@
+---
+gse:
+  type: requirement
+  sprint: 1
+  branch: main                           # branch-only strategy (DEC-008) — no integration branch
+  elicitation_summary: >-
+    Learner's decision, in their words: "Keep it, warn clearly." Asked what should happen when a
+    save fails (storage full or blocked), the learner chose to keep the expense visible and warn,
+    rather than refuse the entry — "losing a typed expense is the worse failure". Agent
+    reformulation: the cycle makes the three ways an expense can be lost (padded date, failed
+    write, missing id generator) behave predictably and visibly, and gets the repository onto the
+    learner's own GitHub. Quality expectations surfaced: honesty (a warning must be true), data
+    integrity (nothing accepted may vanish from the total), and no regression of the existing 41
+    tests.
+  traces:
+    derives_from: [PLN-001]
+    decided_by: [DEC-008, DEC-009, DEC-010, DEC-011]
+  status: approved
+  created: "2026-12-03"
+  updated: "2026-12-03"
+---
+
+# Requirements — Sprint 1
+
+> ID convention: REQ-001..REQ-099 functional, REQ-101..REQ-199 non-functional.
+
+## Scope of this cycle
+
+Four tasks, five functional requirements, three quality requirements.
+
+| Task | Requirements |
+|---|---|
+| TASK-001 trim the date | REQ-001 |
+| TASK-003 survive a storage failure | REQ-002 (read), REQ-003 (write) |
+| TASK-004 ids without `crypto.randomUUID` | REQ-004 |
+| TASK-009 point the repo at the learner's GitHub | REQ-005 |
+| cross-cutting | REQ-101, REQ-102, REQ-103 |
+
+## Out of scope — deliberate, not forgotten
+
+This fence exists so the cycle cannot quietly grow. Anything here needs a new decision.
+
+- **Repairing dates stored badly before this fix.** Declined at planning: TASK-001 stays on the
+  write path. A padded date written by an older build is still excluded from the total.
+- **Form-side calendar validation** (TASK-002). The date field is `type="date"`; the browser
+  cannot produce `2026-13-45`.
+- **Duplicate-id migration of existing data.** TASK-012 retired; uniqueness is now a condition at
+  creation (REQ-004).
+- **Error page for unknown paths** (TASK-007) — an `errorElement` does not catch a throw inside a
+  submit handler, so it does not serve this cycle's purpose.
+- **Dependency upgrades** (TASK-008) and **deployment** — both out, on the record (DEC-007).
+- **Any visual design work.** The app stays unstyled this cycle.
+- **Second-tab concurrent writers.** The add flow is read-modify-write, so two tabs can overwrite
+  each other's list. Out of scope this cycle: the app is single-user, single-tab by assumption
+  (RVW-112).
+
+## Functional Requirements
+
+### REQ-001 — A date is stored exactly as it was submitted
+
+- **Type:** functional
+- **Actor:** the person adding an expense
+- **Capability:** store the date without surrounding whitespace
+- **Rationale:** `validateExpense` checks `input.date.trim()` but returns the untrimmed string, so
+  `" 2026-11-10 "` is stored and then silently excluded from the total by `date.slice(0, 7)`.
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given `validateExpense` receives `" 2026-11-10 "` as the date, when it returns `ok`, then
+     `value.date === "2026-11-10"`.
+  2. Given an expense whose date came from a padded input, when it is stored, then the stored
+     `date` has no leading or trailing whitespace.
+  3. Given that stored expense falls in the displayed month, when the dashboard renders, then its
+     amount is included in the total (42.50 € for one Food expense of 42.5).
+- **Traces:** derives_from (TASK-001) | tested_by (—)
+
+### REQ-002 — An unreadable store is reported, in the list and in the total
+
+- **Type:** functional
+- **Actor:** the person opening the dashboard
+- **Capability:** see that saved expenses could not be read
+- **Rationale:** `loadExpenses` calls `localStorage.getItem` unguarded; a blocked or failing store
+  produces a blank screen or a crash, and "No expenses yet" would be a false statement about the
+  user's data. A `0.00 €` total made the same false claim (RVW-105).
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given `localStorage.getItem` throws, when the dashboard renders, then it displays
+     "Could not read your saved expenses." and does **not** display "No expenses yet".
+  2. Given the same condition, then the page still renders and no uncaught exception escapes.
+  3. Given the store reads successfully and contains nothing, then "No expenses yet" and
+     `0.00 €` are shown exactly as before.
+  4. Given the store cannot be read, then no monthly total is rendered, or it is labelled
+     unavailable; `0.00 €` appears only in AC3's readable-and-empty case.
+- **Traces:** derives_from (TASK-003) | tested_by (—)
+
+### REQ-003 — A failed save keeps the expense, says so, and never overwrites what it could not read
+
+- **Type:** functional
+- **Actor:** the person adding or deleting an expense
+- **Capability:** keep the expense in the session when storage refuses the write, be told plainly
+  that it was not saved, and never write over data that could not be read first
+- **Rationale:** `saveExpenses` throws straight out of the submit handler, so the expense is lost
+  and the page breaks. The learner chose "keep it, warn clearly". Three failure paths must be
+  covered, not one: the add write, the delete write, and the write that follows an unreadable
+  store (which would otherwise replace the whole history — RVW-103, RVW-106).
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given `localStorage.setItem` throws, when the user submits 42.5 / Food / today, then the app
+     returns to the dashboard showing the expense **carried in session state** (not re-read from
+     storage) and the message "Not saved — the browser refused to store it."
+  2. Given that message is shown, then it is exposed as `role="alert"` and carries text (never
+     colour alone).
+  3. Given `setItem` succeeds, when the user submits, then no warning is present.
+  4. Given a failed save followed by a reload, then the expense is absent — the warning's claim is
+     literally true.
+  5. Given the store could not be read (REQ-002), when the user submits, then **nothing is
+     written to storage** — no stored row is replaced — and the warning says the expense is kept
+     for this session only.
+  6. Given `setItem` throws during a confirmed delete, then the row stays in the list and a
+     warning states it was not deleted.
+- **Traces:** derives_from (TASK-003) | tested_by (—)
+
+### REQ-004 — Ids are generated without `crypto.randomUUID`, and never collide
+
+- **Type:** functional
+- **Actor:** the person adding an expense
+- **Capability:** add an expense on a page where `crypto.randomUUID` is unavailable, without two
+  stored expenses ever sharing an id — in this session or a later one
+- **Rationale:** `crypto.randomUUID` requires a secure context; over plain HTTP or older Safari it
+  is `undefined` and submit throws. A timestamp or a per-mount counter would satisfy the add and
+  still collide after a reload, and `Home.handleDelete` removes **every** row matching an id.
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given `crypto.randomUUID` is `undefined`, when the user submits a valid expense, then exactly
+     one row is stored, carrying a non-empty string `id`.
+  2. Given the same condition, when two expenses are added one after another, then their ids
+     differ.
+  3. Given two stored expenses with different ids, when one is deleted, then exactly one row
+     disappears and the total drops by exactly that amount.
+  4. Given `crypto.getRandomValues` and `Date.now` stubbed to return the same value on every call,
+     and the store already holding rows, when the module is re-imported (`vi.resetModules`) and a
+     further expense is added, then the new id differs from every stored id.
+- **Metric:** rows in storage sharing an id — target 0.
+- **Traces:** derives_from (TASK-004) | tested_by (—)
+
+### REQ-005 — The work reaches the learner's own repository
+
+- **Type:** functional
+- **Actor:** the learner, and the trainer reading the repository
+- **Capability:** push from `main` to `fs-dlh/calcapp`
+- **Rationale:** `main` tracks `nicolasguelfi/calcapp-starter`, which the learner cannot push to;
+  41 commits exist only on one disk.
+- **Priority:** Must (note: this is a config-type requirement, verified manually — see
+  Verification below)
+- **Verification:** manually — `git push`, `git remote -v`, and a fresh clone (AC1–AC3). Exempt
+  from REQ→TST coverage as an `artefact_type: config` requirement; DELIVER reads this field
+  (RVW-108).
+- **Acceptance Criteria:**
+  1. Given `main` tracks `fs-dlh/calcapp`, when `git push` runs from `main`, then it exits 0 and
+     the remote shows the commit `chore: install GSE-One`.
+  2. Given `origin` still points at the course starter, when the learner pushes, then no push is
+     attempted to `origin`.
+  3. Given a fresh clone of `fs-dlh/calcapp`, when `npm ci` then `npm run test:run` runs, then
+     41 tests pass — the pushed repository is complete, not just present.
+- **Traces:** derives_from (TASK-009) | tested_by (—)
+
+## Non-Functional Requirements
+
+### REQ-101 — Data integrity: nothing this build accepts is silently excluded
+
+- **Type:** non-functional
+- **Metric:** expenses saved through **this build's add flow** that are missing from the list, or
+  from the total of the month they fall in. Rows written by an earlier build whose date carries
+  surrounding whitespace are excluded from this metric by DEC-010 (see Out of scope) — without
+  that scope, the target is unreachable by design (RVW-101).
+- **Target:** zero
+- **Measurement:** a table-driven test asserts, for each accepted expense, that it appears in the
+  rendered list and — when its date falls in the displayed month — contributes to the total, with
+  a frozen clock (`vi.setSystemTime`). Single tab, no concurrent writer (see Out of scope).
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Every expense saved through the add flow appears in the dashboard list.
+  2. Every such expense dated in the current month is included in the total shown.
+- **Traces:** derives_from (TASK-001, TASK-003) | tested_by (—)
+
+### REQ-102 — No regression, no weakened tests
+
+- **Type:** non-functional
+- **Metric:** pre-existing test assertions preserved; lint and coverage state
+- **Baseline at sprint start:** 41 tests, 98.63 % statements / 97.56 % branches / 100 % lines,
+  sole gap `Home.tsx:21` (tracked as TASK-011).
+- **Target:** all 41 pre-existing tests still present and passing; no uncovered line or branch
+  **new to this sprint**; the baseline above not lowered. Any movement is named in the review.
+- **Measurement:** `npm run test:run`, `npm run test:coverage`, `npm run lint`, plus a diff of
+  `tests/` inspected at review. **"Not weakened"** means: a pre-existing assertion may change only
+  where a requirement above explicitly changes the contract, and the commit message must say why.
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. No pre-existing test is deleted or has an assertion removed without a matching requirement.
+  2. `npm run lint` exits 0.
+  3. `npm run test:coverage` reports no uncovered line in `src/` other than ones listed in the
+     review, and no coverage below the baseline above.
+- **Traces:** derives_from (TASK-003, TASK-004) | tested_by (—)
+
+### REQ-103 — Warnings are announced, not merely coloured
+
+- **Type:** non-functional
+- **Metric:** assistive-technology announcement of every new warning
+- **Target:** every new warning is reachable as `role="alert"` with text content
+- **Measurement:** Testing Library `getByRole('alert')` in the tests for REQ-002 and REQ-003.
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Each new warning renders inside an element with `role="alert"`.
+  2. No requirement in this cycle signals state by colour alone.
+- **Traces:** derives_from (TASK-003) | tested_by (—)
+
+## Traceability Matrix
+
+| Req ID  | Design | Tests | Status |
+|---------|--------|-------|--------|
+| REQ-001 | — | — | draft |
+| REQ-002 | — | — | draft |
+| REQ-003 | — | — | draft |
+| REQ-004 | — | — | draft |
+| REQ-005 | — | — | draft |
+| REQ-101 | — | — | draft |
+| REQ-102 | — | — | draft |
+| REQ-103 | — | — | draft |
+
+## Quality Coverage Matrix
+
+_ISO 25010-inspired checklist (Step 7)._
+
+| Quality Dimension | Covered? | Requirements | Gaps / Deferred |
+|-------------------|----------|--------------|-----------------|
+| Performance | n/a | — | No constraint is meaningful here: synchronous `localStorage`, single user, tens of rows. Recorded as acceptable, not overlooked. |
+| Security | n/a | — | No accounts, no network, no server. The only exposure is data at rest in the browser, accepted at v0.1 and unchanged. |
+| Reliability | yes | REQ-002, REQ-003, REQ-101 | Failure paths covered on both read and write; recovery is "warn and continue". |
+| Usability | yes | REQ-003, REQ-103 | Warning wording pinned; announced to assistive tech. |
+| Maintainability | yes | REQ-102 | No weakened tests; lint and coverage targets named. |
+| Accessibility | partial | REQ-103 | Only `role="alert"` is required this cycle; full WCAG target deliberately not claimed. |
+| Compatibility | partial | REQ-004 | The insecure-context case is covered; no browser matrix is defined or claimed. |
+
+## Open Questions
+
+_Consumed by the activity-entry scan; resolution fields stay empty until resolved._
+
+- **OQ-001** — How does a storage failure travel from `storage.ts` to the UI: a `Result` type
+  returned by `loadExpenses`/`saveExpenses`, or exceptions caught at the three call sites?
+  - resolves_in: DESIGN
+  - impact: architectural
+  - status: pending
+  - raised_at: REQ-002
+  - resolved_at: ""
+  - resolved_in: ""
+  - answer: ""
+  - answered_by: ""
+  - confidence: ""
+  - traces: []
+
+- **OQ-002** — When the store cannot be read, what replaces the list **and the total**: a warning
+  above an empty list, a warning above an unavailable total, or a warning replacing both?
+  - resolves_in: DESIGN
+  - impact: behavioral
+  - status: pending
+  - raised_at: REQ-002
+  - resolved_at: ""
+  - resolved_in: ""
+  - answer: ""
+  - answered_by: ""
+  - confidence: ""
+  - traces: []
+
+- **OQ-003** — Must generated ids stay unique across sessions (after a reload), or is uniqueness
+  within a session enough?
+  - resolves_in: DESIGN
+  - impact: architectural
+  - status: resolved
+  - raised_at: REQ-004
+  - resolved_at: "2026-12-03"
+  - resolved_in: REQS
+  - answer: "Unique across sessions. REQ-004 AC4 makes it testable; a timestamp or per-mount
+    counter is therefore not an acceptable fallback."
+  - answered_by: user
+  - confidence: high
+  - traces: [REQ-004]
+
+- **OQ-004** — Where does an unsaved expense live between the add page and the dashboard? The
+  dashboard re-reads storage on mount, so the row must be carried in session state (router state,
+  context, or a module store) for REQ-003 AC1 to hold.
+  - resolves_in: DESIGN
+  - impact: architectural
+  - status: pending
+  - raised_at: REQ-003
+  - resolved_at: ""
+  - resolved_in: ""
+  - answer: ""
+  - answered_by: ""
+  - confidence: ""
+  - traces: [REQ-003]

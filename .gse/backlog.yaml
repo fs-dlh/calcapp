@@ -9,7 +9,7 @@ items:
     description: "RVW-3: expense.ts checks the date trimmed but returns it untrimmed, so \" 2026-11-10 \" is stored and then silently excluded from the monthly total by date.slice(0,7)."
     artefact_type: code
     sprint: 1
-    priority: should
+    priority: must
     complexity: 1
     traces:
       implements: []
@@ -84,7 +84,7 @@ items:
     traces:
       implements: []
       derives_from: []
-    acceptance_criteria: "When storage throws on write, the user sees a message and the app does not crash; when storage throws on read, the dashboard shows an empty state rather than a blank page."
+    acceptance_criteria: "When storage throws on write, the expense stays visible with a warning and no stored row is overwritten; when it throws on read, the dashboard reports that saved expenses could not be read and does not claim there are none."
     status: planned
     requires_review: true
     delivered_at: null
@@ -114,7 +114,7 @@ items:
     description: "RVW-6: crypto.randomUUID() needs a secure context; over plain HTTP or older Safari it is undefined and submit throws."
     artefact_type: code
     sprint: 1
-    priority: should
+    priority: must
     complexity: 1
     traces:
       implements: []
