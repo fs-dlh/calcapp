@@ -89,6 +89,14 @@ workflow_observations:
     sprint: 0
     summarized: false
   - axis: quality_trends
+    moment: "/gse:assess coverage measurement"
+    observation: "Coverage 98.63% stmts / 97.56% branches. The single uncovered branch (Home.tsx:21, no-id delete guard) was introduced by the RVW-1 fix and never exercised — a fix that added untested behaviour."
+    evidence: "npm run test:coverage; Home.tsx stmts 94.44 / branch 83.33, line 21"
+    severity: info
+    timestamp: "2026-12-03T14:35:00"
+    sprint: 0
+    summarized: false
+  - axis: quality_trends
     moment: "/gse:collect inventory"
     observation: "Test LOC (390) exceeds source LOC (298) and 41 tests cover 9 source files — strong test-first habit for a learner. The gap is upstream: no written requirements, design or traceability on any of the 4 existing docs."
     evidence: "wc -l src=298 tests=390; docs/*.md frontmatter = 0/4; docs/sprints absent"
@@ -105,8 +113,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:collect"            # inventory complete (sprint 0)
-last_activity_timestamp: "2026-12-03T14:25:00"
+last_activity: "/gse:assess"             # gap analysis complete (sprint 0)
+last_activity_timestamp: "2026-12-03T14:35:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -124,6 +132,10 @@ activity_history:
     completed_at: "2026-12-03T14:25:00"
     sprint: 0
     notes: "Internal inventory: 41 project files (9 src / 8 tests, 298 vs 390 LOC), 0 frontmatter on 4 docs, 0 sprint artefacts, 0 learning notes; deps 3 runtime + 17 dev, 7 outdated; audit 3 critical / 1 high dev-only."
+  - activity: assess
+    completed_at: "2026-12-03T14:35:00"
+    sprint: 0
+    notes: "Gap analysis against README+plan product scope and Full-mode obligations: 3 covered, 1 at risk, 2 partial, 2 uncovered. Coverage measured 98.63/97.56/100. One gap became TASK-011 (uncovered delete guard)."
 
 # Stale sprint detection (complexity/session-based, not calendar-based)
 sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
