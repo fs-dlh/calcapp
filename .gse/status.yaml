@@ -153,7 +153,7 @@ task_status_snapshot:                  # refreshed 2026-12-03 (first /gse:go aft
   TASK-011: open
 
 # Review findings counter (used by hooks)
-review_findings_open: 10               # docs/review.md RVW-3..12 still open; RVW-13 refused
+review_findings_open: 9                # RVW-7 resolved (already covered by the RVW-1 fix); RVW-3..6,8..12 open; RVW-13 refused
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

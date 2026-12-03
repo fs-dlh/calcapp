@@ -124,3 +124,17 @@
 - **Rationale:** The first cycle is the calibration. One task crossing produce → review → deliver is worth more than eight half-done, and the must-priority items total 5 points, leaving room for one should.
 - **Consequences:** Now: ~4 points of pool deferred. 3 months: cycle 2 is sized from measured velocity rather than assumption. Reversible: a tactical replan can pull pool items in.
 - **Traces:** derives_from: [PLN-001]
+
+### DEC-010 — Tactical replan: TASK-005 dropped, TASK-001 stays narrow
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Sprint 1 is now TASK-009 + TASK-001 + TASK-003 (4 points). TASK-005 is deferred because its acceptance criterion is already satisfied; TASK-001 stays at 1 point (write-path trim only) instead of widening to 2.
+- **Context:** Asked what a 2-3 task demo would show, verification of `tests/storage.test.ts` showed RVW-7's condition is met by the RVW-1 fix (:35 covers five wrong shapes, :44 covers a mixed list of seven broken rows). The agent then proposed widening TASK-001 to 2 points — *after* the plan had been approved — and the learner declined the widening.
+- **Options considered:** 1. Drop TASK-005, widen TASK-001 to date integrity (5 pts) · 2. Drop TASK-005, keep TASK-001 narrow (4 pts, chosen) · 3. Rewrite TASK-005 as the genuinely missing coverage (6 pts) · 4. Leave the approved plan (6 pts)
+- **Excluded alternative:** Rewriting TASK-005 — excluded for this cycle because it adds 2 points against a one-day deadline, and because duplicate-id coverage is better designed together with TASK-004's id fallback (now tracked as TASK-012).
+- **Rationale:** A cycle that closes three tasks end to end demonstrates more than one that spends two points re-proving covered code. The residual risk is documented, not dropped.
+- **Consequences:** Now: 4 of 10 points used; stored invalid dates remain silently excluded from the total (accepted for this cycle). 3 months: the duplicate-id exposure is tracked as TASK-012 so TASK-004 cannot introduce it unnoticed. Reversible: a tactical replan can re-add any pool item.
+- **Traces:** derives_from: [TASK-005, RVW-7] → creates TASK-012

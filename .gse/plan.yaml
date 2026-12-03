@@ -21,15 +21,11 @@ tasks:
     order: 3
     complexity: 2
     branch: "fix/storage-error-guard"
-  - id: TASK-005
-    order: 4
-    complexity: 2
-    branch: "test/storage-boundary-tests"
 
 budget:
-  total: 6                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
+  total: 4                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
   consumed: 0
-  remaining: 6
+  remaining: 4
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -51,6 +47,10 @@ workflow:
 coherence:
   last_evaluated: "2026-12-03T14:55:00"
   scope_changes:
+    - timestamp: "2026-12-03T15:20:00"
+      trigger: tactical-replan
+      description: "TASK-005 dropped: its acceptance criterion is already satisfied by the RVW-1 fix (tests/storage.test.ts:35 and :44). Residual scope — invalid-but-well-formed dates on read — was considered for TASK-001 and declined (narrow option); duplicate-id exposure captured as TASK-012 in the pool."
+      budget_impact: "-2 pts (6 → 4)"
     - timestamp: "2026-12-03T14:55:00"
       trigger: initial-plan
       description: "Sprint 1 scope set at 6 of 10 points: TASK-009, TASK-001, TASK-003, TASK-005. TASK-002/004/006/007/008/011 remain in the pool for sprint 2."
@@ -69,4 +69,4 @@ risks:
     mitigation: "Sprint scoped to 6 points rather than 10; planned-vs-consumed measured at DELIVER."
 
 created: "2026-12-03T14:55:00"
-updated: "2026-12-03T15:05:00"
+updated: "2026-12-03T15:20:00"

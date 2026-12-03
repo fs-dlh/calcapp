@@ -146,24 +146,24 @@ items:
 
   - id: TASK-005
     title: "Test the storage boundary against wrong-shape JSON"
-    description: "RVW-7: every storage test uses id-less drafts and 'corrupt JSON' only means a parse error, so the wrong-shape crash fixed in RVW-1 has no regression test."
+    description: "DEFERRED 2026-12-03: the original scope is already satisfied by the RVW-1 fix — tests/storage.test.ts:35 covers {}, \"hello\", null, 42 and {\"expenses\":[]}; :44 covers a mixed list of 7 broken rows. Residual not covered: invalid-but-well-formed dates on read (declined for cycle 1, TASK-001 stays narrow) and duplicate ids (see TASK-012)."
     artefact_type: test
-    sprint: 1
+    sprint: null
     priority: must
     complexity: 2
     traces:
       implements: []
       derives_from: []
     acceptance_criteria: "Loading {}, \"hello\", null, 42 and a mixed list of good and broken rows yields [] or only the valid rows, and none of them throws."
-    status: planned
+    status: deferred
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: review
     origin_ref: "docs/review.md#RVW-7"
     git:
-      branch: "test/storage-boundary-tests"
-      branch_status: planned
+      branch: null
+      branch_status: null
       worktree: null
       worktree_status: null
       last_commit: null
@@ -177,7 +177,7 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-03T13:57:00"
-    updated: "2026-12-03T14:55:00"
+    updated: "2026-12-03T15:20:00"
 
   - id: TASK-006
     title: "Tidy the four LOW test findings"
@@ -392,3 +392,38 @@ items:
       summary: null
     created: "2026-12-03T14:35:00"
     updated: "2026-12-03T14:35:00"
+
+  - id: TASK-012
+    title: "Guard against duplicate expense ids in delete"
+    description: "Home.handleDelete filters with `expense.id !== id`, so a duplicate id deletes every row sharing it, and the list reuses the same React key. Unreachable today because crypto.randomUUID is unique — but TASK-004 replaces it with a fallback, which can manufacture collisions if that fallback is weak (timestamp-only, counter reset per mount). Found while re-scoping TASK-005 (RVW-7)."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: [RVW-7, TASK-004]
+    acceptance_criteria: "Either ids are guaranteed unique at creation (tested for the TASK-004 fallback), or delete removes exactly one row by position and duplicate ids cannot delete two expenses."
+    status: open
+    requires_review: false
+    delivered_at: null
+    completed_at: null
+    origin: review
+    origin_ref: "docs/review.md#RVW-7"
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: absent
+      campaign_ref: null
+      timestamp: null
+      pass_rate: null
+      code_coverage: null
+      summary: null
+    created: "2026-12-03T15:20:00"
+    updated: "2026-12-03T15:20:00"
