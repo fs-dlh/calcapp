@@ -90,7 +90,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Acceptance Criteria:**
   1. Given `localStorage.getItem` throws, **or** the stored value cannot be parsed into a list
      (malformed JSON, or JSON that is not an array), when the dashboard renders, then it displays
-     "Could not read your saved expenses." and does **not** display "No expenses yet". A parse
+     "Could not read your saved expenses. Nothing has been deleted. Reloading may help." and does
+     **not** display "No expenses yet". The second sentence is true by REQ-003 AC5 and tells the
+     user their data is not gone. A parse
      failure is not an empty store — treating it as one lets the next add overwrite the history.
   2. Given the same condition, then the page still renders and no uncaught exception escapes.
   3. Given the store reads successfully and contains nothing, then "No expenses yet" and
@@ -113,9 +115,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Acceptance Criteria:**
   1. Given `localStorage.setItem` throws, when the user submits 42.5 / Food / today, then the app
      returns to the dashboard showing the expense **carried in session state** (not re-read from
-     storage), **marked `(not saved)` in the list itself**, and the message
-     "Not saved — the browser refused to store it." The marker is text, not colour or icon alone
-     (REQ-103).
+     storage), **marked "Not saved" at the front of the row**, and the message
+     "Not saved — this expense is not stored. It will be lost if you reload." The marker is text,
+     not colour or icon alone (REQ-103), and the alert disappears when the unsaved row is deleted.
   2. Given that message is shown, then it is exposed as `role="alert"` and carries text (never
      colour alone).
   3. Given `setItem` succeeds, when the user submits, then no warning is present.
@@ -125,7 +127,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      submits, then **nothing is written to storage** — no stored row is replaced — and the warning
      says the expense is kept for this session only.
   6. Given `setItem` throws during a confirmed delete, then the row stays in the list and a
-     warning states it was not deleted.
+     warning reads "Not deleted — the browser refused to store the change.
   7. Given two stored rows that share an id, when the user deletes one, then **exactly one** row
      is removed and the total drops once — deletion targets one row, never every row with that id.
 - **Traces:** derives_from (TASK-003) | tested_by (—)
@@ -222,7 +224,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      contributes to the total exactly as before — classification never changes the arithmetic.
   6. Given the dashboard list, then each row shows its classification in words, capitalised, the
      same six words the form offers: Once-off, Daily, Weekly, Monthly, Quarterly, Yearly — never
-     by colour or icon alone (REQ-103).
+     by colour or icon alone (REQ-103). The form carries the helper line "For labelling only —
+     CalcApp does not create future expenses." directly under the control, so the words cannot be
+     read as a schedule.
   7. Given a save that failed (REQ-003 AC1), when the expense is carried to the dashboard in
      session state, then the row shows **the classification the user chose**, not the default —
      the carrier preserves the object shape whether or not the write succeeded.
@@ -279,7 +283,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Measurement:** Testing Library `getByRole('alert')` in the tests for REQ-002 and REQ-003, and `getByText('Monthly')` within the REQ-006 list-row test (a text label, not an alert).
 - **Priority:** Must
 - **Acceptance Criteria:**
-  1. Each new warning renders inside an element with `role="alert"`.
+  1. Each new warning renders inside an element with `role="alert"` **and receives focus when it
+     appears** (`tabIndex={-1}`): a live region mounted already-populated is not announced, so the
+     attribute alone does not meet this requirement's metric.
   2. No requirement in this cycle signals state by colour alone.
 - **Traces:** derives_from (TASK-003) | tested_by (—)
 

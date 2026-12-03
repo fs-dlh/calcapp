@@ -52,6 +52,7 @@ for working code.
 │  CalcApp                                         │
 │                                                  │
 │  ⚠ Could not read your saved expenses.           │
+│    Nothing has been deleted. Reloading may help. │
 │                                                  │
 │  (no total. no list. no "No expenses yet".)      │
 └──────────────────────────────────────────────────┘
@@ -64,6 +65,29 @@ empty.
 
 ---
 
+## State 2b — an expense added *while* the store is unreadable
+
+```
+┌──────────────────────────────────────────────────┐
+│  Dashboard    Add Expense                        │
+├──────────────────────────────────────────────────┤
+│  CalcApp                                         │
+│                                                  │
+│  ⚠ Could not read your saved expenses.           │
+│    Nothing has been deleted. Reloading may help. │
+│    Your new expense is kept for this session     │
+│    only: 42.50 € — Food — 2026-11-10 — Monthly   │
+│                                                  │
+│  (still no total, no list)                       │
+└──────────────────────────────────────────────────┘
+```
+
+**Why this state exists:** without it, the user adds an expense, the read still fails, and the
+dashboard shows *exactly the screen they left* — Add appears broken and the expense is re-typed.
+One labelled line, not a list: a list would imply the store is complete (RVW-301).
+
+---
+
 ## State 3 — Dashboard after a failed save
 
 ```
@@ -73,15 +97,17 @@ empty.
 │  CalcApp                                         │
 │  Total: 42.50 €                                  │
 │                                                  │
-│  ⚠ Not saved — the browser refused to store it.  │
+│  ⚠ Not saved — this expense is not stored.       │
 │    It will be lost if you reload.                │
 │                                                  │
-│  42.50 € — Food — 2026-11-10 — Monthly           │
-│    (not saved)                          [Delete] │
+│  Not saved — 42.50 € — Food — 2026-11-10 —       │
+│  Monthly                              [Delete]   │  ← marker first (RVW-308)
 └──────────────────────────────────────────────────┘
 ```
 
-After a reload the row and the warning are both gone — the warning's claim is literally true.
+The row survives navigating to Add Expense and back; it is gone after a reload — the warning's
+claim is literally true. The alert disappears when the unsaved row is deleted, so a warning never
+outlives its cause (RVW-310).
 
 **Decided during preview:** the row is marked `(not saved)` — the truth sits where the expense is,
 so it survives the banner being dismissed or scrolled past. REQ-003 AC1 was amended accordingly,
@@ -141,8 +167,21 @@ as a walkthrough rather than a screen.
 
 ## UX Notes
 
-_UX heuristic pass (Nielsen + WCAG AA) was still running when this preview was accepted by the
-learner. Its findings will be appended here and triaged — and the preview reopened if any is HIGH._
+UX heuristic pass (Nielsen + WCAG AA): 2 HIGH, 4 MEDIUM, 4 LOW. Both HIGH are fixed in this
+revision; the MEDIUMs are folded into the states above; the LOWs are wording, also applied.
+
+| # | Sev | Finding | Disposition |
+|---|---|---|---|
+| RVW-301 | **HIGH** | Adding while the store is unreadable landed on a screen that could not show the expense | New **State 2b**; the carried expense renders as one labelled line under the warning |
+| RVW-302 | **HIGH** | The unsaved row died on the first navigation, not on reload — the warning made a false promise | Carrier moved to a module-level store (DEC-024, supersedes DEC-018) |
+| RVW-303 | MED | "Type: Monthly" reads as a schedule; a reader may think the total under-counts | Helper line under the select: *"For labelling only — CalcApp does not create future expenses."* |
+| RVW-304 | MED | Warning sat below the total in state 3 but above it in state 2 | One slot, always directly under the `h1`: warning → total → list |
+| RVW-305 | MED | State 2 said what failed, not whether the data still existed | Copy now reads *"Nothing has been deleted. Reloading may help."* — true by REQ-003 AC5 |
+| RVW-306 | MED | A `role="alert"` mounted already-populated is not announced | Warning receives `tabIndex={-1}` and is focused when it appears (DEC-025) |
+| RVW-307 | LOW | The state-3 promise was unstable if a later write succeeded | Copy states only the stable fact: *"this expense is not stored"* |
+| RVW-308 | LOW | `(not saved)` sat last, easiest to miss | Marker moves to the front of the row |
+| RVW-309 | LOW | Delete failure (REQ-003 AC6) had no wireframe and no wording | Wording pinned: *"Not deleted — the browser refused to store the change."* |
+| RVW-310 | LOW | The alert could outlive the row it described | Alert renders only while the unsaved row is present |
 
 ## Inform-tier Decisions
 

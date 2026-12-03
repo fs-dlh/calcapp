@@ -72,6 +72,14 @@ top-level directory. The cycle changes **contracts**, not structure.
 - **Change:** result-aware read with three states (readable / unreadable / readable-and-empty);
   merges `location.state`; delete failure warns instead of throwing.
 
+### `pending.ts` — unsaved-expense carrier
+
+- **Responsibility:** hold at most one expense that could not be written, for the life of the page.
+- **Dependencies:** `expense.ts` (type only).
+- **Dependents:** `AddExpense.tsx` (writes), `Home.tsx` (reads, clears on delete).
+- **Requirements:** REQ-003.
+- **Why a module and not router state:** REQ-003 AC1 needs the row to survive returning to the dashboard; AC4 needs it gone after a reload. A module variable has exactly that lifetime. Router state survives *one render*, which is the wrong lifetime (RVW-302).
+
 ### Configuration (no component)
 
 - **REQ-005** — repository remote and upstream tracking.
@@ -82,7 +90,7 @@ top-level directory. The cycle changes **contracts**, not structure.
 
 | Name | Scope | Mechanism | Rationale | Traces |
 |---|---|---|---|---|
-| `unsaved expense + warning` | `AddExpense` → `Home` | Router location state, **validated with the read predicate and stripped after the first render** (`navigate('.', { replace: true, state: null })`) | REQ-003 AC1 needs the row visible after navigation. **Correction (RVW-203): location state does NOT die on reload** — React Router persists it in `history.state.usr`, so without the strip the phantom row and its alert reappear and count toward the total. The carrier is untrusted input. | REQ-003 |
+| `unsaved expense` | `AddExpense` → `Home` | **Module-level store** `src/pending.ts` (`remember(e)`, `read()`, `clear()`), validated with the read predicate before render | Survives in-app navigation — the likely next action is adding a second expense — and dies on reload, which is what the warning promises. **Supersedes DEC-018:** router location state was stripped after one render, so the row vanished on navigation while the message blamed reload (RVW-302). | REQ-003 |
 | `storage readability` | `Home` (read), `AddExpense` (pre-write) | **not shared** — each derives it from its own `Result` | No consistency is required between pages: the dashboard's failed read and the add page's failed read are separate attempts. Sharing it would imply a global health flag nobody reads. | REQ-002, REQ-003 |
 
 No shared state identified beyond the carrier above; the exclusion is written down so it is a
@@ -153,6 +161,8 @@ ExpenseForm ──► expense ◄── storage ◄── AddExpense ──► s
 | DEC-019 | Native `<select>` for classification | Matches the Category control; keyboard and screen-reader support free |
 | DEC-022 | `'unreadable'` covers unparseable content, not only a throwing `getItem` | A parse failure treated as "empty" lets the next add write `[newExpense]` over the whole history |
 | DEC-023 | Security headers and CSP deferred to the first real deployment | No XSS sink exists in `src/` today; the blast-radius control matters when the origin is shared — recorded with a trigger, not omitted |
+| DEC-024 | The unsaved expense lives in a module-level store, not router state | Router state is stripped after one render, so adding a second expense destroyed the first while the warning blamed reload (RVW-302). A module variable survives in-app navigation and dies on reload. Supersedes DEC-018. |
+| DEC-025 | Warnings are focused, not merely inserted | A `role="alert"` mounted already-populated is not announced (RVW-306); `tabIndex={-1}` + focus on appearance makes REQ-103's *metric* true, not just its attribute |
 
 ## 6. Structural validation
 

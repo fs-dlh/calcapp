@@ -355,3 +355,37 @@
 - **Traces:** derives_from [RVW-204]; impacts [TASK-009 (deployment later)]
 - **Status:** accepted
 - **Decided by:** agent — learner may promote to Gate
+
+### DEC-024 — The unsaved expense lives in a module-level store, not router state
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Activity:** /gse:preview — supersedes DEC-018
+- **Options considered:** A. Router location state (DEC-018, now rejected) · B. Module-level store `src/pending.ts` (chosen) · C. `sessionStorage` · D. React context
+- **Chosen:** B
+- **Rationale:** RVW-302 showed the chosen carrier had the wrong lifetime: React Router strips location state after one render, so navigating to Add Expense (the most likely next action) destroyed the unsaved expense — while the warning promised it survived until *reload*. A module variable survives in-app navigation and dies on reload, which is exactly REQ-003 AC1/AC4. C would also survive a reload, breaking AC4; D adds a provider for one value and still dies with the component tree.
+- **Consequence horizon:** Now: one 15-line module, plus a clear-on-delete rule so a warning never outlives its cause. 3 months: no hidden global — one named function surface. 1 year: if the app gains real persistence, this module disappears with the problem.
+- **Reversibility:** Low cost.
+- **Review trigger:** if a second consumer needs the unsaved expense, or if reload-survival is ever wanted.
+- **Traces:** derives_from [RVW-301, RVW-302, REQ-003]; impacts [DES-004, DES-005, DES-006, TASK-003]; supersedes [DEC-018]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-025 — Warnings are focused on appearance, not merely inserted
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Inform
+- **Date:** 2026-12-03
+- **Activity:** /gse:preview — disposition of RVW-306
+- **Options considered:** A. Keep the paragraph mounted empty and set its text in an effect · B. `tabIndex={-1}` + focus the warning when it appears (chosen) · C. Leave `role="alert"` as-is and accept the gap
+- **Chosen:** B
+- **Rationale:** a live region announces content inserted into an *existing* region; React mounts the populated paragraph in one commit, so on first load and on the navigation from Add, nothing is announced — the attribute passes while the metric fails. Focusing a status message is legitimate, needs one ref and one effect, and also lands a sighted keyboard user on the text.
+- **Consequence horizon:** Now: one ref, one effect. 3 months: REQ-103's metric is true rather than aspirational.
+- **Reversibility:** Low cost.
+- **Review trigger:** if a toast/notification system replaces the inline warning.
+- **Traces:** derives_from [RVW-306, REQ-103]; impacts [DES-005, TASK-003]
+- **Status:** accepted
+- **Decided by:** agent — learner informed
