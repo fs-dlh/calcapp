@@ -80,7 +80,7 @@ items:
     artefact_type: code
     sprint: 1
     priority: must
-    complexity: 2
+    complexity: 3
     traces:
       implements: []
       derives_from: []
@@ -469,13 +469,13 @@ items:
     artefact_type: config
     sprint: 1
     priority: should
-    complexity: 1
+    complexity: 2
     traces:
       implements: [REQ-104]
       derives_from: []
-    acceptance_criteria: "test:coverage exits non-zero below the stated thresholds and names the file; build fails above 150 kB gzip printing the size; CI fails on a critical/high runtime advisory but not on dev-only ones; all three wired into CI."
+    acceptance_criteria: "Per-file line coverage gate fails and names the file; the bundle gate fails and prints each file with its size; the runtime-audit wrapper fails on a high/critical fixture and stays green when the registry is unreachable. BOTH red paths demonstrated and quoted in the commit body (BUNDLE_BUDGET=100000 npm run build; the audit fixture). lint passes on the new scripts."
     status: planned
-    requires_review: false
+    requires_review: true
     delivered_at: null
     completed_at: null
     origin: user

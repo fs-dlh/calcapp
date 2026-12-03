@@ -27,17 +27,17 @@ tasks:
     branch: "fix/safe-expense-id"
   - id: TASK-003
     order: 5
-    complexity: 2
+    complexity: 3
     branch: "fix/storage-error-guard"
   - id: TASK-014
     order: 6
-    complexity: 1
+    complexity: 2
     branch: "chore/quality-gates"
 
 budget:
-  total: 8                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
+  total: 10                              # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
   consumed: 0
-  remaining: 8
+  remaining: 10
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -62,6 +62,10 @@ workflow:
 coherence:
   last_evaluated: "2026-12-03T14:55:00"
   scope_changes:
+    - timestamp: "2026-12-03T17:05:00"
+      trigger: design-replan
+      description: "TASK-003 re-sized 2 → 3 (contract change across ~8 tests, three failure paths, router-state carrier) and TASK-014 re-sized 1 → 2 (two scripts, fixtures, demonstrating both red paths, lint on scripts). Sprint now at the 10-point ceiling."
+      budget_impact: "+2 pts (8 → 10)"
     - timestamp: "2026-12-03T16:40:00"
       trigger: user-request
       description: "TASK-014 added (1 pt, REQ-104): coverage floor, 150 kB gzip payload budget, runtime-advisory gate — all wired into build and CI. Ordered last: it guards the others rather than changing product behaviour."

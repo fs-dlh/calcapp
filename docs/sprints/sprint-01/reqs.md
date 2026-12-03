@@ -35,6 +35,7 @@ Six tasks, six functional requirements, four quality requirements.
 | TASK-004 ids without `crypto.randomUUID` | REQ-004 |
 | TASK-009 point the repo at the learner's GitHub | REQ-005 |
 | TASK-013 classify an expense as regular or once-off | REQ-006 |
+| TASK-014 enforce the quality gates | REQ-104 |
 | cross-cutting | REQ-101, REQ-102, REQ-103 |
 
 ## Out of scope — deliberate, not forgotten
@@ -253,11 +254,13 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Acceptance Criteria:**
   1. No pre-existing test is deleted or has an assertion removed without a matching requirement.
   2. `npm run lint` exits 0.
-  3. `npm run test:coverage` reports no uncovered line in `src/` other than ones listed in the
-     review, and no coverage below the baseline above.
-  4. `npm run build` exits 0 — it runs `tsc -b`, which type-checks `tests/` through
-     `tsconfig.test.json`. Vitest transpiles without type-checking, so this is the only AC that
-     notices a required-field change breaking a typed literal.
+  3. `npm run test:coverage` exits 0, i.e. **REQ-104's thresholds hold**. The recorded baseline
+     (98.63 / 97.56 / 100 / 100) is the reference value, not a second gate: a deliberate drop is a
+     DEC- that lowers the threshold, named in the review.
+  4. `npm run build` exits 0 when no REQ-104 gate is tripped — it runs `tsc -b`, which type-checks
+     `tests/` through `tsconfig.test.json`. Vitest transpiles without type-checking, so this is
+     the only AC that notices a required-field change breaking a typed literal. Raising a REQ-104
+     budget is itself a DEC-.
 - **Traces:** derives_from (TASK-003, TASK-004, TASK-013) | tested_by (—)
 
 ### REQ-103 — Warnings are announced, not merely coloured
@@ -274,27 +277,42 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 
 ### REQ-104 — The quality gates are enforced, not merely displayed
 
-- **Type:** non-functional (maintainability / payload)
-- **Metric:** three gates that currently exist only as information: coverage, payload size, runtime advisories
-- **Target:** (a) `npm run test:coverage` exits non-zero below **95 % lines / 90 % branches / 95 %
-  statements / 95 % functions**; (b) the built JavaScript is **≤ 150 kB gzip**; (c) `npm audit
-  --omit=dev` reports **no critical or high** advisory in runtime dependencies.
-- **Measurement:** the three commands, wired so that a failure fails `npm run build` and the CI
-  job — a gate that only prints is not a gate.
-- **Note on (a):** the threshold is a **floor**, not the sprint target. REQ-102 remains the
-  stricter rule ("not below the recorded baseline of 98.63 % statements / 97.56 % branches"); the
-  floor exists so a regression fails loudly instead of being noticed by nobody.
+- **Type:** non-functional (maintainability / payload / supply chain)
+- **Metric:** three gates that currently exist only as information
+- **Target:**
+  - **(a) Coverage, per file.** `coverage.include: ['src/**/*.{ts,tsx}']` so a module no test
+    imports still appears at 0 %; `exclude: notYourCode + 'src/main.tsx'` (the bootstrap needs a
+    real `#root`; exempted in writing, not silently). `thresholds: { perFile: true, lines: 100 }`.
+    A line gate at 100 % passes today (every `src/` file is at 100 % lines) and fails the moment a
+    test is deleted — which a 95 % floor could not do with lines already at 100 %.
+  - **(b) Payload.** The **sum of gzip sizes** (`zlib.gzipSync(buf, { level: 9 })`) of every `.js`
+    emitted under `dist/assets/` by one `vite build` ≤ **150,000 bytes** (decimal). CSS and HTML are
+    not bounded. A `BUNDLE_BUDGET` env var overrides the budget so the red path is observable.
+    Today: one chunk, 101,361 B gzip.
+  - **(c) Runtime advisories.** A wrapper (`scripts/audit-runtime.mjs`) runs
+    `npm audit --omit=dev --json` and exits 1 **only** for `high` or `critical` in the production
+    tree. It exits 0 with a warning when the registry is unreachable — an unreachable database is
+    not a finding. Dev-only advisories stay tolerated (DEC-007). A weekly scheduled run surfaces
+    new advisories without reddening a feature commit.
+- **Measurement:** (a) observed by `npm run test:coverage` via `vite.config.ts`; (b)
+  `scripts/check-bundle-size.mjs`, chained inside `npm run build` after `vite build`; (c) its own
+  CI step. CI runs all three; `npm run build` runs (b) only. `npm run lint` also covers the new
+  scripts.
+- **Depends on:** REQ-005 — the CI observation point (AC4) only exists once `main` pushes to
+  `fs-dlh/calcapp` and Actions fires there.
 - **Priority:** Should
 - **Acceptance Criteria:**
-  1. Given the suite as it stands (98.63 % statements), when `npm run test:coverage` runs, then it
-     exits 0. Given a line that no test executes, when it runs, then it exits non-zero and names
-     the file.
-  2. Given a build whose JavaScript exceeds 150 kB gzip, when `npm run build` runs, then it exits
-     non-zero and prints the offending file and its size. Today's build is 101.5 kB gzip, so the
-     gate passes with ~48 kB of headroom.
-  3. Given a critical or high advisory in a **runtime** dependency, when the CI job runs, then it
-     fails. Dev-only advisories stay tolerated by DEC-007 and must not fail the job.
-  4. Given all three gates, then they run in CI on every push, so a local bypass is caught remotely.
+  1. Given the tree as it stands, when `npm run test:coverage` runs, then it exits 0. Given a test
+     covering a line is removed, then it exits non-zero and names the file and the metric — no
+     exemption list grows silently outside this requirement.
+  2. Given a build whose summed JS exceeds the budget, when `npm run build` runs, then it exits
+     non-zero and prints every file with its size. `BUNDLE_BUDGET=100000 npm run build` proves the
+     path today.
+  3. Given a captured audit fixture containing one high production advisory, when the wrapper runs
+     on it, then it exits 1 and names the package. Given a fixture whose worst severity is
+     moderate, or an unreachable registry, then it exits 0.
+  4. Given a push to `main` on `fs-dlh/calcapp`, when the workflow completes, then its log shows
+     the three gate steps and the run is red if any failed.
 - **Traces:** derives_from (TASK-014) | tested_by (—)
 
 ## Traceability Matrix
@@ -319,8 +337,8 @@ _ISO 25010-inspired checklist (Step 7)._
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
 | Functionality | yes | REQ-001..006 | All six user-facing behaviours of this cycle are named; repetition is fenced out by decision, not omission. |
-| Performance | partial | REQ-104 | No latency or throughput target is meaningful (no server, synchronous `localStorage`, tens of rows). The one measure that does matter — first-load payload — is now bounded at 150 kB gzip. |
-| Security | n/a | — | No accounts, no network, no server. The only exposure is data at rest in the browser, accepted at v0.1 and unchanged. |
+| Performance | partial | REQ-104 | Bundle size only — JavaScript, gzip, 150 kB. No latency or throughput target is meaningful (no server, synchronous `localStorage`, tens of rows); CSS and HTML are not bounded. |
+| Security | partial | REQ-104 | No accounts, no network, no server. The only gated exposure is a runtime dependency advisory; dev-only advisories accepted by DEC-007. |
 | Reliability | yes | REQ-002, REQ-003, REQ-101 | Failure paths covered on both read and write; recovery is "warn and continue". |
 | Usability | yes | REQ-003, REQ-103 | Warning wording pinned; announced to assistive tech. |
 | Maintainability | yes | REQ-102, REQ-104 | No weakened tests; lint, coverage floor and build type-check all enforced by CI. |

@@ -285,3 +285,35 @@
 - **Traces:** derives_from [OQ-005, REQ-006]; impacts [DES-003, TASK-013]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-020 — TASK-003 re-sized to 3 points after the design
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Options considered:** 1. Re-size to 3 (chosen) · 2. Keep 2 and absorb the overrun at review
+- **Chosen:** 3 points
+- **Rationale:** the task carries a contract change (~8 tests adapt), three failure paths (add write, delete write, write-after-failed-read) and a state carrier. Sized at 2 it was "wrap two calls"; that task no longer exists.
+- **Consequence horizon:** Now: sprint 8 → 9 of 10. 3 months: the estimate matches the work, so velocity data means something. 1 year: first data point for the sizing model.
+- **Reversibility:** Low cost.
+- **Review trigger:** at DELIVER, compare planned vs consumed.
+- **Traces:** derives_from [DES-004, DES-005, DEC-016]; impacts [TASK-003, PLN-001]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-021 — TASK-014 re-sized to 2 points and made reviewable; the coverage gate ratchets per file on lines
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Options considered:** 1. Re-size to 2 and review it (chosen) · 2. Keep 1 point and split the audit gate into its own task · 3. Defer the gates to cycle 2
+- **Chosen:** 2 points, `requires_review: true`
+- **Rationale:** RVW-125 — the work is four artefacts (coverage config with include/exclude, bundle script with a budget flag, audit wrapper with offline fixtures, CI steps) plus demonstrating both red paths. `requires_review: false` would ship the artefact that judges every future task without review. RVW-119/120 settled the coverage shape: **per-file, lines at 100 %** — it passes today (every `src/` file is at 100 % lines, including `Home.tsx` whose uncovered *branch* does not affect line coverage), it names the file on failure, and its red path is reachable by deleting a test, which a 95 % global floor could not do with lines already at 100 %. `src/main.tsx` is exempted in writing (bootstrap needs a real `#root`), not silently excluded by an absent `include`.
+- **Consequence horizon:** Now: sprint 9 → 10 of 10, at the ceiling. 3 months: a new untested module appears at 0 % and fails the build instead of shrinking the denominator. 1 year: the ratchet survives refactors because it is per file, not an average.
+- **Reversibility:** Low cost — three config/CI edits.
+- **Review trigger:** if the exemption list exceeds two entries, or a gate reddens without a commit of our own.
+- **Traces:** derives_from [RVW-119, RVW-120, RVW-121, RVW-125]; impacts [TASK-014, REQ-104, PLN-001]
+- **Status:** accepted
+- **Decided by:** agent (design shape) / user (approval pending)
