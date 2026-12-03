@@ -438,7 +438,7 @@ items:
     traces:
       implements: [REQ-006]
       derives_from: []
-    acceptance_criteria: "Six classifications offered on the form; default once-off; a dashboard row with no classification (or an unknown one) is kept and shown as once-off; classification never changes the monthly total; each row shows its classification in words."
+    acceptance_criteria: "Six classifications on the form, default once-off set by the form state; loadExpenses returns an absent or unknown classification exactly as stored (no coercion, no rewrite) and the row renders as Once-off; a later add neither drops it nor changes it; classification never changes the monthly total; each row shows its classification in words. Also: amend the src/storage.ts comment that tells the guard to mirror the write contract, and the two ExpenseForm assertions (REQ-102 AC1 permitted contract change)."
     status: planned
     requires_review: true
     delivered_at: null

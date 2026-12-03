@@ -180,3 +180,17 @@
 - **Rationale:** The label costs 2 points, fits at 7/10, and satisfies the stated need. The limitation is written into the requirement and the fence so it cannot later be mistaken for a bug.
 - **Consequences:** Now: 7 of 10 points; three tasks share `expense.ts` and `Home.tsx`, so the merge order (001 → 013 → 004 → 003) is load-bearing. 3 months: the app records how often an expense recurs but still requires adding each one — a documented limitation with a named successor feature. Reversible: drop TASK-013 and the sprint returns to 5 points.
 - **Traces:** derives_from: [REQ-006, TASK-013] → amends REQ-006, PLN-001
+
+### DEC-014 — REQ-006 contract: classification is optional on the draft, tolerant on read
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** `ExpenseDraft.classification` is an **optional** enum field; the form always writes one of six values; `loadExpenses` returns an absent or unknown value exactly as stored and the renderer displays "Once-off".
+- **Context:** The second REQ-QUALITY pass (RVW-113..118) showed REQ-006 could not be built as drafted: adding a *required* field to `ExpenseDraft` breaks five typed literals across four test files and `tsc -b`, which is a `npm run build` failure — a Must — while REQ-006 is only a Should. It also showed that coercing in `loadExpenses` would silently rewrite the label on the next add, because the add flow is read-modify-write.
+- **Options considered:** 1. Required field + amend all seven sites (analyst's proposal) · 2. Optional field + amend two form assertions (chosen) · 3. Drop REQ-006 from the cycle
+- **Excluded alternative:** Required field — excluded because `id?: string` already establishes the precedent (the read guard tolerates absence for the same reason), and because a required field buys no safety the form does not already provide: the form is the only writer and always sends a value.
+- **Rationale:** Optional makes backwards compatibility structural instead of procedural: no migration, no rewrite, no broken literals. The tolerance lives in the renderer, where it can be tested as a display rule.
+- **Consequences:** Now: two assertions change instead of seven; no `tsc` break. 3 months: a stored row without a classification is a one-off by definition, which is exactly what pre-existing expenses are. Reversible: the field can be made required later, once no pre-change rows exist.
+- **Traces:** derives_from: [RVW-113, RVW-114] → amends REQ-006, TASK-013

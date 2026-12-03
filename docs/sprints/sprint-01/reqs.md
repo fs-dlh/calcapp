@@ -15,7 +15,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-008, DEC-009, DEC-010, DEC-011]
-  status: draft
+  status: approved
   created: "2026-12-03"
   updated: "2026-12-03"
 ---
@@ -26,7 +26,7 @@ gse:
 
 ## Scope of this cycle
 
-Four tasks, five functional requirements, three quality requirements.
+Five tasks, six functional requirements, three quality requirements.
 
 | Task | Requirements |
 |---|---|
@@ -176,21 +176,47 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Rationale:** the largest entries in a budget are recurring (rent, insurance, subscriptions)
   and are currently indistinguishable from one-off spending. **This is classification only:** the
   app does not create future expenses from it (see Out of scope).
+
+**Contract change (declared, per REQ-102 AC1):**
+
+- `ExpenseDraft` gains `classification?: Classification` — **optional**, for the same reason `id`
+  is optional today: rows written before the field existed must be readable, and the read side is
+  the looser contract by design (`tests/storage.test.ts:65`).
+- `ExpenseInput` gains `classification?: string`.
+- `ExpenseForm` initialises its state to `"once-off"`, so **the form is always the writer** and
+  always sends one of the six.
+- `validateExpense` passes a present, valid value through; it does **not** invent a default when
+  the value is absent.
+- **Two** pre-existing assertions change: `tests/ExpenseForm.test.tsx` (`onAdd` called with
+  exactly `{amount, category, date}`) must now include `classification: "once-off"`. This is
+  REQ-102 AC1's one permitted contract change, and each amended commit message names REQ-006.
+- `src/storage.ts`'s comment ("the read guard mirrors the write contract") must be amended: the
+  guard **tolerates** an absent or unknown classification rather than rejecting the row.
+
 - **Priority:** Should
 - **Acceptance Criteria:**
-  1. Given the add form, when the user submits without touching the new control, then the stored
-     row carries classification `once-off` — the default.
+  1. Given the add form, when the user submits without touching the new control, then the row
+     emitted to `onAdd` and stored carries `classification: "once-off"` — the default set by the
+     form's state, not by `validateExpense`.
   2. Given the user selects "Monthly", when they submit 42.5 / Food / today, then the stored row
-     carries classification `monthly`.
-  3. Given the add form, then it offers exactly six choices — once-off, daily, weekly, monthly,
-     quarterly, yearly — and `validateExpense` rejects any other value at input.
-  4. Given a row stored before this change (no classification field) or a row whose classification
-     is not one of the six, when the dashboard renders, then the row is **kept** and treated as
-     `once-off`. Losing an expense over a label is forbidden (REQ-101).
+     carries `classification: "monthly"`.
+  3. Given a value that is present and not one of the six, when `validateExpense` is called
+     directly, then it rejects it — tested by direct call, because the form's `<select>` cannot
+     produce a seventh value (the same site as `category: "Rent"` in
+     `tests/expense.test.ts:42`).
+  4. Given a stored row whose `classification` is absent, or present but not one of the six, when
+     the dashboard renders, then the row **appears in the list rendered as "Once-off"**, and
+     `loadExpenses()` returns it with its `classification` field **exactly as stored** — no
+     coercion, no rewrite. A subsequent add must neither drop it nor change that field. Losing an
+     expense — or silently rewriting its label — over a classification is forbidden (REQ-101).
   5. Given an expense of any classification, when its date falls in the displayed month, then it
      contributes to the total exactly as before — classification never changes the arithmetic.
-  6. Given the dashboard list, then each row shows its classification in words ("Monthly",
-     "Once-off"), never by colour or icon alone (REQ-103).
+  6. Given the dashboard list, then each row shows its classification in words, capitalised, the
+     same six words the form offers: Once-off, Daily, Weekly, Monthly, Quarterly, Yearly — never
+     by colour or icon alone (REQ-103).
+  7. Given a save that failed (REQ-003 AC1), when the expense is carried to the dashboard in
+     session state, then the row shows **the classification the user chose**, not the default —
+     the carrier preserves the object shape whether or not the write succeeded.
 - **Traces:** derives_from (TASK-013) | tested_by (—)
 
 ## Non-Functional Requirements
@@ -229,14 +255,17 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
   2. `npm run lint` exits 0.
   3. `npm run test:coverage` reports no uncovered line in `src/` other than ones listed in the
      review, and no coverage below the baseline above.
-- **Traces:** derives_from (TASK-003, TASK-004) | tested_by (—)
+  4. `npm run build` exits 0 — it runs `tsc -b`, which type-checks `tests/` through
+     `tsconfig.test.json`. Vitest transpiles without type-checking, so this is the only AC that
+     notices a required-field change breaking a typed literal.
+- **Traces:** derives_from (TASK-003, TASK-004, TASK-013) | tested_by (—)
 
 ### REQ-103 — Warnings are announced, not merely coloured
 
 - **Type:** non-functional
 - **Metric:** assistive-technology announcement of every new warning
 - **Target:** every new warning is reachable as `role="alert"` with text content
-- **Measurement:** Testing Library `getByRole('alert')` in the tests for REQ-002 and REQ-003.
+- **Measurement:** Testing Library `getByRole('alert')` in the tests for REQ-002 and REQ-003, and `getByText('Monthly')` within the REQ-006 list-row test (a text label, not an alert).
 - **Priority:** Must
 - **Acceptance Criteria:**
   1. Each new warning renders inside an element with `role="alert"`.
@@ -330,18 +359,20 @@ _Consumed by the activity-entry scan; resolution fields stay empty until resolve
   - traces: [REQ-006]
 
 - **OQ-006** — Backward compatibility: treat an absent classification as `once-off` at read time,
-  or migrate existing rows with a one-off write? Read-time defaulting never risks a rewrite of
-  data that could not be read (REQ-003 AC5); a migration can fail halfway.
+  or migrate existing rows with a one-off write?
   - resolves_in: DESIGN
   - impact: architectural
-  - status: pending
+  - status: resolved
   - raised_at: REQ-006
-  - resolved_at: ""
-  - resolved_in: ""
-  - answer: ""
-  - answered_by: ""
-  - confidence: ""
-  - traces: [REQ-006]
+  - resolved_at: "2026-12-03"
+  - resolved_in: REQS
+  - answer: "Neither migration nor coercion. `loadExpenses` returns the row untouched and the
+    renderer displays 'Once-off' for an absent or unknown value — because the add flow is
+    read-modify-write, any rewrite in `loadExpenses` would permanently destroy the label on the
+    next add."
+  - answered_by: agent
+  - confidence: high
+  - traces: [REQ-006, REQ-003]
 
 - **OQ-004** — Where does an unsaved expense live between the add page and the dashboard? The
   dashboard re-reads storage on mount, so the row must be carried in session state (router state,
