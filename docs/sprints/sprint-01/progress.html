@@ -22,12 +22,13 @@
     flex-direction: column;
   }
   main { flex: 1; display: grid; place-items: center; padding: 4vmin 6vmin; }
-  .slide { display: none; max-width: 26em; width: 100%; }
+  .slide { display: none; max-width: 27em; width: 100%; }
   .slide.on { display: block; }
   .kicker {
     font-size: 0.55em; letter-spacing: 0.14em; text-transform: uppercase;
     color: var(--muted); margin: 0 0 0.6em;
   }
+  .kicker.yours { color: var(--accent); font-weight: 700; }
   h1 { font-size: 1.9em; line-height: 1.1; margin: 0 0 0.4em; letter-spacing: -0.02em; }
   h2 { font-size: 1.5em; line-height: 1.15; margin: 0 0 0.5em; letter-spacing: -0.02em; }
   p { margin: 0 0 0.6em; }
@@ -35,12 +36,16 @@
   .muted { color: var(--muted); }
   .accent { color: var(--accent); }
   blockquote {
-    margin: 0; padding-left: 0.7em; border-left: 3px solid var(--accent);
+    margin: 0 0 0.7em; padding-left: 0.7em; border-left: 3px solid var(--accent);
     font-size: 1.15em; line-height: 1.35;
   }
   ul { margin: 0.4em 0 0; padding-left: 1.1em; }
   li { margin: 0 0 0.35em; }
+  .tight li { margin-bottom: 0.3em; font-size: 0.8em; line-height: 1.35; }
+  .tight strong { color: var(--accent); }
   code { font: 400 0.85em ui-monospace, SFMono-Regular, Menlo, monospace; background: #eef1f5; padding: 0.1em 0.35em; border-radius: 4px; }
+  .cost { display: flex; gap: 1.2em; font-size: 0.8em; color: var(--muted); margin-top: 0.6em; }
+  .cost b { display: block; font-size: 1.3em; color: var(--ink); }
   footer {
     display: flex; justify-content: space-between; align-items: center;
     padding: 0.8em 6vmin; border-top: 1px solid var(--rule);
@@ -74,12 +79,47 @@
   <section class="slide">
     <p class="kicker">2 · Specified</p>
     <h2>Everything decided before anything built.</h2>
-    <p class="big">10 requirements · 1 design · 5 screens</p>
+    <p class="big">6 functional · 4 non-functional · 1 design · 5 screens</p>
     <p class="muted">25 decisions journaled · 30 commits</p>
   </section>
 
   <section class="slide">
-    <p class="kicker">3 · Caught before any code</p>
+    <p class="kicker">3 · Functional requirements — what the app must do</p>
+    <ul class="tight">
+      <li><strong>REQ-001</strong> a date is stored exactly as typed</li>
+      <li><strong>REQ-002</strong> an unreadable store is reported, never disguised as empty</li>
+      <li><strong>REQ-003</strong> a failed save keeps the expense, marks it, warns</li>
+      <li><strong>REQ-004</strong> ids without <code>crypto.randomUUID</code>, never colliding</li>
+      <li><strong>REQ-005</strong> the work reaches your own GitHub</li>
+      <li><strong>REQ-006</strong> expenses classified regular or once-off <span class="accent">← yours</span></li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">4 · Non-functional requirements — how well</p>
+    <ul class="tight">
+      <li><strong>REQ-101</strong> integrity — nothing accepted is silently excluded from the total</li>
+      <li><strong>REQ-102</strong> no regression — 41 tests preserved, coverage not lowered, build type-checks</li>
+      <li><strong>REQ-103</strong> warnings announced, not merely coloured</li>
+      <li><strong>REQ-104</strong> gates enforced — per-file line coverage 100 %, 150 kB gzip, runtime advisories</li>
+    </ul>
+    <p class="muted">Each has a measurement that can fail. A quality target that only prints is not a requirement.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker yours">5 · The requirement you added</p>
+    <blockquote>“I want my expenses classified as either regular (daily / weekly / monthly / quarterly / yearly) or once-off.”</blockquote>
+    <p><strong>Shipped as REQ-006:</strong> six values, once-off default, shown in words in the list.</p>
+    <p class="muted">Deliberately <em>label only</em> — it does not create future expenses. Auto-repetition needs its own cycle; the app says so on the form.</p>
+    <div class="cost">
+      <span><b>2 pts</b> TASK-013</span>
+      <span><b>+2</b> sprint 8 → 10</span>
+      <span><b>1</b> new design decision</span>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">6 · Caught before any code</p>
     <h2>Five blocking defects.</h2>
     <ul>
       <li>2 in the requirements</li>
@@ -90,13 +130,13 @@
   </section>
 
   <section class="slide">
-    <p class="kicker">4 · Shipped</p>
+    <p class="kicker">7 · Shipped</p>
     <h2>0 lines of code.</h2>
     <p class="big">41 tests untouched · coverage 98.63 %</p>
   </section>
 
   <section class="slide">
-    <p class="kicker">5 · Next</p>
+    <p class="kicker">8 · Next</p>
     <h2>Three tasks, one loop.</h2>
     <p><code>TASK-009</code> → <code>TASK-001</code> → <code>TASK-004</code></p>
     <p class="muted">3 points · red → green → merge, inside the first hour</p>
