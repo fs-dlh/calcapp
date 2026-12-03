@@ -3,7 +3,7 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.5"                        # filled by /gse:hug from VERSION registry at project init
-current_sprint: 0                      # 0 = pre-first-sprint baseline (just after /gse:hug); PLAN promotes to 1 (first GSE-managed sprint) — see go.md Adopt Step 5 — Set baseline
+current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-001) on 2026-12-03
 current_phase: LC01                    # LC00 | LC01 | LC02 | LC03
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
@@ -113,8 +113,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:assess"             # gap analysis complete (sprint 0)
-last_activity_timestamp: "2026-12-03T14:35:00"
+last_activity: "/gse:plan"              # PLN-001 created (draft, awaiting approval)
+last_activity_timestamp: "2026-12-03T14:55:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.

@@ -96,3 +96,31 @@
 - **Rationale:** Upgrading four major versions mid-course risks the 41-test safety net that everything else depends on; measuring the cost first is cheaper than a blind upgrade.
 - **Consequences:** Now: a known exposure confined to the development environment. 3 months: TASK-008 either closes it or produces an accepted-risk record. Reversible.
 - **Traces:** derives_from: [TASK-008]
+
+### DEC-008 — Task branches follow the course convention, no integration branch, no worktrees
+
+- **Sprint:** 1
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Each task gets `feat/…`, `fix/…`, `test/…` or `chore/…` off `main` and merges into `main` when green. `git.strategy: branch-only`, `branch_prefix: ""`, no `gse/sprint-01/integration` branch, no worktrees.
+- **Context:** Full mode's defaults (sprint integration branch, `gse/sprint-NN/…` names, one worktree per task) contradict `AGENTS.md` rule 3, which mandates one branch per task from the main line with course names. The rehearsal run left this conflict unresolved; the first task would have improvised an answer.
+- **Options considered:** 1. Course convention, no worktrees (chosen) · 2. GSE default (integration branch + worktrees) · 3. GSE names without worktrees · 4. Discuss
+- **Excluded alternative:** The GSE default — excluded because a solo learner gains no isolation from a second working copy, and the branch names the trainer reads would no longer match the project file.
+- **Rationale:** The written project rules and the graded artefacts outrank a tool default; GSE supports `branch-only` as a first-class strategy, so only the naming and the integration branch are a deviation.
+- **Consequences:** Now: branch names are explicit on every TASK (`git.branch`), nothing is derived from a prefix. 3 months: the repo history matches the course rubric. DELIVER merges task branches into `main` one at a time instead of from an integration branch. Reversible: two config keys plus renames.
+- **Traces:** derives_from: [TASK-009, TASK-001, TASK-003, TASK-005]
+
+### DEC-009 — Sprint 1 scoped to 6 points, not the 10-point capacity
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Sprint 1 contains TASK-009, TASK-001, TASK-003 and TASK-005 — 6 of 10 available points. TASK-002, 004, 006, 007, 008 and 011 stay in the pool.
+- **Context:** The pool held 13 points against 10 of capacity. REQS, DESIGN, PREVIEW and TESTS are all paid before the first task ships, and that setup cost had never been calibrated for this learner. The coach argued for 5-6 points; the agent had first proposed 10 and changed position on that argument.
+- **Options considered:** 1. 5-6 points, must-haves plus one (chosen) · 2. Full 10-point cycle · 3. Rank the pool before cutting · 4. Discuss
+- **Excluded alternative:** The 10-point cycle — excluded because an uncalibrated first sprint that stalls before DELIVER teaches the wrong lesson and produces no closed loop to measure.
+- **Rationale:** The first cycle is the calibration. One task crossing produce → review → deliver is worth more than eight half-done, and the must-priority items total 5 points, leaving room for one should.
+- **Consequences:** Now: ~4 points of pool deferred. 3 months: cycle 2 is sized from measured velocity rather than assumption. Reversible: a tactical replan can pull pool items in.
+- **Traces:** derives_from: [PLN-001]

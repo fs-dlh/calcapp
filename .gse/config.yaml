@@ -56,9 +56,9 @@ hooks:
 
 # --- Section 9: Git ---
 git:
-  strategy: worktree                   # worktree | branch-only | none
+  strategy: branch-only                # worktree | branch-only | none — course convention (DEC-008)
   worktree_dir: .worktrees
-  branch_prefix: gse                   # NOTE: conflicts with AGENTS.md `feat/…` convention — resolved at sprint 1 PLAN
+  branch_prefix: ""                    # names are explicit per TASK (feat/…, fix/…, test/…) — AGENTS.md convention, DEC-008
   merge_strategy_default: squash       # squash | merge | rebase (default proposal for Gate)
   protect_main: true
   auto_commit_on_pause: true

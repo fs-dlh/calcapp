@@ -1,0 +1,72 @@
+# GSE-One Sprint Plan
+# Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
+
+version: 1
+id: "PLN-001"
+sprint: 1
+mode: full
+status: active                            # approved by learner 2026-12-03T15:05
+goal: "v0.2 — make saving and reading an expense trustworthy, and get the work onto your own GitHub."
+
+tasks:
+  - id: TASK-009
+    order: 1
+    complexity: 1
+    branch: "chore/fix-github-remote"
+  - id: TASK-001
+    order: 2
+    complexity: 1
+    branch: "fix/trim-expense-date"
+  - id: TASK-003
+    order: 3
+    complexity: 2
+    branch: "fix/storage-error-guard"
+  - id: TASK-005
+    order: 4
+    complexity: 2
+    branch: "test/storage-boundary-tests"
+
+budget:
+  total: 6                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
+  consumed: 0
+  remaining: 6
+
+workflow:
+  expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
+  completed:
+    - activity: collect
+      completed_at: "2026-12-03T14:25:00"
+      notes: "Internal inventory (sprint 0): 41 project files, 0 sprint artefacts, coverage not yet measured."
+    - activity: assess
+      completed_at: "2026-12-03T14:35:00"
+      sprint_zero: true
+      notes: "Gap analysis: 3 covered / 1 at risk / 2 partial / 2 uncovered; coverage measured 98.63/97.56/100; GAP-04 became TASK-011."
+    - activity: plan
+      completed_at: "2026-12-03T14:55:00"
+      notes: "PLN-001 created: 4 tasks, 6 points (capacity 10). Selection follows coach advice (5-6 pts) over the agent's earlier 10-pt proposal; two 'could' items and the spike held for sprint 2."
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
+  skipped: []
+
+coherence:
+  last_evaluated: "2026-12-03T14:55:00"
+  scope_changes:
+    - timestamp: "2026-12-03T14:55:00"
+      trigger: initial-plan
+      description: "Sprint 1 scope set at 6 of 10 points: TASK-009, TASK-001, TASK-003, TASK-005. TASK-002/004/006/007/008/011 remain in the pool for sprint 2."
+      budget_impact: "0 (initial plan)"
+  alerts: []
+
+risks:
+  - description: "Branch naming follows AGENTS.md (feat/…, fix/…, test/…) instead of GSE's gse/sprint-NN/… default."
+    likelihood: low
+    mitigation: "Recorded as DEC-008; every TASK carries an explicit git.branch so nothing is generated from a prefix."
+  - description: "Three critical dev-only advisories remain open in the testing toolchain (vitest, @vitest/coverage-v8, cross-spawn)."
+    likelihood: medium
+    mitigation: "TASK-008 spike in the pool; not deferred silently (DEC-007)."
+  - description: "REQS/DESIGN/PREVIEW/TESTS are all paid before the first task ships and have never been calibrated against your actual pace."
+    likelihood: medium
+    mitigation: "Sprint scoped to 6 points rather than 10; planned-vs-consumed measured at DELIVER."
+
+created: "2026-12-03T14:55:00"
+updated: "2026-12-03T15:05:00"
