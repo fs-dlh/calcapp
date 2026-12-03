@@ -26,6 +26,8 @@ dimensions:
     - "How tests prove code works (red → green, why a failing test first matters)"
     - "How to keep changes safe (branches, commits, merging only when green)"
     - "How to plan what to build (turning a vague wish into checkable steps)"
+    - "How to read and improve existing code without breaking it"
+    - "The GSE-One method itself (why each step exists and what it protects)"
   contextual_tips: true
   emoji: true
 
