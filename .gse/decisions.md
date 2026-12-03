@@ -194,3 +194,17 @@
 - **Rationale:** Optional makes backwards compatibility structural instead of procedural: no migration, no rewrite, no broken literals. The tolerance lives in the renderer, where it can be tested as a display rule.
 - **Consequences:** Now: two assertions change instead of seven; no `tsc` break. 3 months: a stored row without a classification is a one-off by definition, which is exactly what pre-existing expenses are. Reversible: the field can be made required later, once no pre-change rows exist.
 - **Traces:** derives_from: [RVW-113, RVW-114] → amends REQ-006, TASK-013
+
+### DEC-015 — Quality gates added to sprint 1 (REQ-104, TASK-014)
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** Sprint 1 gains REQ-104 and TASK-014 (1 pt): coverage floor in the vitest config, a 150 kB gzip payload budget after build, and a runtime-only advisory gate — all failing the build or CI rather than printing.
+- **Context:** Asked which non-functional requirements matter, the measurement audit showed the project had three quality signals with no teeth: `test:coverage` prints 98.63 % and would pass at 40 %, nothing bounds the 101.5 kB gzip bundle, and nothing stops a critical runtime advisory.
+- **Options considered:** 1. Add all three as a 1-pt config task (chosen) · 2. Add only the coverage floor · 3. Queue them for cycle 2
+- **Excluded alternative:** Queueing for cycle 2 — excluded because the gates cost one point now and protect the four fixes being built this cycle; adding them afterwards means the fixes land unguarded.
+- **Rationale:** A quality signal that cannot fail is a decoration. The coverage floor is the highest-value of the three because the test suite is the project's main asset and its slow erosion is invisible.
+- **Consequences:** Now: 8 of 10 points; ~48 kB of payload headroom. 3 months: a dependency or an untested branch fails loudly instead of accruing quietly. Reversible: three config/CI edits.
+- **Traces:** derives_from: [REQ-104, TASK-014] → amends PLN-001

@@ -15,7 +15,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-008, DEC-009, DEC-010, DEC-011]
-  status: approved
+  status: draft
   created: "2026-12-03"
   updated: "2026-12-03"
 ---
@@ -26,7 +26,7 @@ gse:
 
 ## Scope of this cycle
 
-Five tasks, six functional requirements, three quality requirements.
+Six tasks, six functional requirements, four quality requirements.
 
 | Task | Requirements |
 |---|---|
@@ -272,6 +272,31 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
   2. No requirement in this cycle signals state by colour alone.
 - **Traces:** derives_from (TASK-003) | tested_by (—)
 
+### REQ-104 — The quality gates are enforced, not merely displayed
+
+- **Type:** non-functional (maintainability / payload)
+- **Metric:** three gates that currently exist only as information: coverage, payload size, runtime advisories
+- **Target:** (a) `npm run test:coverage` exits non-zero below **95 % lines / 90 % branches / 95 %
+  statements / 95 % functions**; (b) the built JavaScript is **≤ 150 kB gzip**; (c) `npm audit
+  --omit=dev` reports **no critical or high** advisory in runtime dependencies.
+- **Measurement:** the three commands, wired so that a failure fails `npm run build` and the CI
+  job — a gate that only prints is not a gate.
+- **Note on (a):** the threshold is a **floor**, not the sprint target. REQ-102 remains the
+  stricter rule ("not below the recorded baseline of 98.63 % statements / 97.56 % branches"); the
+  floor exists so a regression fails loudly instead of being noticed by nobody.
+- **Priority:** Should
+- **Acceptance Criteria:**
+  1. Given the suite as it stands (98.63 % statements), when `npm run test:coverage` runs, then it
+     exits 0. Given a line that no test executes, when it runs, then it exits non-zero and names
+     the file.
+  2. Given a build whose JavaScript exceeds 150 kB gzip, when `npm run build` runs, then it exits
+     non-zero and prints the offending file and its size. Today's build is 101.5 kB gzip, so the
+     gate passes with ~48 kB of headroom.
+  3. Given a critical or high advisory in a **runtime** dependency, when the CI job runs, then it
+     fails. Dev-only advisories stay tolerated by DEC-007 and must not fail the job.
+  4. Given all three gates, then they run in CI on every push, so a local bypass is caught remotely.
+- **Traces:** derives_from (TASK-014) | tested_by (—)
+
 ## Traceability Matrix
 
 | Req ID  | Design | Tests | Status |
@@ -285,6 +310,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 | REQ-101 | — | — | draft |
 | REQ-102 | — | — | draft |
 | REQ-103 | — | — | draft |
+| REQ-104 | — | — | draft |
 
 ## Quality Coverage Matrix
 
@@ -293,11 +319,11 @@ _ISO 25010-inspired checklist (Step 7)._
 | Quality Dimension | Covered? | Requirements | Gaps / Deferred |
 |-------------------|----------|--------------|-----------------|
 | Functionality | yes | REQ-001..006 | All six user-facing behaviours of this cycle are named; repetition is fenced out by decision, not omission. |
-| Performance | n/a | — | No constraint is meaningful here: synchronous `localStorage`, single user, tens of rows. Recorded as acceptable, not overlooked. |
+| Performance | partial | REQ-104 | No latency or throughput target is meaningful (no server, synchronous `localStorage`, tens of rows). The one measure that does matter — first-load payload — is now bounded at 150 kB gzip. |
 | Security | n/a | — | No accounts, no network, no server. The only exposure is data at rest in the browser, accepted at v0.1 and unchanged. |
 | Reliability | yes | REQ-002, REQ-003, REQ-101 | Failure paths covered on both read and write; recovery is "warn and continue". |
 | Usability | yes | REQ-003, REQ-103 | Warning wording pinned; announced to assistive tech. |
-| Maintainability | yes | REQ-102 | No weakened tests; lint and coverage targets named. |
+| Maintainability | yes | REQ-102, REQ-104 | No weakened tests; lint, coverage floor and build type-check all enforced by CI. |
 | Accessibility | partial | REQ-103 | Only `role="alert"` is required this cycle; full WCAG target deliberately not claimed. |
 | Compatibility | partial | REQ-004 | The insecure-context case is covered; no browser matrix is defined or claimed. |
 
