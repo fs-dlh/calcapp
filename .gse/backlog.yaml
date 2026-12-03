@@ -334,15 +334,15 @@ items:
       implements: []
       derives_from: []
     acceptance_criteria: "AGENTS.md carries the rule, and a fresh session that reads the project applies it without being reminded."
-    status: in-progress
+    status: delivered
     requires_review: false
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-03T14:15:00"
+    completed_at: "2026-12-03T14:15:00"
     origin: ad-hoc
     origin_ref: quick
     git:
       branch: "docs/learn-gse-vocabulary"
-      branch_status: active
+      branch_status: merged
       worktree: null
       worktree_status: null
       last_commit: null
@@ -356,4 +356,4 @@ items:
       code_coverage: null
       summary: "Documentation-only change; no behaviour to test."
     created: "2026-12-03T14:10:00"
-    updated: "2026-12-03T14:10:00"
+    updated: "2026-12-03T14:15:00"
