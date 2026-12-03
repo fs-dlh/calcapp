@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CalcApp × GSE-One — today</title>
+<style>
+  :root {
+    --ink: #14161a;
+    --muted: #5c6470;
+    --rule: #d8dde4;
+    --accent: #1f6feb;
+    --bg: #fbfcfd;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 clamp(18px, 2.2vw, 30px)/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  main { flex: 1; display: grid; place-items: center; padding: 4vmin 6vmin; }
+  .slide { display: none; max-width: 26em; width: 100%; }
+  .slide.on { display: block; }
+  .kicker {
+    font-size: 0.55em; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 0.6em;
+  }
+  h1 { font-size: 1.9em; line-height: 1.1; margin: 0 0 0.4em; letter-spacing: -0.02em; }
+  h2 { font-size: 1.5em; line-height: 1.15; margin: 0 0 0.5em; letter-spacing: -0.02em; }
+  p { margin: 0 0 0.6em; }
+  .big { font-size: 1.35em; font-weight: 600; margin: 0; }
+  .muted { color: var(--muted); }
+  .accent { color: var(--accent); }
+  blockquote {
+    margin: 0; padding-left: 0.7em; border-left: 3px solid var(--accent);
+    font-size: 1.15em; line-height: 1.35;
+  }
+  ul { margin: 0.4em 0 0; padding-left: 1.1em; }
+  li { margin: 0 0 0.35em; }
+  code { font: 400 0.85em ui-monospace, SFMono-Regular, Menlo, monospace; background: #eef1f5; padding: 0.1em 0.35em; border-radius: 4px; }
+  footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.8em 6vmin; border-top: 1px solid var(--rule);
+    font-size: 0.55em; color: var(--muted); letter-spacing: 0.02em;
+  }
+  .dots { display: flex; gap: 0.45em; }
+  .dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--rule); }
+  .dot.on { background: var(--accent); }
+  @media print {
+    footer { display: none; }
+    .slide { display: block !important; page-break-after: always; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<main id="deck">
+
+  <section class="slide on">
+    <p class="kicker">AI4SE · day 3</p>
+    <h1>CalcApp × GSE-One</h1>
+    <p class="big muted">One session, measured.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">1 · Setup</p>
+    <h2>GSE-One was installed but blind.</h2>
+    <p>No state, no plan, no profile.</p>
+    <p class="big accent">Now: Full mode, profile, plan.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">2 · Specified</p>
+    <h2>Everything decided before anything built.</h2>
+    <p class="big">10 requirements · 1 design · 5 screens</p>
+    <p class="muted">25 decisions journaled · 30 commits</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">3 · Caught before any code</p>
+    <h2>Five blocking defects.</h2>
+    <ul>
+      <li>2 in the requirements</li>
+      <li>1 security</li>
+      <li>2 UX</li>
+    </ul>
+    <p class="muted">Including a corrupt-store bug that would have let the next save erase the whole history.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">4 · Shipped</p>
+    <h2>0 lines of code.</h2>
+    <p class="big">41 tests untouched · coverage 98.63 %</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">5 · Next</p>
+    <h2>Three tasks, one loop.</h2>
+    <p><code>TASK-009</code> → <code>TASK-001</code> → <code>TASK-004</code></p>
+    <p class="muted">3 points · red → green → merge, inside the first hour</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">Closing</p>
+    <blockquote>Nothing shipped.<br />Everything decided —<br />and five data-loss bugs killed on paper.</blockquote>
+  </section>
+
+  <section class="slide">
+    <p class="kicker">If asked</p>
+    <h2>Three answers.</h2>
+    <ul>
+      <li><strong>Why no code?</strong> Test strategy is the last gate before building. Skipping it produces code the requirements can’t verify.</li>
+      <li><strong>Proven?</strong> 41 green, 98.63 %, clean tree, 30 commits on <code>main</code>.</li>
+      <li><strong>Visible?</strong> Not yet — all local until <code>TASK-009</code> lands.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <span>← → to move · CalcApp × GSE-One · 2026-12-03</span>
+  <span class="dots" id="dots" aria-hidden="true"></span>
+</footer>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dots = document.getElementById('dots');
+  slides.forEach(() => dots.appendChild(document.createElement('span')).className = 'dot');
+  const marks = Array.from(dots.children);
+  let i = 0;
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    marks.forEach((m, k) => m.classList.toggle('on', k === i));
+    location.hash = String(i + 1);
+  }
+
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+
+  addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    show(e.clientX < innerWidth / 3 ? i - 1 : i + 1);
+  });
+
+  show(location.hash ? Number(location.hash.slice(1)) - 1 : 0);
+</script>
+</body>
+</html>
