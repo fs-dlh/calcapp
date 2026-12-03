@@ -47,7 +47,6 @@ workflow:
       notes: "Internal inventory (sprint 0): 41 project files, 0 sprint artefacts, coverage not yet measured."
     - activity: assess
       completed_at: "2026-12-03T14:35:00"
-      sprint_zero: true
       notes: "Gap analysis: 3 covered / 1 at risk / 2 partial / 2 uncovered; coverage measured 98.63/97.56/100; GAP-04 became TASK-011."
     - activity: plan
       completed_at: "2026-12-03T14:55:00"
@@ -55,12 +54,12 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-03T15:55:00"
       notes: "8 REQs (5 FR, 3 NFR) approved. REQ-QUALITY pass: 2 HIGH + 5 MEDIUM + 4 LOW findings, all amended — delete-path write, unreadable-store write guard, navigation carrier, total suppression, cross-session id uniqueness. OQ-001/002/004 routed to DESIGN."
-    - activity: preview
-      completed_at: "2026-12-03T17:55:00"
-      notes: "Static variant (app already exists). Four wireframes: readable / unreadable / failed-save / add form. Preview surfaced an unrequested marker: the unsaved row is now marked in the list (REQ-003 AC1 amended). UX heuristic pass still running."
     - activity: design
       completed_at: "2026-12-03T17:25:00"
       notes: "5 components, 4 design decisions + 2 from the security pass. OQ-001/002/004/005 resolved; 1 HIGH (RVW-201, corrupt store read as empty) fixed in the contract; DEC-018 corrected (router state persists across reload); DEC-023 CSP deferred with a trigger."
+    - activity: preview
+      completed_at: "2026-12-03T17:55:00"
+      notes: "Static variant (app already exists). Four wireframes: readable / unreadable / failed-save / add form. Preview surfaced an unrequested marker: the unsaved row is now marked in the list (REQ-003 AC1 amended). UX heuristic pass still running."
   active: tests
   pending: [produce, review, deliver]
   skipped: []

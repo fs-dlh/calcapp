@@ -15,8 +15,8 @@ gse:
 
 # Design — Sprint 1
 
-> Status: **draft.** The four architecture decisions below were accepted by the learner on
-> 2026-12-03 and the design awaits the security pass and the approval Gate.
+> Status: **approved** (2026-12-03). The four architecture decisions were accepted by the learner,
+> the security pass has been folded in, and DEC-024 supersedes DEC-018 after the UX pass.
 
 ## 1. Scope
 
