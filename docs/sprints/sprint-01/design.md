@@ -82,7 +82,7 @@ top-level directory. The cycle changes **contracts**, not structure.
 
 | Name | Scope | Mechanism | Rationale | Traces |
 |---|---|---|---|---|
-| `unsaved expense + warning` | `AddExpense` → `Home` | React Router location state (`navigate('/', { state })`, `useLocation()`) | REQ-003 AC1 needs the row visible after navigation; AC4 needs it gone after reload. Location state does exactly that, with no new file. | REQ-003 |
+| `unsaved expense + warning` | `AddExpense` → `Home` | Router location state, **validated with the read predicate and stripped after the first render** (`navigate('.', { replace: true, state: null })`) | REQ-003 AC1 needs the row visible after navigation. **Correction (RVW-203): location state does NOT die on reload** — React Router persists it in `history.state.usr`, so without the strip the phantom row and its alert reappear and count toward the total. The carrier is untrusted input. | REQ-003 |
 | `storage readability` | `Home` (read), `AddExpense` (pre-write) | **not shared** — each derives it from its own `Result` | No consistency is required between pages: the dashboard's failed read and the add page's failed read are separate attempts. Sharing it would imply a global health flag nobody reads. | REQ-002, REQ-003 |
 
 No shared state identified beyond the carrier above; the exclusion is written down so it is a
@@ -107,13 +107,27 @@ classificationLabel(value: unknown): string
   // never throws — this is where tolerance lives
 
 // storage.ts
-type ReadResult  = { ok: true; expenses: Expense[] } | { ok: false; error: 'unreadable' }
-type WriteResult = { ok: true }                      | { ok: false; error: 'unwritable' }
+type ReadResult  = { ok: true; expenses: StoredExpense[] } | { ok: false; error: 'unreadable' }
+type WriteResult = { ok: true }                            | { ok: false; error: 'unwritable' }
+
+// The read shape states what is true: classification is a string, because the guard
+// tolerates a value it never validated. Narrowing happens in classificationLabel().
+type StoredExpense = ExpenseDraft & { id?: string; classification?: string }
 
 loadExpenses(): ReadResult
-  // errors: 'unreadable' when getItem throws
+  // errors: 'unreadable' when getItem throws, WHEN THE VALUE DOES NOT PARSE, or when the parsed
+  //         value is not an array. A parse failure is NOT an empty store — treating it as one
+  //         lets the next add overwrite the history (RVW-201).
   // invariants: never throws; returns stored rows untouched (no coercion, no rewrite);
-  //             every returned row is renderable by Home (the RVW-1 contract)
+  //             every returned row is renderable by Home (the RVW-1 contract);
+  //             a write is attempted ONLY after ok: true
+
+makeId(existing: readonly string[]): string
+  // random/time component plus a collision check against `existing` and the in-memory
+  // candidate, retrying on a hit. A bare clock or counter cannot satisfy REQ-004 AC4.
+
+handleDelete(index: number): void
+  // deletion targets ONE row, not every row sharing an id; list keyed by `${id}-${index}`
 
 saveExpenses(list: readonly ExpenseDraft[]): WriteResult
   // errors: 'unwritable' when setItem throws
@@ -137,6 +151,8 @@ ExpenseForm ──► expense ◄── storage ◄── AddExpense ──► s
 | DEC-017 | An unreadable store replaces both list and total | An empty list under a warning still claims "no expenses"; REQ-002 AC4 forbids the `0.00 €` |
 | DEC-018 | The unsaved expense travels in router location state | Zero new files; survives exactly one navigation and dies on reload, which is REQ-003 AC4's requirement |
 | DEC-019 | Native `<select>` for classification | Matches the Category control; keyboard and screen-reader support free |
+| DEC-022 | `'unreadable'` covers unparseable content, not only a throwing `getItem` | A parse failure treated as "empty" lets the next add write `[newExpense]` over the whole history |
+| DEC-023 | Security headers and CSP deferred to the first real deployment | No XSS sink exists in `src/` today; the blast-radius control matters when the origin is shared — recorded with a trigger, not omitted |
 
 ## 6. Structural validation
 
@@ -155,15 +171,29 @@ ExpenseForm ──► expense ◄── storage ◄── AddExpense ──► s
    of REQ-102 AC1; each amended commit must name REQ-003.
 2. **Three tasks, two files.** `expense.ts` (TASK-001, TASK-013) and `Home.tsx` (TASK-013,
    TASK-003) are edited by more than one task; merge order `001 → 013 → 004 → 003` is load-bearing.
-3. **TASK-003 is under-sized at 2 points.** Three failure paths, a contract change and a state
+3. **TASK-004 grew by one contract.** Id generation must consult the stored ids, not only the
+   clock (RVW-202) — still 1 point, but no longer a one-line swap.
+4. **TASK-003 is under-sized at 2 points.** Three failure paths, a contract change and a state
    carrier. **Proposed: 3 points** (sprint 8 → 9 of 10), pending the approval Gate.
-4. **The payload gate has 48 kB of headroom.** Adding a date or utility library would breach it;
+5. **The payload gate has 48 kB of headroom.** Adding a date or utility library would breach it;
    that is the point, but it will surface as a build failure rather than a warning.
 
 ## 8. Security notes
 
-_Pending the design-layer security pass (OWASP/CWE triage over the four decisions). Findings will be
-appended here before the design is marked approved._
+Design-layer pass (OWASP / CWE). One HIGH, two MEDIUM, three LOW.
+
+| # | Sev | Finding | Disposition |
+|---|---|---|---|
+| RVW-201 | **HIGH** | A corrupt store was read as *successfully empty*: the dashboard said "no expenses" and the next add overwrote the whole key | **Fixed in the design.** `'unreadable'` now covers a throwing `getItem`, unparseable JSON and non-array content; a write happens only after `ok: true`. REQ-002 AC1 and REQ-003 AC5 amended. |
+| RVW-202 | MEDIUM | No id-uniqueness contract, and `handleDelete` filtered by id — removing **every** matching row | `makeId(existing)` with a collision check; deletion targets one row; list keyed by `${id}-${index}`. REQ-003 AC7 and REQ-004 AC4 added. |
+| RVW-203 | MEDIUM | Router location state survives reload (`history.state.usr`) and bypassed the read guard | Carrier validated with the read predicate and stripped after first render. **Corrects DEC-018** — its "dies on reload" claim was wrong. |
+| RVW-204 | LOW | No CSP or security headers in the nginx template | Deferred with an explicit trigger (first deployment) — DEC-023, a recorded deferral rather than an absence. |
+| RVW-205 | LOW | Diagnostics could drift into logging raw store contents | Contract: error variants carry a closed literal; alert text is constant per mode; nothing logs raw values. Asserted in the tests. |
+| RVW-206 | LOW | `Expense` asserted an enum the guard never checked | `StoredExpense` states the read shape honestly; narrowing happens in `classificationLabel()`. |
+
+**Examined and clean:** authentication, authorisation, sessions, CSRF, CORS, TLS, injection, file
+upload — N/A (no server, no accounts, no network). No XSS sink in `src/` (no `innerHTML`,
+`dangerouslySetInnerHTML`, `eval`). No secrets in the tree; `.env*` excluded by both ignore files.
 
 ## 9. Inform-tier decisions
 

@@ -264,7 +264,8 @@
 - **Reversibility:** Low cost — swap the carrier without touching storage.
 - **Review trigger:** if a second consumer needs the unsaved expense, or if it must survive a reload.
 - **Traces:** derives_from [OQ-004, REQ-003]; impacts [DES-004, DES-005, TASK-003]
-- **Status:** accepted
+- **Status:** accepted — see correction below
+- **Correction (2026-12-03, RVW-203):** the rationale claimed location state "dies on reload". It does not: React Router persists it in `history.state.usr` and restores it on initial load. The carrier is therefore validated with the read predicate and stripped after the first render (`navigate('.', { replace: true, state: null })`), so REQ-003 AC4 holds by construction rather than by assumption.
 - **Decided by:** user
 
 ### DEC-019 — Native `<select>` for the classification control
@@ -317,3 +318,40 @@
 - **Traces:** derives_from [RVW-119, RVW-120, RVW-121, RVW-125]; impacts [TASK-014, REQ-104, PLN-001]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-022 — `unreadable` covers unparseable content, not only a throwing read
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Activity:** /gse:design — resolves RVW-201 (security pass, HIGH)
+- **Options considered:** A. `'unreadable'` only on a throwing `getItem` (as first designed) · B. `'unreadable'` also for unparseable or non-array content (chosen) · C. Treat a parse failure as empty but refuse the next write · D. Surface "N rows dropped" and allow the add
+- **Chosen:** B
+- **Rationale:** as designed, a corrupt store parsed to `[]`, the dashboard claimed there was nothing, and the next submit wrote `[newExpense]` over the whole key — irreversible, since there is no backup. `JSON.parse` failing is not an empty store; it is an unknown store. Only a well-formed empty array is the readable-and-empty state. D was rejected because it still permits a rewrite of data the app did not understand.
+- **Consequence horizon:**
+  - **Now:** REQ-002 AC1 and REQ-003 AC5 amended; the next add is refused while the store is unreadable.
+  - **3 months:** a half-written or hand-edited store produces a warning, not a silent wipe.
+  - **1 year:** the same rule holds if a backend replaces localStorage.
+- **Reversibility:** Low cost.
+- **Review trigger:** if an export/import feature lets the user repair a corrupt store deliberately.
+- **Traces:** derives_from [RVW-201, REQ-002, REQ-003]; impacts [DES-002, TASK-003]
+- **Status:** accepted
+- **Decided by:** agent (design correction) — learner informed
+
+### DEC-023 — Security headers and CSP deferred to the first real deployment
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Inform
+- **Date:** 2026-12-03
+- **Activity:** /gse:design — disposition of RVW-204
+- **Options considered:** A. Add CSP + nosniff + Referrer-Policy now (4 lines in the nginx template) · B. Defer with an explicit trigger (chosen)
+- **Chosen:** B
+- **Rationale:** the design-layer pass found no XSS sink in `src/` (no `innerHTML`, `dangerouslySetInnerHTML`, `eval`; every rendered value is an enum member, a number, or an escaped string), so there is no attack surface for a CSP to bound in this cycle. What CSP would protect — the blast radius of a compromised dependency exfiltrating the store — becomes real when the origin is shared, which is the deployment decision.
+- **Consequence horizon:** Now: no change. 3 months: unchanged, the app is local. 1 year: must be added before the app is served from a shared origin, and the trigger is written into the review checklist for that deployment.
+- **Reversibility:** Low cost.
+- **Review trigger:** first deployment, or the first new runtime dependency.
+- **Traces:** derives_from [RVW-204]; impacts [TASK-009 (deployment later)]
+- **Status:** accepted
+- **Decided by:** agent — learner may promote to Gate

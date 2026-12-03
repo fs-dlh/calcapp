@@ -88,8 +88,10 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
   user's data. A `0.00 €` total made the same false claim (RVW-105).
 - **Priority:** Must
 - **Acceptance Criteria:**
-  1. Given `localStorage.getItem` throws, when the dashboard renders, then it displays
-     "Could not read your saved expenses." and does **not** display "No expenses yet".
+  1. Given `localStorage.getItem` throws, **or** the stored value cannot be parsed into a list
+     (malformed JSON, or JSON that is not an array), when the dashboard renders, then it displays
+     "Could not read your saved expenses." and does **not** display "No expenses yet". A parse
+     failure is not an empty store — treating it as one lets the next add overwrite the history.
   2. Given the same condition, then the page still renders and no uncaught exception escapes.
   3. Given the store reads successfully and contains nothing, then "No expenses yet" and
      `0.00 €` are shown exactly as before.
@@ -117,11 +119,13 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
   3. Given `setItem` succeeds, when the user submits, then no warning is present.
   4. Given a failed save followed by a reload, then the expense is absent — the warning's claim is
      literally true.
-  5. Given the store could not be read (REQ-002), when the user submits, then **nothing is
-     written to storage** — no stored row is replaced — and the warning says the expense is kept
-     for this session only.
+  5. Given the store could not be read (REQ-002, **including unparseable content**), when the user
+     submits, then **nothing is written to storage** — no stored row is replaced — and the warning
+     says the expense is kept for this session only.
   6. Given `setItem` throws during a confirmed delete, then the row stays in the list and a
      warning states it was not deleted.
+  7. Given two stored rows that share an id, when the user deletes one, then **exactly one** row
+     is removed and the total drops once — deletion targets one row, never every row with that id.
 - **Traces:** derives_from (TASK-003) | tested_by (—)
 
 ### REQ-004 — Ids are generated without `crypto.randomUUID`, and never collide
@@ -143,7 +147,9 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      disappears and the total drops by exactly that amount.
   4. Given `crypto.getRandomValues` and `Date.now` stubbed to return the same value on every call,
      and the store already holding rows, when the module is re-imported (`vi.resetModules`) and a
-     further expense is added, then the new id differs from every stored id.
+     further expense is added, then the new id differs from every stored id. This is only
+     satisfiable if generation consults the existing ids, so the contract is
+     `makeId(existing: readonly string[]): string`, not a bare clock read.
 - **Metric:** rows in storage sharing an id — target 0.
 - **Traces:** derives_from (TASK-004) | tested_by (—)
 

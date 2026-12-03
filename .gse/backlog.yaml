@@ -84,7 +84,7 @@ items:
     traces:
       implements: []
       derives_from: []
-    acceptance_criteria: "When storage throws on write, the expense stays visible with a warning and no stored row is overwritten; when it throws on read, the dashboard reports that saved expenses could not be read and does not claim there are none."
+    acceptance_criteria: "When storage throws on write, the expense stays visible with a warning and no stored row is overwritten; when the store throws OR cannot be parsed into a list, the dashboard reports that saved expenses could not be read, claims nothing, and no write is attempted. Deleting removes exactly one row even when two stored rows share an id."
     status: planned
     requires_review: true
     delivered_at: null
@@ -119,7 +119,7 @@ items:
     traces:
       implements: []
       derives_from: []
-    acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable; two expenses added in the same session get different ids; and deleting one expense never removes another, because no two stored rows can share an id (the condition that retires TASK-012)."
+    acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable; the generated id is checked against the stored ids so it never collides with an existing row; two expenses added one after another get different ids; and deleting one expense never removes another."
     status: planned
     requires_review: true
     delivered_at: null
