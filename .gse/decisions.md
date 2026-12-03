@@ -316,4 +316,4 @@
 - **Review trigger:** if the exemption list exceeds two entries, or a gate reddens without a commit of our own.
 - **Traces:** derives_from [RVW-119, RVW-120, RVW-121, RVW-125]; impacts [TASK-014, REQ-104, PLN-001]
 - **Status:** accepted
-- **Decided by:** agent (design shape) / user (approval pending)
+- **Decided by:** user
