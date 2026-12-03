@@ -97,7 +97,7 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:hug"              # adoption: profile + state created
+last_activity: "/gse:go"               # adoption complete: baseline committed 74be73f
 last_activity_timestamp: "2026-12-03T13:57:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
