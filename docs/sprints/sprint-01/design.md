@@ -3,7 +3,7 @@ gse:
   type: design
   sprint: 1
   branch: main                           # branch-only strategy (DEC-008)
-  status: draft
+  status: approved
   created: "2026-12-03"
   updated: "2026-12-03"
   traces:
@@ -195,6 +195,19 @@ Design-layer pass (OWASP / CWE). One HIGH, two MEDIUM, three LOW.
 upload — N/A (no server, no accounts, no network). No XSS sink in `src/` (no `innerHTML`,
 `dangerouslySetInnerHTML`, `eval`). No secrets in the tree; `.env*` excluded by both ignore files.
 
-## 9. Inform-tier decisions
+## 9. Inform-tier Decisions
 
-_Filled at activity closure (Step 7)._
+Accepted at activity closure (default: all as-is).
+
+- Error codes are closed string literals (`'unreadable'`, `'unwritable'`) rather than `Error`
+  subclasses — smaller, and the literal is the whole contract.
+- `StoredExpense` is a separate read-side type rather than widening `Expense` — the type now says
+  what the guard actually verified.
+- `classificationLabel()` is a total function in `expense.ts` — one source for the six display
+  words, shared by the form and the list.
+- No new dependency for the bundle check: a ~20-line Node script instead of a package.
+- The coverage gate enforces **lines** per file at 100 %; statements, branches and functions are
+  reported but not gated — `Home.tsx`'s uncovered branch would otherwise block day one.
+- `makeId(existing)` receives the candidate ids explicitly rather than reading storage itself —
+  keeps the function pure and testable.
+- The design uses tables rather than a Mermaid diagram — the dependency graph fits in eight lines.
