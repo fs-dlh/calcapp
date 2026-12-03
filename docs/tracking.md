@@ -46,16 +46,16 @@ Rule of the course: **at least one change or one refusal per activity**. A Gate 
 |---|---|---|---|
 | Sprint plan | 4 tasks · 5 of 10 points — TASK-009 (repo wiring), TASK-001 (trim the date), TASK-004 (ids without `crypto.randomUUID`), TASK-003 (survive a storage failure). Chosen to close the three ways an expense can be lost, plus the repo. The coach argued for 5–6 points rather than the full 10. | Three changes: (1) cut TASK-005 (2 pts) after checking it was already satisfied by the RVW-1 fix — same coverage, not re-bought; (2) declined widening TASK-001 to date integrity at 2 pts, keeping the narrow 1-pt write-path fix; (3) added TASK-004 (1 pt) with its unique-id condition, which retired TASK-012 instead of scheduling it too. |
 
-Tasks in `.gse/plan.yaml`: 4 — complexity points: 5
+Tasks in `.gse/plan.yaml`: 6 — complexity points: 10 (at the ceiling)
 
 ### Exercise — Requirements and design
 
 | Activity | What GSE-One proposed | My change or my refusal, and why |
 |---|---|---|
-| `/gse-reqs` | | |
-| My measurable non-functional requirement | | |
-| `/gse-design` (Gate) | | |
-| `/gse-preview` | | |
+| `/gse-reqs` | 10 requirements (6 functional, 4 quality), each with Given/When/Then, plus an explicit out-of-scope fence | **Refused** widening TASK-001 to the read path (kept at 1 point), and refused auto-repeating expenses (label only). Accepted the delete-path and unreadable-store requirements after review showed a naive fix would have wiped history. |
+| My measurable non-functional requirement | Per-file line coverage at 100%, failing the build and naming the file; 150 kB gzip payload budget; runtime-advisory gate | Added the gates myself — they were information, not enforcement, before today |
+| `/gse-design` (Gate) | 5 components, no new dependency; storage failures as Results; unreadable store replaces list + total; router state for the unsaved expense | **Changed the carrier** after the UX pass: module store instead of router state (DEC-024). Accepted TASK-003 growing 2 → 3 points. |
+| `/gse-preview` | Four static wireframes (readable / unreadable / failed save / add form) | **Added a fifth state** — an expense added while the store is unreadable had nowhere to appear; **required** the unsaved row to be marked, not just a banner. |
 
 ## Day 4 morning
 
@@ -162,6 +162,17 @@ above are the agent's summary of your intent and are yours to correct.
 | 19 | 2026-12-03 | Approve PLN-001? | Yes, as written | Plan active; requirements is the next step |
 | 20 | 2026-12-03 | What would a 2–3 task demo show? → replan | Drop TASK-005, keep TASK-001 narrow | 4 points; TASK-005 deferred as already covered, RVW-7 marked resolved in the review (DEC-010) |
 | 21 | 2026-12-03 | Which task to add? | TASK-004, with the unique-id condition | 5 points; TASK-012 retired as absorbed rather than scheduled twice (DEC-011) |
+| 22 | 2026-12-03 | Amend a requirement? (your own request) | Expenses classified as regular or once-off | REQ-006 + TASK-013, **label only** — repetition fenced to cycle 2 (DEC-013) |
+| 23 | 2026-12-03 | Approve REQ-006? | As written | Six values, once-off default, tolerance in the renderer |
+| 24 | 2026-12-03 | Which non-functional requirements matter? | Accepted the three CI gates | REQ-104 + TASK-014 |
+| 25 | 2026-12-03 | Confirm TASK-014 at 2 points? | Yes | Per-file line gate at 100%; sprint at the 10-point ceiling |
+| 26 | 2026-12-03 | The four design decisions (OQ-001/002/004/005) | Accept all four | Results, unreadable replaces list+total, router carrier, native select |
+| 27 | 2026-12-03 | Approve design + re-size TASK-003? | Yes | TASK-003 2 → 3 points (DEC-020) |
+| 28 | 2026-12-03 | Seven inform-tier decisions | Accept all | Recorded in the design's closing section |
+| 29 | 2026-12-03 | Preview variant? | Static wireframes | App already exists; a scaffold would duplicate it |
+| 30 | 2026-12-03 | Should an unsaved expense be marked in the list? | Yes, mark the row | REQ-003 AC1 amended — the preview found the requirement spoke only of a banner |
+| 31 | 2026-12-03 | Approve the preview? | Yes | Workflow advanced to test strategy |
+| 32 | 2026-12-03 | Two UX blockers (invisible expense, wrong carrier lifetime) | Fix both properly | Module-level carrier (DEC-024 supersedes DEC-018); fifth wireframe added |
 
-**Still to be decided** (the exercise rows above stay blank until then): requirements,
-design, preview, test strategy, review, fix, deliver, capitalise.
+**Still to be decided** (the exercise rows above stay blank until then): test strategy,
+review, fix, deliver, capitalise.
