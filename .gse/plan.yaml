@@ -17,15 +17,19 @@ tasks:
     order: 2
     complexity: 1
     branch: "fix/trim-expense-date"
-  - id: TASK-003
+  - id: TASK-004
     order: 3
+    complexity: 1
+    branch: "fix/safe-expense-id"
+  - id: TASK-003
+    order: 4
     complexity: 2
     branch: "fix/storage-error-guard"
 
 budget:
-  total: 4                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
+  total: 5                               # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
   consumed: 0
-  remaining: 4
+  remaining: 5
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -47,6 +51,10 @@ workflow:
 coherence:
   last_evaluated: "2026-12-03T14:55:00"
   scope_changes:
+    - timestamp: "2026-12-03T15:35:00"
+      trigger: tactical-replan
+      description: "TASK-004 added (1 pt) with the unique-id condition in its acceptance criteria; TASK-012 retired as absorbed. Ordered before TASK-003 because both rewrite AddExpense's submit path."
+      budget_impact: "+1 pt (4 → 5)"
     - timestamp: "2026-12-03T15:20:00"
       trigger: tactical-replan
       description: "TASK-005 dropped: its acceptance criterion is already satisfied by the RVW-1 fix (tests/storage.test.ts:35 and :44). Residual scope — invalid-but-well-formed dates on read — was considered for TASK-001 and declined (narrow option); duplicate-id exposure captured as TASK-012 in the pool."
@@ -64,9 +72,12 @@ risks:
   - description: "Three critical dev-only advisories remain open in the testing toolchain (vitest, @vitest/coverage-v8, cross-spawn)."
     likelihood: medium
     mitigation: "TASK-008 spike in the pool; not deferred silently (DEC-007)."
+  - description: "TASK-004's fallback id must be unique, or Home's delete-by-id removes several rows at once."
+    likelihood: low
+    mitigation: "Uniqueness written into TASK-004's acceptance criteria (retires TASK-012); the requirement is checked before PRODUCE."
   - description: "REQS/DESIGN/PREVIEW/TESTS are all paid before the first task ships and have never been calibrated against your actual pace."
     likelihood: medium
     mitigation: "Sprint scoped to 6 points rather than 10; planned-vs-consumed measured at DELIVER."
 
 created: "2026-12-03T14:55:00"
-updated: "2026-12-03T15:20:00"
+updated: "2026-12-03T15:35:00"

@@ -113,22 +113,22 @@ items:
     title: "Generate expense ids without crypto.randomUUID"
     description: "RVW-6: crypto.randomUUID() needs a secure context; over plain HTTP or older Safari it is undefined and submit throws."
     artefact_type: code
-    sprint: null
+    sprint: 1
     priority: should
     complexity: 1
     traces:
       implements: []
       derives_from: []
-    acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable, and the generated id is unique across the list."
-    status: open
+    acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable; two expenses added in the same session get different ids; and deleting one expense never removes another, because no two stored rows can share an id (the condition that retires TASK-012)."
+    status: planned
     requires_review: true
     delivered_at: null
     completed_at: null
     origin: review
     origin_ref: "docs/review.md#RVW-6"
     git:
-      branch: null
-      branch_status: null
+      branch: "fix/safe-expense-id"
+      branch_status: planned
       worktree: null
       worktree_status: null
       last_commit: null
@@ -142,7 +142,7 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-03T13:57:00"
-    updated: "2026-12-03T13:57:00"
+    updated: "2026-12-03T15:35:00"
 
   - id: TASK-005
     title: "Test the storage boundary against wrong-shape JSON"
@@ -395,7 +395,7 @@ items:
 
   - id: TASK-012
     title: "Guard against duplicate expense ids in delete"
-    description: "Home.handleDelete filters with `expense.id !== id`, so a duplicate id deletes every row sharing it, and the list reuses the same React key. Unreachable today because crypto.randomUUID is unique — but TASK-004 replaces it with a fallback, which can manufacture collisions if that fallback is weak (timestamp-only, counter reset per mount). Found while re-scoping TASK-005 (RVW-7)."
+    description: "RETIRED 2026-12-03: absorbed into TASK-004's acceptance criteria (unique id at creation). Kept for history — do not schedule again. Original finding: Home.handleDelete filters with `expense.id !== id`, so a duplicate id deletes every row sharing it, and the list reuses the same React key. Unreachable today because crypto.randomUUID is unique — but TASK-004 replaces it with a fallback, which can manufacture collisions if that fallback is weak (timestamp-only, counter reset per mount). Found while re-scoping TASK-005 (RVW-7)."
     artefact_type: code
     sprint: null
     priority: should
@@ -404,7 +404,7 @@ items:
       implements: []
       derives_from: [RVW-7, TASK-004]
     acceptance_criteria: "Either ids are guaranteed unique at creation (tested for the TASK-004 fallback), or delete removes exactly one row by position and duplicate ids cannot delete two expenses."
-    status: open
+    status: deferred
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -426,4 +426,4 @@ items:
       code_coverage: null
       summary: null
     created: "2026-12-03T15:20:00"
-    updated: "2026-12-03T15:20:00"
+    updated: "2026-12-03T15:35:00"

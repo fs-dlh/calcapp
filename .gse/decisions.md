@@ -138,3 +138,17 @@
 - **Rationale:** A cycle that closes three tasks end to end demonstrates more than one that spends two points re-proving covered code. The residual risk is documented, not dropped.
 - **Consequences:** Now: 4 of 10 points used; stored invalid dates remain silently excluded from the total (accepted for this cycle). 3 months: the duplicate-id exposure is tracked as TASK-012 so TASK-004 cannot introduce it unnoticed. Reversible: a tactical replan can re-add any pool item.
 - **Traces:** derives_from: [TASK-005, RVW-7] → creates TASK-012
+
+### DEC-011 — TASK-004 added to sprint 1; TASK-012 retired as absorbed
+
+- **Sprint:** 1
+- **Type:** scope-shaping
+- **Tier:** Gate
+- **Date:** 2026-12-03
+- **Decision:** TASK-004 (ids without `crypto.randomUUID`, 1 pt) joins sprint 1, ordered before TASK-003. TASK-012 is deferred and marked retired: its guard is now an acceptance criterion of TASK-004 rather than a separate task.
+- **Context:** Asked which single task to add. TASK-004 is the only pool item that is at once a crash, a data-loss and demonstrable with the same DevTools technique as TASK-003 (`Crypto.prototype.randomUUID = undefined`). Adding it before REQS costs almost nothing, because the same requirements/design/tests cycle will cover it.
+- **Options considered:** 1. Add TASK-004 with the uniqueness condition (chosen) · 2. Add TASK-004 + TASK-012 as two tasks · 3. Leave it in the pool for cycle 2 · 4. Add TASK-006 instead (4 findings closed, no demo value)
+- **Excluded alternative:** TASK-006 — excluded because it optimises the findings-closed count while changing no behaviour, and tidying tests during demo week carries a real risk of weakening them.
+- **Rationale:** TASK-004's existing acceptance criterion already required a unique id, so it covers most of TASK-012; buying both would repeat the TASK-005 mistake (paying twice for one coverage). Sprint stays well under capacity at 5 points.
+- **Consequences:** Now: 5 of 10 points; one more crash class closed before the demo. 3 months: two of the three ways an expense can be lost are fixed in one cycle. Reversible: a tactical replan can drop it.
+- **Traces:** derives_from: [RVW-6, TASK-012] → retires TASK-012
