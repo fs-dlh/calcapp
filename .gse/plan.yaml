@@ -23,8 +23,8 @@ tasks:
 
 budget:
   total: 10                              # capacity (config.yaml complexity.budget_per_sprint)
-  consumed: 1
-  remaining: 9
+  consumed: 2
+  remaining: 8
   selected: 4                            # truth-only scope chosen at the Gate; the repair path and test tidy wait for cycle 3
 
 workflow:

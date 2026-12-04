@@ -299,7 +299,7 @@ items:
       implements: [REQ-002, REQ-006]
       derives_from: [GAP-01]
     acceptance_criteria: "Every statement in README §Features is true of the shipped app (corrupt content is reported, not read as empty; unrenderable rows are preserved and reported; classification exists; an unknown path shows the error page). A dated 'What changed' section keeps the v0.1 history without pretending it is current."
-    status: planned
+    status: review
     requires_review: false
     delivered_at: null
     completed_at: null

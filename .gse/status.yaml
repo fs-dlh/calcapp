@@ -165,8 +165,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:produce (TASK-017)"  # the read guard requires a real ISO date
-last_activity_timestamp: "2026-12-04T15:15:00"
+last_activity: "/gse:produce (TASK-016)"  # README describes the shipped app
+last_activity_timestamp: "2026-12-04T15:25:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -204,7 +204,7 @@ task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (spri
   TASK-008: open
   TASK-011: deferred
   TASK-012: deferred
-  TASK-016: planned
+  TASK-016: review
   TASK-017: review
   TASK-018: open
   TASK-019: planned
