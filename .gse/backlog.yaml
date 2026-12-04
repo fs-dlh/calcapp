@@ -15,7 +15,7 @@ items:
       implements: [REQ-001, REQ-101]
       derives_from: []
     acceptance_criteria: "A date submitted with surrounding spaces is stored trimmed, and appears in that month's total."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -23,21 +23,21 @@ items:
     origin_ref: "docs/review.md#RVW-3"
     git:
       branch: "fix/trim-expense-date"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-04T11:34:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-002.md"
+      timestamp: "2026-12-04T11:34:00"
+      pass_rate: 100
+      code_coverage: "98.63 % stmts / 97.56 % branches / 100 % lines (unchanged)"
+      summary: "44/44 passing (41 pre-existing + 3 new); the 2 acceptance tests were RED at 12c4c75"
     created: "2026-12-03T13:57:00"
-    updated: "2026-12-03T14:55:00"
+    updated: "2026-12-04T11:34:00"
 
   - id: TASK-002
     title: "Reject a date that is not a real calendar date"

@@ -169,8 +169,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:produce (TASK-009)"  # repository published to fs-dlh/calcapp; 1 of 6 tasks produced
-last_activity_timestamp: "2026-12-04T11:32:00"
+last_activity: "/gse:produce (TASK-001)"  # date stored trimmed; 2 of 6 tasks produced
+last_activity_timestamp: "2026-12-04T11:34:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -213,8 +213,8 @@ activity_history:
     sprint: 1
     notes: "Test strategy: 39 TSTs (9 unit / 23 integration / 7 policy) derived from 10 REQs; atdd per task; E2E declined with horizons; 3 contract changes named. STRATEGY review skipped (no trigger); TST-SPEC review fired (39 ≥ 20)."
 sessions_without_progress: 0           # reset 2026-12-04: TASK-009 moved planned → review (first movement in the sprint)
-task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11:32
-  TASK-001: planned
+task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11:34
+  TASK-001: review
   TASK-002: open
   TASK-003: planned
   TASK-004: planned
