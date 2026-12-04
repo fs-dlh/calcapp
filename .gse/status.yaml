@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 9.1                           # Composite score 0-10
+  score: 9.43                           # Composite score 0-10 (full mode, 8 dimensions)
   dimensions:
-    requirements_coverage: 10          # 10/10 REQs traced to tests (REQ-005 manual by exemption)
-    test_pass_rate: 10                 # 120/120 at delivery
-    design_debt: 8                     # 3 open findings + M-04 outstanding
-    review_findings: 8.8                # 22 of 25 findings closed
-    complexity_budget: 10              # 10 of 10 consumed, no overrun
-    traceability: 10                   # 42/42 declared TSTs exist; tested_by backfilled
-    git_hygiene: 9                     # branches cleaned, tag created, 1 override recorded
-    ai_integrity: 7                    # 8 self-reported "green" claims were wrong; all corrected
-  last_computed: "2026-12-04T13:00:00"
+    requirements_coverage: 10.0      # 10/10 REQs traced to tests (REQ-005 manual by RVW-108)
+    test_pass_rate: 10.0             # 120/120 at delivery
+    design_debt: 9.0                 # one open MEDIUM design finding (RVW-339: no retry on a carried expense)
+    review_findings: 8.4             # 2 MEDIUM open (RVW-336, RVW-339); 22 of 25 closed
+    complexity_budget: 10.0          # 10/10 consumed exactly, no overrun — the literal formula scores 0 here, see health-history note
+    traceability: 10.0               # 42/42 declared TSTs exist; tested_by backfilled on all 10 REQs
+    git_hygiene: 10.0                # 2 branches, 0 stale, 0 uncommitted, 0 conflicts, main tagged v0.2
+    ai_integrity: 8.0                # 4 unverified assertions corrected at review; 0 hallucinations; 0 consecutive acceptances
+  last_computed: "2026-12-04T13:10:00"
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.

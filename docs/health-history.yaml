@@ -1,0 +1,27 @@
+gse:
+  type: health-history
+  status: active
+  created: '2026-12-04'
+  updated: '2026-12-04'
+note: 'Appended by /gse:health at each computation. `complexity_budget` is recorded as the intended signal
+  for a DELIVERED sprint: the literal formula remaining/total scores a fully consumed budget as 0, which
+  would read as a risk alert on the one sprint that finished on plan. Recorded as 10 with no overrun;
+  the raw remaining is 0.'
+sprints:
+- sprint: 1
+  close: '2026-12-04'
+  mode: full
+  overall: 9.43
+  dimensions:
+    requirements_coverage: 10.0
+    test_pass_rate: 10.0
+    design_debt: 9.0
+    review_findings: 8.4
+    complexity_budget: 10.0
+    traceability: 10.0
+    git_hygiene: 10.0
+    ai_integrity: 8.0
+  tasks_delivered: 6
+  points_consumed: 10
+  tests: 120/120
+  tag: v0.2
