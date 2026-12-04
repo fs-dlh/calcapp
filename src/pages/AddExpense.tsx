@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import ExpenseForm from '../ExpenseForm'
-import { loadExpenses, saveExpenses } from '../storage'
+import { loadExpenses, makeId, saveExpenses } from '../storage'
 import type { ExpenseDraft } from '../expense'
 
 export default function AddExpense() {
@@ -9,8 +9,16 @@ export default function AddExpense() {
   // The id is created here, in the submit handler, not during render: StrictMode
   // renders twice in development, and only the handler runs once per submit.
   function handleAdd(draft: ExpenseDraft) {
-    const expense = { ...draft, id: crypto.randomUUID() }
-    saveExpenses([...loadExpenses(), expense])
+    const stored = loadExpenses()
+    // The ids already stored are handed to makeId so a collision is impossible rather than
+    // unlikely (REQ-004 AC4). Rows without an id carry nothing to collide with.
+    const existingIds = stored
+      .map((expense) => expense.id)
+      .filter((id): id is string => typeof id === 'string')
+
+    const expense = { ...draft, id: makeId(existingIds) }
+
+    saveExpenses([...stored, expense])
     navigate('/')
   }
 
