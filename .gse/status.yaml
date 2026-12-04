@@ -7,8 +7,8 @@ current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC02                    # first LC02 activity closed: reqs (2026-12-03)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                   # set by /gse:pause 2026-12-04
-pause_checkpoint: "checkpoint-2026-12-04-0959.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: true                   # set by /gse:pause 2026-12-04T10:44
+pause_checkpoint: "checkpoint-2026-12-04-1044.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -150,6 +150,14 @@ workflow_observations:
     evidence: "docs/sprints/sprint-01/review.md RVW-311..RVW-325; 2 HIGH closed in test-strategy.md the same session; 11 of 15 findings applied, 1 escalated (RVW-315), 1 deferred (RVW-324)"
     severity: info
     timestamp: "2026-12-04T10:35:00"
+    sprint: 1
+    summarized: false
+  - axis: engagement_pattern
+    moment: "/gse:pause"
+    observation: "Three Gates were offered this session and none was answered — each was replaced by a request to be taught (the first task's requirement; what the test levels mean; which edge cases the strategy covers). That is not avoidance: it is a practice session used to understand the method, and it did produce a reviewed, committed strategy. But the sprint is still 0 of 6 delivered after three sessions, so the next session should open with one executable step rather than a menu. Narrow the first Gate to a single yes."
+    evidence: "docs/tracking.md rows 33-35; task_status_snapshot unchanged since 2026-12-03; no TASK moved to in-progress"
+    severity: info
+    timestamp: "2026-12-04T10:44:00"
     sprint: 1
     summarized: false
 
