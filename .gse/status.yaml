@@ -4,7 +4,7 @@
 
 gse_version: "0.93.5"                        # filled by /gse:hug from VERSION registry at project init
 current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-001) on 2026-12-03
-current_phase: LC02                    # first LC02 activity closed: reqs (2026-12-03)
+current_phase: LC03                    # deliver closed with plan.yaml completed (2026-12-04)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # cleared by /gse:resume 2026-12-04T11:26
@@ -169,8 +169,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:fix"               # review findings fixed; deliver is next
-last_activity_timestamp: "2026-12-04T12:40:00"
+last_activity: "/gse:deliver"            # v0.2 delivered; capitalisation is next
+last_activity_timestamp: "2026-12-04T13:00:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -224,6 +224,10 @@ activity_history:
     completed_at: "2026-12-04T12:40:00"
     sprint: 1
     notes: "DEC-028..030 applied; RVW-328..350 fixed or recorded; TASK-009 branch merged; evidence corrected in TCP-004/006 and TCP-007 added."
+  - activity: deliver
+    completed_at: "2026-12-04T13:00:00"
+    sprint: 1
+    notes: "v0.2 tagged and pushed; first run of the three gates on fs-dlh/calcapp passed (main 50 s, tag 44 s); fresh clone of v0.2 runs 120/120; 7 branches cleaned with backup tags; plan completed."
 sessions_without_progress: 0           # reset 2026-12-04: TASK-009 moved planned → review (first movement in the sprint)
 task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11:34
   TASK-001: done
