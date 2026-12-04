@@ -37,4 +37,14 @@ describe('monthTotal', () => {
   it('returns zero for an empty list', () => {
     expect(monthTotal([], '2026-11')).toBe(0)
   })
+
+  // TST-021 — REQ-001 AC3 and DEC-010's accepted exclusion. A row stored by an older
+  // build with a padded date is NOT counted: `slice(0, 7)` yields " 2026-11". This passes
+  // today and must keep passing — TASK-001 repairs the write path only, it does not
+  // migrate history.
+  it('TST-021: excludes a padded date written by an older build', () => {
+    const padded: ExpenseDraft[] = [{ amount: 42.5, category: 'Food', date: ' 2026-11-10 ' }]
+
+    expect(monthTotal(padded, '2026-11')).toBe(0)
+  })
 })
