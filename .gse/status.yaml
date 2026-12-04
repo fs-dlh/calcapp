@@ -7,8 +7,8 @@ current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC02                    # first LC02 activity closed: reqs (2026-12-03)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                   # set by /gse:pause
-pause_checkpoint: "checkpoint-2026-12-03-1645.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: false                  # cleared by /gse:resume 2026-12-04
+pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -160,19 +160,22 @@ activity_history:
     completed_at: "2026-12-03T15:55:00"
     sprint: 1
     notes: "8 REQs approved after a REQ-QUALITY pass (2 HIGH, 5 MEDIUM, 4 LOW, all amended): write path, delete path, unreadable-store guard and navigation carrier now covered."
-sessions_without_progress: 0           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot:                  # refreshed 2026-12-03 (first /gse:go after adoption)
-  TASK-001: open
+sessions_without_progress: 0           # reset: task statuses changed since the last snapshot           # incremented each /gse:go or /gse:resume with no TASK status change
+task_status_snapshot:                  # refreshed at /gse:resume 2026-12-04
+  TASK-001: planned
   TASK-002: open
-  TASK-003: open
-  TASK-004: open
-  TASK-005: open
+  TASK-003: planned
+  TASK-004: planned
+  TASK-005: deferred
   TASK-006: open
   TASK-007: open
   TASK-008: open
-  TASK-009: open
+  TASK-009: planned
   TASK-010: delivered
   TASK-011: open
+  TASK-012: deferred
+  TASK-013: planned
+  TASK-014: planned
 
 # Review findings counter (used by hooks)
 review_findings_open: 9                # RVW-7 resolved (already covered by the RVW-1 fix); RVW-3..6,8..12 open; RVW-13 refused
