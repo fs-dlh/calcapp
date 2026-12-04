@@ -63,8 +63,17 @@ workflow:
     - activity: tests
       completed_at: "2026-12-04T10:20:00"
       notes: "Test strategy approved: 42 TSTs (6 unit / 29 integration / 5 acceptance / 2 policy), atdd red-before-green per task, 10/10 REQs covered (REQ-005 manual by RVW-108 exemption). E2E declined with horizons; 3 pre-existing tests declared as contract changes (storage:27 corrupt-JSON semantics, ExpenseForm:14 classification, storage Result shapes). Revised after the TST-SPEC review: 2 HIGH closed (RVW-311 announcement assertions, RVW-312 TST-043 navigation survival), 11 findings applied, RVW-315 escalated to TASK-003."
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-04T12:10:00"
+      notes: "6 of 6 tasks produced (TASK-009, 001, 013, 004, 003, 014); 120 tests; TASK-011 superseded."
+    - activity: review
+      completed_at: "2026-12-04T12:20:00"
+      notes: "Seven perspectives; 15 TST-SPEC + 25 findings. 8 HIGH. Three Gate decisions (DEC-028..030)."
+    - activity: fix
+      completed_at: "2026-12-04T12:40:00"
+      notes: "DEC-028..030 implemented; RVW-328..350 fixed or recorded; TASK-009 branch merged; 120/120, coverage 100 %, gates green."
+  active: deliver
+  pending: []
   skipped: []
 
 coherence:

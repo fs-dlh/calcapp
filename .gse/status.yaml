@@ -169,8 +169,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:produce (TASK-014)"  # three gates enforced; 6 of 6 tasks produced
-last_activity_timestamp: "2026-12-04T12:10:00"
+last_activity: "/gse:fix"               # review findings fixed; deliver is next
+last_activity_timestamp: "2026-12-04T12:40:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -212,25 +212,37 @@ activity_history:
     completed_at: "2026-12-04T10:20:00"
     sprint: 1
     notes: "Test strategy: 39 TSTs (9 unit / 23 integration / 7 policy) derived from 10 REQs; atdd per task; E2E declined with horizons; 3 contract changes named. STRATEGY review skipped (no trigger); TST-SPEC review fired (39 ≥ 20)."
+  - activity: produce
+    completed_at: "2026-12-04T12:10:00"
+    sprint: 1
+    notes: "6 of 6 tasks produced and integrated; 120 tests; coverage 100 %. TASK-011 superseded, AC7 moved to TASK-003 (DEC-026)."
+  - activity: review
+    completed_at: "2026-12-04T12:20:00"
+    sprint: 1
+    notes: "Seven perspectives: 8 HIGH, 11 MEDIUM, 6 LOW. Three Gate decisions (DEC-028..030): preserve unreadable rows, carry a list, announce without focus."
+  - activity: fix
+    completed_at: "2026-12-04T12:40:00"
+    sprint: 1
+    notes: "DEC-028..030 applied; RVW-328..350 fixed or recorded; TASK-009 branch merged; evidence corrected in TCP-004/006 and TCP-007 added."
 sessions_without_progress: 0           # reset 2026-12-04: TASK-009 moved planned → review (first movement in the sprint)
 task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11:34
-  TASK-001: review
+  TASK-001: done
   TASK-002: open
-  TASK-003: review
-  TASK-004: review
+  TASK-003: done
+  TASK-004: done
   TASK-005: deferred
   TASK-006: open
   TASK-007: open
   TASK-008: open
-  TASK-009: review
+  TASK-009: done
   TASK-010: delivered
   TASK-011: deferred
   TASK-012: deferred
-  TASK-013: review
-  TASK-014: review
+  TASK-013: done
+  TASK-014: done
 
 # Review findings counter (used by hooks)
-review_findings_open: 11               # 9 from docs/review.md (RVW-3..6,8..12) + RVW-315 (Gate before TASK-003) + RVW-324 (deferred to DELIVER); the 15 TST-SPEC findings are otherwise closed 2026-12-04
+review_findings_open: 3                # RVW-324 (AC5 copy, DELIVER) + RVW-339 (retry on a carried row) + RVW-336 (action SHAs); the rest closed 2026-12-04
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.
