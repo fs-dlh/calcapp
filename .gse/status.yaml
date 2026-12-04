@@ -4,7 +4,7 @@
 
 gse_version: "0.93.5"                        # filled by /gse:hug from VERSION registry at project init
 current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-002) on 2026-12-04
-current_phase: LC01                    # sprint 2 opens: collect and assess done, plan approved
+current_phase: LC03                    # deliver closed with plan.yaml completed (2026-12-04)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # cleared by /gse:resume 2026-12-04T11:26
@@ -13,17 +13,17 @@ pause_checkpoint: ""                   # filename of the active checkpoint (e.g.
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
 health:
-  score: 9.43                           # Composite score 0-10 (full mode, 8 dimensions)
+  score: 9.14                           # Composite score 0-10 (full mode, 8 dimensions)
   dimensions:
-    requirements_coverage: 10.0      # 10/10 REQs traced to tests (REQ-005 manual by RVW-108)
-    test_pass_rate: 10.0             # 120/120 at delivery
-    design_debt: 9.0                 # one open MEDIUM design finding (RVW-339: no retry on a carried expense)
-    review_findings: 8.4             # 2 MEDIUM open (RVW-336, RVW-339); 22 of 25 closed
-    complexity_budget: 10.0          # 10/10 consumed exactly, no overrun — the literal formula scores 0 here, see health-history note
-    traceability: 10.0               # 42/42 declared TSTs exist; tested_by backfilled on all 10 REQs
-    git_hygiene: 10.0                # 2 branches, 0 stale, 0 uncommitted, 0 conflicts, main tagged v0.2
-    ai_integrity: 8.0                # 4 unverified assertions corrected at review; 0 hallucinations; 0 consecutive acceptances
-  last_computed: "2026-12-04T13:10:00"
+    requirements_coverage: 10.0      # REQ-007 and REQ-105 traced to six tests plus M-05
+    test_pass_rate: 10.0             # 143/143
+    design_debt: 9.0                 # the repair path (TASK-018) is a known, bounded debt
+    review_findings: 9.1             # 3 LOW open (RVW-8/9/10, all test hygiene)
+    complexity_budget: 7.0           # 3 of 10 points consumed, 7 remaining
+    traceability: 10.0               # all three tasks traced; tested_by filled at REVIEW
+    git_hygiene: 10.0                # 2 branches, clean, tagged v0.3
+    ai_integrity: 8.0                # 4 unverified claims caught at review (M-05, three shape-not-effect tests, the README pair)
+  last_computed: "2026-12-04T16:10:00"
 
 # (Sprint complexity budget lives in plan.yaml.budget, per gse-orchestrator.md Sprint Plan
 # Maintenance. Micro mode — no plan.yaml — has no budget by design.
@@ -165,8 +165,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:fix"                # review findings fixed; deliver is next
-last_activity_timestamp: "2026-12-04T15:55:00"
+last_activity: "/gse:deliver"            # v0.3 delivered
+last_activity_timestamp: "2026-12-04T16:10:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -196,6 +196,22 @@ activity_history:
     completed_at: "2026-12-04T15:00:00"
     sprint: 2
     notes: "6 TSTs: 045-048 (REQ-007 at the component boundary), 057-058 (REQ-105 as configuration) and M-05 (the pinned run, manual at DELIVER). TASK-016 has no TST by design."
+  - activity: produce
+    completed_at: "2026-12-04T15:35:00"
+    sprint: 2
+    notes: "3 of 3 tasks; 139 tests at the merge; TASK-016 and TASK-017 swapped so the README describes the shipped state."
+  - activity: review
+    completed_at: "2026-12-04T15:50:00"
+    sprint: 2
+    notes: "4 perspectives; 1 HIGH (M-05 unrecorded), 9 MEDIUM, 10 LOW."
+  - activity: fix
+    completed_at: "2026-12-04T15:55:00"
+    sprint: 2
+    notes: "16 fixed, TASK-018/020 created, DEC-034/035 recorded; 143 tests, coverage 100 %."
+  - activity: deliver
+    completed_at: "2026-12-04T16:10:00"
+    sprint: 2
+    notes: "v0.3 tagged and pushed; CI green on pinned actions; 3 LOW findings carried to sprint 3."
 
 sessions_without_progress: 0           # sprint 2 opens clean
 task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)
@@ -211,7 +227,7 @@ task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (spri
 
 
 # Review findings counter (used by hooks)
-review_findings_open: 4                # open: RVW-336 (action SHAs, partial) + RVW-8/9/10 (test hygiene); RVW-11 fixed 2026-12-04, RVW-4 and RVW-339 before it
+review_findings_open: 3                # open: RVW-8/9/10 (test hygiene, TASK-006); RVW-336 closed by TASK-019 (v0.3)
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

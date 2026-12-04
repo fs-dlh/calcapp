@@ -25,3 +25,20 @@ sprints:
   points_consumed: 10
   tests: 120/120
   tag: v0.2
+- sprint: 2
+  close: '2026-12-04'
+  mode: full
+  overall: 9.14
+  dimensions:
+    requirements_coverage: 10.0
+    test_pass_rate: 10.0
+    design_debt: 9.0
+    review_findings: 9.1
+    complexity_budget: 7.0
+    traceability: 10.0
+    git_hygiene: 10.0
+    ai_integrity: 8.0
+  tasks_delivered: 3
+  points_consumed: 3
+  tests: 143/143
+  tag: v0.3

@@ -5,7 +5,7 @@ version: 1
 id: "PLN-002"
 sprint: 2
 mode: full
-status: active                            # approved by learner 2026-12-04 (truth-only scope, 4 of 10 points)
+status: completed                         # delivered 2026-12-04, tag v0.3
 goal: "v0.3 — CalcApp stops describing an app it no longer is, and stops silently uncounting a stored date."
 tasks:
   - id: TASK-017
@@ -57,6 +57,9 @@ workflow:
     - activity: fix
       completed_at: "2026-12-04T15:55:00"
       notes: "All findings fixed or recorded: TCP-008 (the run), tests strengthened (143), total suppressed over hidden-only stores, ids from raw rows, CI timeout/concurrency, Dependabot, DEC-034 (hidden-row trigger) and DEC-035 (normalisation)."
+    - activity: deliver
+      completed_at: "2026-12-04T16:10:00"
+      notes: "v0.3 tagged and pushed; CI green on the pinned actions; 143 tests; 3 open LOW findings carried to sprint 3."
   active: deliver
   pending: []
   skipped:
@@ -90,4 +93,4 @@ risks:
     mitigation: "Accepted by scope decision: the sprint is about the app telling the truth. Recurrence starts with its own REQS + DESIGN in cycle 3."
 
 created: "2026-12-04T14:30:00"
-updated: "2026-12-04T14:30:00"
+updated: "2026-12-04T16:10:00"
