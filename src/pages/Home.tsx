@@ -3,7 +3,7 @@ import { classificationLabel } from '../expense'
 import { formatAmount, monthTotal } from '../money'
 import { clear, read } from '../pending'
 import type { PendingExpense } from '../pending'
-import { isRenderableExpense, loadExpenses, saveExpenses } from '../storage'
+import { isRenderableExpense, loadExpenses, makeId, saveExpenses } from '../storage'
 import type { ReadResult, StoredExpense } from '../storage'
 
 const READ_FAILED =
@@ -75,6 +75,25 @@ export default function Home() {
     heading.current?.focus()
   }
 
+  // RVW-339 — one action persists a carried expense. The caller passes the stored rows, so this
+  // is only reachable when the store is readable: writing after a failed read would replace the
+  // whole history (REQ-003 AC5).
+  function handleRetry(entry: PendingExpense, storedRows: readonly unknown[], position: number) {
+    const existingIds = storedExpenses
+      .map((expense) => expense.id)
+      .filter((id): id is string => typeof id === 'string')
+    const expense =
+      entry.expense.id === undefined ? { ...entry.expense, id: makeId(existingIds) } : entry.expense
+
+    const rows = [...storedRows, expense]
+    if (!saveExpenses(rows).ok) return
+
+    clear(position)
+    setPending(read())
+    setResult({ ok: true, expenses: rows.filter(isRenderableExpense), rows })
+    setStatus('Expense saved.')
+  }
+
   function handleDelete(storedIndex: number, pendingIndex: number) {
     // Never stored: removing it is a session-only act. No write is attempted, so no
     // "not deleted" warning can appear (REQ-003 AC1 vs AC6).
@@ -132,6 +151,14 @@ export default function Home() {
               {row.pendingIndex >= 0 && 'Not saved '}
               {formatAmount(row.expense.amount)} — {row.expense.category} — {row.expense.date} —{' '}
               {classificationLabel(row.expense.classification)}{' '}
+              {row.pendingIndex >= 0 && result.ok && (
+                <button
+                  type="button"
+                  onClick={() => handleRetry(pending[row.pendingIndex], storedRows, row.pendingIndex)}
+                >
+                  Save
+                </button>
+              )}{' '}
               <button
                 type="button"
                 onClick={() => handleDelete(row.storedIndex, row.pendingIndex)}

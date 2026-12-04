@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { routes } from '../src/App'
-import { clear, remember } from '../src/pending'
+import { clear, read, remember } from '../src/pending'
 import { loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
 import type { StoredExpense } from '../src/storage'
 
@@ -515,5 +515,69 @@ describe('REQ-006 AC4 — a later add leaves old rows alone', () => {
 
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(storedOk().find((expense) => expense.id === 'odd')?.classification).toBe('fortnightly')
+  })
+})
+
+// RVW-339 / TASK-015 — a carried expense could be read and discarded, but never saved. Once
+// storage recovers, the only way to persist it was to retype it exactly, which also left a
+// duplicate ghost row behind.
+describe('dashboard — retry a carried expense', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    clear()
+  })
+
+  it('RVW-339: saves the carried expense with one action', () => {
+    saveExpenses([{ id: 'existing', amount: 5, category: 'Food', date: '2026-11-01' }])
+    remember({ amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'monthly' }, 'unwritable')
+
+    renderDashboard()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    const rows = screen.getAllByRole('listitem').map((node) => node.textContent ?? '')
+    expect(rows.some((text) => text.startsWith('Not saved'))).toBe(false)
+    expect(rows[0]).toContain('Monthly')
+    expect(screen.getByRole('status')).toHaveTextContent('Expense saved.')
+    // The stored row survives, and the carried one joins it with an id of its own.
+    expect(storedOk()).toHaveLength(2)
+    expect(storedOk()).toContainEqual({
+      amount: 42.5,
+      category: 'Food',
+      date: '2026-11-10',
+      classification: 'monthly',
+      id: expect.any(String),
+    })
+    expect(read()).toEqual([])
+  })
+
+  it('RVW-339: keeps the expense carried when the retry also fails', () => {
+    // Carried with an id already (the add flow always assigns one) — the other branch.
+    remember({ id: 'carried', amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unwritable')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    renderDashboard()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
+    expect(screen.getByRole('alert')).toHaveTextContent(/not stored/i)
+    expect(read()).toHaveLength(1)
+  })
+
+  // Saving after a failed read would replace the whole history with one row (REQ-003 AC5),
+  // so the action must not be offered in that state at all.
+  it('RVW-339: offers no Save action while the store cannot be read', () => {
+    localStorage.setItem(STORAGE_KEY, '{"amount": 42.5')
+    remember({ amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unreadable')
+
+    renderDashboard()
+
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
   })
 })
