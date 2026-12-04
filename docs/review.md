@@ -11,7 +11,7 @@ unvalidated, tests that prove nothing.
 | RVW-1 | HIGH | `src/storage.ts` | fix now | fixed — `b94e143` (test, RED), `72fe7f3` (fix) |
 | RVW-2 | HIGH | `src/ExpenseForm.tsx` | fix now | fixed — `dd8b427` (test, RED), `479e9e2` (fix) |
 | RVW-3 | MEDIUM | `src/expense.ts` | later | fixed — TASK-001 (date stored trimmed) |
-| RVW-4 | MEDIUM | `src/expense.ts` | later | open |
+| RVW-4 | MEDIUM | `src/expense.ts` | later | fixed — TASK-002 (ISO calendar date) |
 | RVW-5 | MEDIUM | `src/storage.ts` | later | fixed — TASK-003 (storage results + carrier) |
 | RVW-6 | MEDIUM | `src/pages/AddExpense.tsx` | later | fixed — TASK-004 (makeId) |
 | RVW-7 | MEDIUM | `tests/storage.test.ts` | later | resolved — already covered by the RVW-1 fix (`tests/storage.test.ts:35` covers `{}`, `"hello"`, `null`, `42`, `{"expenses": []}`; `:44` covers a mixed list of seven broken rows). The `later` label was never updated after that fix. |

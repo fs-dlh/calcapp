@@ -15,27 +15,27 @@ items:
       implements: []
       derives_from: []
     acceptance_criteria: "A non-ISO date is rejected at validation with a message naming the date field, and nothing is stored."
-    status: open
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-04T14:00:00"
     completed_at: null
     origin: review
     origin_ref: "docs/review.md#RVW-4"
     git:
-      branch: null
-      branch_status: null
+      branch: "fix/non-iso-date"
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: null
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-04T14:00:00"
+      pass_rate: 100
+      code_coverage: "100 % statements / branches / lines / functions"
+      summary: "126 tests + 3; the date must now be a real ISO calendar date"
     created: "2026-12-03T13:57:00"
     updated: "2026-12-03T13:57:00"
 
@@ -253,3 +253,37 @@ items:
     created: "2026-12-03T15:20:00"
     updated: "2026-12-03T15:35:00"
 
+  - id: TASK-015
+    title: "Save a carried expense without retyping it"
+    description: "RVW-339: a carried (unsaved) expense can be read and discarded but never saved. Once storage recovers, the only way to persist it is to retype it exactly — which also leaves a duplicate ghost row to delete by hand. Add one action on the carried row that appends it to the stored rows, clears the carrier on success and says so."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-003]
+      derives_from: [RVW-339]
+    acceptance_criteria: "The carried row offers Save; clicking it appends the expense to storage, removes the Not-saved marker and announces that it was saved; if the write still fails the row stays carried and the warning stays truthful; Save is not offered while the store cannot be read."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-04T14:00:00"
+    completed_at: null
+    origin: ad-hoc
+    origin_ref: quick
+    git:
+      branch: "fix/retry-carried-expense"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-04T14:00:00"
+      pass_rate: 100
+      code_coverage: "100 % statements / branches / lines / functions"
+      summary: "129 tests; one action saves a carried expense"
+    created: "2026-12-04T13:40:00"
+    updated: "2026-12-04T13:40:00"
