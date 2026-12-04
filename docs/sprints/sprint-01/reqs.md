@@ -125,7 +125,8 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      literally true.
   5. Given the store could not be read (REQ-002, **including unparseable content**), when the user
      submits, then **nothing is written to storage** — no stored row is replaced — and the warning
-     says the expense is kept for this session only.
+     reads exactly: *"Not saved — your saved expenses could not be read, so nothing was written. This
+     expense is kept for this session only."* (The sentence is pinned here at delivery — RVW-324.)
   6. Given `setItem` throws during a confirmed delete, then the row stays in the list and a
      warning reads "Not deleted — the browser refused to store the change.
   7. Given two stored rows that share an id, when the user deletes one, then **exactly one** row
@@ -175,7 +176,8 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
   2. Given `origin` still points at the course starter, when the learner pushes, then no push is
      attempted to `origin`.
   3. Given a fresh clone of `fs-dlh/calcapp`, when `npm ci` then `npm run test:run` runs, then
-     41 tests pass — the pushed repository is complete, not just present.
+     the whole suite passes — 41 tests when this was written, **120 after sprint 1** — so the pushed
+     repository is complete, not just present.
 - **Traces:** derives_from (TASK-009) | tested_by (M-01, M-02, M-03 — manual, RVW-108)
 
 ### REQ-006 — An expense is classified as regular or once-off

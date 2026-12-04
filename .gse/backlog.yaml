@@ -15,15 +15,15 @@ items:
       implements: [REQ-001, REQ-101]
       derives_from: []
     acceptance_criteria: "A date submitted with surrounding spaces is stored trimmed, and appears in that month's total."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-04T13:00:00"
     completed_at: "2026-12-04T12:40:00"
     origin: review
     origin_ref: "docs/review.md#RVW-3"
     git:
       branch: "fix/trim-expense-date"
-      branch_status: active
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: "2026-12-04T11:34:00"
@@ -85,15 +85,15 @@ items:
       implements: [REQ-002, REQ-003, REQ-101, REQ-102, REQ-103]
       derives_from: []
     acceptance_criteria: "When storage throws on write, the expense stays visible with a warning and no stored row is overwritten; when the store throws OR cannot be parsed into a list, the dashboard reports that saved expenses could not be read, claims nothing, and no write is attempted. Deleting removes exactly one row even when two stored rows share an id. The carried expense keeps the classification the user chose, never the default (REQ-006 AC7, moved here by DEC-026)."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-04T13:00:00"
     completed_at: "2026-12-04T12:40:00"
     origin: review
     origin_ref: "docs/review.md#RVW-5"
     git:
       branch: "fix/storage-error-guard"
-      branch_status: active
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: "2026-12-04T12:00:00"
@@ -120,15 +120,15 @@ items:
       implements: [REQ-004, REQ-102]
       derives_from: []
     acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable; the generated id is checked against the stored ids so it never collides with an existing row; two expenses added one after another get different ids; and deleting one expense never removes another."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-04T13:00:00"
     completed_at: "2026-12-04T12:40:00"
     origin: review
     origin_ref: "docs/review.md#RVW-6"
     git:
       branch: "fix/safe-expense-id"
-      branch_status: active
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: "2026-12-04T11:48:00"
@@ -299,15 +299,15 @@ items:
       implements: [REQ-005]
       derives_from: []
     acceptance_criteria: "`git push` from main lands in fs-dlh/calcapp, and the learner's GitHub shows the GSE-One install commit."
-    status: done
+    status: delivered
     requires_review: false
-    delivered_at: null
+    delivered_at: "2026-12-04T13:00:00"
     completed_at: "2026-12-04T12:40:00"
     origin: user
     origin_ref: "adoption 2026-12-03"
     git:
       branch: "chore/fix-github-remote"
-      branch_status: active
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: "2026-12-04T11:32:00"
@@ -439,15 +439,15 @@ items:
       implements: [REQ-006, REQ-102]
       derives_from: []
     acceptance_criteria: "Six classifications on the form, default once-off set by the form state; loadExpenses returns an absent or unknown classification exactly as stored (no coercion, no rewrite) and the row renders as Once-off; a later add neither drops it nor changes it; classification never changes the monthly total; each row shows its classification in words. Also: amend the src/storage.ts comment that tells the guard to mirror the write contract, and the two ExpenseForm assertions (REQ-102 AC1 permitted contract change). AC7 (the carried expense keeps its chosen classification) is produced by TASK-003 — DEC-026."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-04T13:00:00"
     completed_at: "2026-12-04T12:40:00"
     origin: user
     origin_ref: "user request 2026-12-03 — 'I want my expenses classified as either regular (daily/weekly/monthly/quarterly/yearly) or once-off'"
     git:
       branch: "feat/expense-classification"
-      branch_status: active
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: "2026-12-04T11:41:00"
@@ -474,15 +474,15 @@ items:
       implements: [REQ-104]
       derives_from: []
     acceptance_criteria: "Per-file line coverage gate fails and names the file; the bundle gate fails and prints each file with its size; the runtime-audit wrapper fails on a high/critical fixture and stays green when the registry is unreachable. BOTH red paths demonstrated and quoted in the commit body (BUNDLE_BUDGET=100000 npm run build; the audit fixture). lint passes on the new scripts."
-    status: done
+    status: delivered
     requires_review: true
-    delivered_at: null
+    delivered_at: "2026-12-04T13:00:00"
     completed_at: "2026-12-04T12:40:00"
     origin: user
     origin_ref: "user request 2026-12-03 — 'add the gates'"
     git:
       branch: "chore/quality-gates"
-      branch_status: active
+      branch_status: deleted
       worktree: null
       worktree_status: null
       last_commit: "2026-12-04T12:10:00"

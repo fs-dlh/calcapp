@@ -5,7 +5,7 @@ version: 1
 id: "PLN-001"
 sprint: 1
 mode: full
-status: active                            # approved by learner 2026-12-03T15:05
+status: completed                         # delivered 2026-12-04, tag v0.2
 goal: "v0.2 — make saving and reading an expense trustworthy, and get the work onto your own GitHub."
 
 tasks:
@@ -127,4 +127,4 @@ risks:
     mitigation: "Sprint scoped to 6 points rather than 10; planned-vs-consumed measured at DELIVER."
 
 created: "2026-12-03T14:55:00"
-updated: "2026-12-03T15:55:00"
+updated: "2026-12-04T13:00:00"
