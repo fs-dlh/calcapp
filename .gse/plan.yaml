@@ -48,8 +48,17 @@ workflow:
     - activity: tests
       completed_at: "2026-12-04T15:00:00"
       notes: "Delta strategy: 6 TSTs (045-048 integration for REQ-007, 057-058 policy for REQ-105) + M-05 manual for the pinned run. TASK-016 has no TST by design. TST-SPEC review not triggered (6 < 20)."
-  active: produce
-  pending: [review, deliver]
+    - activity: produce
+      completed_at: "2026-12-04T15:35:00"
+      notes: "3 of 3 tasks produced and integrated (DEC-033). 139 tests at the merge. TASK-016 and TASK-017 swapped so the README describes the shipped state."
+    - activity: review
+      completed_at: "2026-12-04T15:50:00"
+      notes: "Four perspectives (requirements, test strategy, security, devil's advocate); architecture and UX not run — no component, no data model, no new screen. 1 HIGH (M-05 had no record), 9 MEDIUM, 10 LOW."
+    - activity: fix
+      completed_at: "2026-12-04T15:55:00"
+      notes: "All findings fixed or recorded: TCP-008 (the run), tests strengthened (143), total suppressed over hidden-only stores, ids from raw rows, CI timeout/concurrency, Dependabot, DEC-034 (hidden-row trigger) and DEC-035 (normalisation)."
+  active: deliver
+  pending: []
   skipped:
     - activity: preview
       reason: "No new screen and no new visual language — the only visible change is the count inside an alert region that already exists and is already tested (DEC-028)."

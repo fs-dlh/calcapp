@@ -583,9 +583,9 @@ describe('dashboard — retry a carried expense', () => {
 })
 
 // REQ-007 — a stored row this build cannot count is REPORTED, never silently omitted.
-// Today `isRenderableExpense` accepts any non-empty date, so a row stored as `10/11/2026`
-// renders in the list and is excluded from the total by `date.slice(0, 7)`: the only
-// remaining way the app can be wrong about money.
+// Before 46633e5 / a86db22, `isRenderableExpense` accepted any non-empty date: a row stored as
+// `10/11/2026` rendered in the list and was excluded from the total by `date.slice(0, 7)`.
+// These tests pin the repaired behaviour (DEC-031/DEC-032); none of them asserts the old one.
 describe('REQ-007 — an uncountable stored row', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -596,13 +596,18 @@ describe('REQ-007 — an uncountable stored row', () => {
     vi.useRealTimers()
   })
 
-  it('TST-045: reports it instead of listing it', () => {
-    saveExpenses([{ id: 'bad', amount: 42.5, category: 'Food', date: '10/11/2026' }])
+  it('TST-045: reports it, does not list it, and does not count it', () => {
+    // Both rows fall in the displayed month, so a leak into the total would be visible.
+    saveExpenses([
+      { id: 'good', amount: 10, category: 'Food', date: '2026-11-02' },
+      { id: 'bad', amount: 42.5, category: 'Food', date: '10/11/2026' },
+    ])
 
     renderDashboard()
 
     expect(screen.getByRole('alert')).toHaveTextContent('1 saved expense could not be shown')
-    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('Total: 10.00 €')).toBeInTheDocument()
   })
 
   it('TST-046: preserves it and counts it exactly', () => {
@@ -626,18 +631,46 @@ describe('REQ-007 — an uncountable stored row', () => {
 
     renderDashboard()
 
+    // Positive control: silence means "nothing hidden", not "nothing rendered".
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('Total: 10.00 €')).toBeInTheDocument()
+    expect(screen.getByRole('alert').textContent).toBe('')
+  })
+
+  it('TST-047: stays silent on an empty store', () => {
+    renderDashboard()
+
+    expect(screen.getByText('No expenses yet')).toBeInTheDocument()
     expect(screen.getByRole('alert').textContent).toBe('')
   })
 
   // TST-048 — DEC-010 declines to REPAIR a padded legacy row; REQ-007 declines to stay SILENT.
-  // Same outcome by the same path, or the padded case drifts back to being rendered.
+  // Both uncountable shapes sit in ONE fixture with a countable row, so a special case for
+  // either of them breaks the assertion rather than passing it.
   it('TST-048: treats a padded legacy row exactly like a non-ISO one', () => {
+    const rows = [
+      { id: 'good', amount: 10, category: 'Food', date: '2026-11-02' },
+      { id: 'padded', amount: 42.5, category: 'Food', date: ' 2026-11-10 ' },
+      { id: 'non-iso', amount: 7.5, category: 'Food', date: '10/11/2026' },
+    ]
+    saveExpenses(rows)
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('2 saved expenses could not be shown')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('Total: 10.00 €')).toBeInTheDocument()
+    // "Preserved" is part of AC4, not an inference from another test.
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')).toEqual(rows)
+  })
+
+  // DEC-017 through the new door: no total at all when nothing is countable.
+  it('REQ-007: claims no total when every stored row is hidden', () => {
     saveExpenses([{ id: 'padded', amount: 42.5, category: 'Food', date: ' 2026-11-10 ' }])
 
     renderDashboard()
 
     expect(screen.getByRole('alert')).toHaveTextContent('1 saved expense could not be shown')
-    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
-    expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
+    expect(screen.queryByText(/Total:/)).not.toBeInTheDocument()
   })
 })

@@ -44,6 +44,13 @@ export function isRenderableExpense(value: unknown): value is StoredExpense {
 definition. Two implementations of the same rule drift — the write path would accept a date the read
 path rejects, or the reverse, and the disagreement would be invisible because both are green.
 
+**The invariant, stated exactly** (REVIEW found the first wording too strong): the *predicate* is
+shared, but the two call sites apply it to different strings. `validateExpense` trims before calling
+it, so it **accepts** `" 2026-11-10 "` and stores the trimmed form; `isRenderableExpense` passes the
+stored string verbatim, so it **rejects** a padded value. That asymmetry is intentional and is the
+whole point of DEC-032: the writer normalises, the reader does not. What must never diverge is the
+definition of a valid date, and that is now one function.
+
 ## 3. The consequence, stated before it happens
 
 | Stored row | Today | After |

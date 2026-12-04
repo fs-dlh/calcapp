@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import type { ExpenseDraft } from '../src/expense'
 import { validateExpense } from '../src/expense'
-import { loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
+import { existingIds, loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
 
 const expenses: ExpenseDraft[] = [
   { amount: 42.5, category: 'Food', date: '2026-11-10' },
@@ -164,5 +164,21 @@ describe('saveExpenses and loadExpenses', () => {
     expect(saveExpenses(expenses)).toEqual({ ok: false, error: 'unwritable' })
 
     getter.mockRestore()
+  })
+})
+// REQ-004 AC4 / DEC-028 — ids are collected from the RAW rows, so a row the guard hides still
+// contributes its id and a new id cannot collide with it.
+describe('existingIds', () => {
+  it('collects the ids of stored rows, including rows the guard would reject', () => {
+    expect(
+      existingIds([
+        { id: 'a', amount: 1, category: 'Food', date: '2026-11-01' },
+        { id: 'hidden', amount: 1, category: 'Food', date: '10/11/2026' },
+        { amount: 1, category: 'Food', date: '2026-11-02' },
+        null,
+        42,
+        { id: 7 },
+      ]),
+    ).toEqual(['a', 'hidden'])
   })
 })

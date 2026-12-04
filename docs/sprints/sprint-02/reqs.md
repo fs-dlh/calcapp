@@ -60,7 +60,7 @@ Three tasks, two new requirements, one documentation task.
   4. Given a padded legacy row (`" 2026-11-10 "`), when the dashboard renders, then it is treated
      exactly like AC1 — reported, preserved, not counted. *This changes presentation, not the fence:*
      DEC-010 still declines to repair it; REQ-007 declines to stay silent about it.
-- **Traces:** derives_from (TASK-017) | tested_by (—)
+- **Traces:** derives_from (TASK-017) | tested_by (TST-045, TST-046, TST-047, TST-048)
 
 ## New non-functional requirement
 
@@ -84,7 +84,7 @@ Three tasks, two new requirements, one documentation task.
      pin that breaks the job is not a pin.
   3. Given the workflow, then the job still runs with `permissions: contents: read` and without
      persisted credentials.
-- **Traces:** derives_from (TASK-019) | tested_by (—)
+- **Traces:** derives_from (TASK-019) | tested_by (TST-057, TST-058, M-05 → TCP-008)
 
 ## Amended requirement
 
@@ -99,12 +99,16 @@ second clause rather than widening the metric:
 
 This keeps the metric reachable by design (RVW-101's objection) while removing the last silence.
 
+**Measurement of the second clause:** TST-045–TST-048 — a non-ISO stored row is reported, not
+counted, and not rewritten; the count in the notice is exact. The zero-exclusion metric keeps its
+sprint-1 tests (TST-041, TST-042, TST-044).
+
 ## Traceability Matrix
 
 | Req | Task | Tests | Status |
 |---|---|---|---|
-| REQ-007 | TASK-017 | — (to be written) | draft |
-| REQ-105 | TASK-019 | — (to be written) | draft |
+| REQ-007 | TASK-017 | TST-045, TST-046, TST-047, TST-048 | approved |
+| REQ-105 | TASK-019 | TST-057, TST-058, M-05 (`test-reports/TCP-008.md`) | approved |
 | REQ-002, REQ-006 | TASK-016 | documentation, verified by reading the README against the code | draft |
 | REQ-001, REQ-101, REQ-104 | unchanged | sprint-1 suite (132 tests) | approved |
 

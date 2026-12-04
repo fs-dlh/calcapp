@@ -93,6 +93,14 @@ function candidateId(): string {
   return `e${time}-${sequence.toString(36)}${tail}`
 }
 
+// The ids already in the store, taken from the RAW rows: a hidden row's id is still an id, and
+// generating against the renderable view could hand out a collision (REQ-004 AC4, DEC-028).
+export function existingIds(rows: readonly unknown[]): string[] {
+  return rows
+    .map((row) => (typeof row === 'object' && row !== null ? (row as { id?: unknown }).id : undefined))
+    .filter((id): id is string => typeof id === 'string')
+}
+
 export function makeId(existing: readonly string[]): string {
   const taken = new Set(existing)
   let id = candidateId()

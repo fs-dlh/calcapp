@@ -523,3 +523,37 @@
 - **Traces:** derives_from [DEC-027, TASK-016, TASK-017, TASK-019]; impacts [PLN-002, T-4]
 - **Status:** accepted
 - **Decided by:** user (instruction "integrate"); recorded by agent
+
+### DEC-034 — DEC-028's review trigger has fired; hidden rows are bounded, and TASK-018 leads sprint 3
+
+- **Sprint:** 2
+- **Type:** data-model
+- **Tier:** Gate (review finding RVW-357, from the security pass)
+- **Date:** 2026-12-04
+- **Activity:** /gse:review → /gse:fix
+- **Options considered:** A. Record the firing, bound the accumulation, and make TASK-018 the first task of sprint 3 (chosen) · B. Promote TASK-018 into sprint 2 now · C. Leave it — the rows are preserved, so nothing is lost
+- **Chosen:** A
+- **Rationale:** DEC-028's own trigger reads "if hidden rows accumulate without a repair path". Sprint 2 widened the mechanism (a padded legacy date now hides too) and deferred the repair path at the scope Gate, so the condition is true and nothing recorded it. C is the tempting one and it is wrong in a specific way: the rows are preserved, but they are unreachable, permanent, and still consume the quota whose exhaustion turns every add into a session-only expense. "Nothing is lost" is true and incomplete.
+- **Consequence horizon:** Now: TASK-018 is `must` and first in sprint 3's candidate list. 3 months: if sprint 3 slips, the ceiling is the quota — bounded by the fact that only pre-v0.2.1 or hand-edited rows can be hidden. 1 year: no migration debt; nothing was ever rewritten.
+- **Reversibility:** Low cost.
+- **Review trigger:** if any new path can hide a row this build itself wrote, the bound is void and the repair path becomes urgent.
+- **Traces:** derives_from [RVW-357, DEC-028, DEC-032]; impacts [TASK-018]
+- **Status:** accepted
+- **Decided by:** agent — learner informed (REVIEW finding, no product choice left open)
+
+### DEC-035 — DEC-033's trigger is restored: REVIEW before DELIVER, and the model must be chosen
+
+- **Sprint:** 2
+- **Type:** process
+- **Tier:** Gate (review finding DA-03)
+- **Date:** 2026-12-04
+- **Activity:** /gse:review → /gse:fix
+- **Options considered:** A. Restore DEC-027's trigger and add a task that settles the integration model (chosen) · B. Declare branch-only + review-at-end to be project policy and stop calling it an override · C. Leave DEC-033 as written
+- **Chosen:** A
+- **Rationale:** REVIEW found DEC-033 candid in tone and normalising in effect: it was written **after** the merges, it attributes a Hard-guardrail override to a one-word instruction ("integrate") that named an action rather than a trade-off, and it weakened DEC-027's trigger from "REVIEW before DELIVER" to "if a third sprint repeats this". A decision that makes the next repetition cheaper is not a decision, it is a precedent. TASK-021 now owns the actual choice.
+- **Consequence horizon:** Now: the DEC-027 condition applies to sprint 2 unchanged — REVIEW ran on `main`, DELIVER may proceed. 3 months: TASK-021 removes the need for a third override. 1 year: no inherited habit of overriding the same guardrail.
+- **Reversibility:** Low cost.
+- **Review trigger:** a third override without TASK-021 closed is a process failure to be escalated, not recorded.
+- **Traces:** derives_from [DA-03, DEC-027, DEC-033]; impacts [TASK-021, PLN-002]
+- **Status:** accepted
+- **Decided by:** agent — learner informed
