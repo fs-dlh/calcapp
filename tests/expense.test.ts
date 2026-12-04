@@ -25,6 +25,18 @@ describe('validateExpense', () => {
     })
   })
 
+  // TST-001 — REQ-001 AC1. The date is *checked* trimmed (line 40) and today *returned*
+  // untrimmed (line 44), so " 2026-11-10 " is stored and then silently excluded from the
+  // month total by `date.slice(0, 7)` (RVW-3). This test fails for exactly that reason.
+  it('TST-001: returns the date trimmed', () => {
+    const result = validateExpense({ amount: 42.5, category: 'Food', date: ' 2026-11-10 ' })
+
+    expect(result).toEqual({
+      ok: true,
+      value: { amount: 42.5, category: 'Food', date: '2026-11-10' },
+    })
+  })
+
   it.each([0, -1, 'abc'])('rejects the amount %j', (amount) => {
     const result = validateExpense({ amount, category: 'Food', date: '2026-11-10' })
 

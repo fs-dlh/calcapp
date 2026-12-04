@@ -1,4 +1,5 @@
 import type { ExpenseDraft } from '../src/expense'
+import { validateExpense } from '../src/expense'
 import { loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
 
 const expenses: ExpenseDraft[] = [
@@ -66,5 +67,18 @@ describe('saveExpenses and loadExpenses', () => {
     saveExpenses([{ amount: 7.5, category: 'Transport', date: '2026-10-31' }])
 
     expect(loadExpenses()).toEqual([{ amount: 7.5, category: 'Transport', date: '2026-10-31' }])
+  })
+
+  // TST-020 — REQ-001 AC2. "What validateExpense accepted is what gets stored."
+  // The real `<input type="date">` cannot produce a padded value (jsdom and browsers
+  // sanitise it to ""), so the seam is driven the way the app composes it:
+  // validate → save → load. It fails today because the padding survives the write.
+  it('TST-020: stores and reads back a validated padded date trimmed', () => {
+    const accepted = validateExpense({ amount: 42.5, category: 'Food', date: ' 2026-11-10 ' })
+    if (!accepted.ok) throw new Error('expected the expense to be accepted')
+
+    saveExpenses([accepted.value])
+
+    expect(loadExpenses()).toEqual([{ amount: 42.5, category: 'Food', date: '2026-11-10' }])
   })
 })
