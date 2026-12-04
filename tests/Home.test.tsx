@@ -1,17 +1,26 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
+import { vi } from 'vitest'
 import { routes } from '../src/App'
-import { loadExpenses, saveExpenses } from '../src/storage'
+import { clear, remember } from '../src/pending'
+import { loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
 import type { StoredExpense } from '../src/storage'
 
 // Stored expenses carry the id added by the add flow; the list needs it as a key.
-// The shape is imported, not redeclared (RVW-12), so a widening in storage.ts cannot
-// leave this fixture silently out of date.
+// The shape is imported, not redeclared, so a widening in storage.ts cannot leave this
+// fixture silently out of date (RVW-12).
 type StoredWithId = StoredExpense & { id: string }
 
-function renderDashboard() {
-  const router = createMemoryRouter(routes, { initialEntries: ['/'] })
-  return render(<RouterProvider router={router} />)
+function storedOk(): StoredExpense[] {
+  const result = loadExpenses()
+  if (!result.ok) throw new Error('expected the store to be readable in this test')
+  return result.expenses
+}
+
+function renderDashboard(initialEntries = ['/']) {
+  const router = createMemoryRouter(routes, { initialEntries })
+  const view = render(<RouterProvider router={router} />)
+  return { router, ...view }
 }
 
 describe('dashboard', () => {
@@ -46,15 +55,53 @@ describe('dashboard', () => {
     expect(screen.getByText('Total: 42.50 €')).toBeInTheDocument()
   })
 
-  it('says there is nothing to show and totals 0.00 € when there are no expenses', () => {
+  it('TST-024: says there is nothing to show and totals 0.00 € when there are no expenses', () => {
     renderDashboard()
 
     expect(screen.getByText('No expenses yet')).toBeInTheDocument()
     expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
   })
 
-// TST-039 (list half) — REQ-006 AC6 and REQ-103 AC2. Each row names its classification
-// in words, never by colour or icon alone.
+  // TST-034 — REQ-004 AC3: two rows with different ids delete independently.
+  it('TST-034: deletes only the confirmed expense from the list, the total and storage', () => {
+    const stored: StoredWithId[] = [
+      { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
+      { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
+    ]
+    saveExpenses(stored)
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderDashboard()
+
+    fireEvent.click(within(screen.getByText(/Food/)).getByRole('button', { name: 'Delete' }))
+
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveTextContent('Transport')
+    expect(screen.queryByText(/Food/)).not.toBeInTheDocument()
+    expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
+    expect(storedOk()).toEqual([stored[0]])
+  })
+
+  it('keeps the list, the total and storage when the deletion is not confirmed', () => {
+    const stored: StoredWithId[] = [
+      { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
+      { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
+    ]
+    saveExpenses(stored)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    renderDashboard()
+
+    fireEvent.click(within(screen.getByText(/Food/)).getByRole('button', { name: 'Delete' }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getByText('Total: 42.50 €')).toBeInTheDocument()
+    expect(storedOk()).toEqual(stored)
+  })
+
+  // TST-039 (list half) — REQ-006 AC6 and REQ-103 AC2. Each row names its classification
+  // in words, never by colour or icon alone.
   it('TST-039: shows each classification in words in the list', () => {
     const stored: StoredWithId[] = [
       { id: 'a', amount: 10, category: 'Food', date: '2026-11-02', classification: 'monthly' },
@@ -85,13 +132,13 @@ describe('dashboard', () => {
     expect(items[1]).toHaveTextContent('Once-off')
 
     // No coercion, no rewrite: the stored value is what was stored.
-    expect(loadExpenses()[1].classification).toBe('fortnightly')
+    expect(storedOk()[1].classification).toBe('fortnightly')
   })
 
   // TST-038 — REQ-006 AC5. Classification is a label, not arithmetic: the same amount
   // contributes the same money whatever its classification.
   it('TST-038: never changes the monthly total', () => {
-    const once: StoredExpense[] = [
+    const once: StoredWithId[] = [
       { id: 'a', amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'once-off' },
     ]
     saveExpenses(once)
@@ -99,49 +146,181 @@ describe('dashboard', () => {
     expect(screen.getByText('Total: 42.50 €')).toBeInTheDocument()
     first.unmount()
 
-    const monthly: StoredExpense[] = [
+    const monthly: StoredWithId[] = [
       { id: 'b', amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'monthly' },
     ]
     saveExpenses(monthly)
     renderDashboard()
     expect(screen.getByText('Total: 42.50 €')).toBeInTheDocument()
   })
+})
 
-  // TST-034 — REQ-004 AC3: two rows with different ids delete independently.
-  it('TST-034: deletes only the confirmed expense from the list, the total and storage', () => {
+// REQ-002 and REQ-003 — the three failure paths a browser-only app must survive. None of
+// them is reachable by clicking, so each is forced here.
+describe('dashboard — failure paths', () => {
+  const READ_FAILED =
+    'Could not read your saved expenses. Nothing has been deleted. Reloading may help.'
+  const WRITE_FAILED =
+    'Not saved — this expense is not stored. It will be lost if you reload.'
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    clear()
+  })
+
+  // TST-022 — REQ-002 AC1/AC2 and REQ-103 AC1: the message is right, the page renders, and
+  // the warning is *announced* (role + focus + tabIndex), not merely inserted.
+  it('TST-022: reports a throwing read, still renders, and announces the warning', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+
+    renderDashboard()
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent(READ_FAILED)
+    expect(alert).toHaveAttribute('tabindex', '-1')
+    expect(document.activeElement).toBe(alert)
+    expect(screen.queryByText('No expenses yet')).not.toBeInTheDocument()
+  })
+
+  // TST-023 — REQ-002 AC1: unparseable content is the same failure as a throwing read.
+  it('TST-023: reports an unparseable store with the same message', () => {
+    localStorage.setItem(STORAGE_KEY, '{"amount": 42.5')
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert')).toHaveTextContent(READ_FAILED)
+    expect(screen.queryByText('No expenses yet')).not.toBeInTheDocument()
+  })
+
+  // TST-025 — REQ-002 AC4 / DEC-017: no total at all. A dimmed or "unavailable" 0,00 € is
+  // still the claim "you have no expenses".
+  it('TST-025: claims no total when the store cannot be read', () => {
+    localStorage.setItem(STORAGE_KEY, '{}')
+
+    renderDashboard()
+
+    expect(screen.queryByText(/Total:/)).not.toBeInTheDocument()
+    expect(screen.queryByText('0.00 €')).not.toBeInTheDocument()
+  })
+
+  // TST-026 — REQ-003 AC1: the expense survives the refused write, marked, and the marker
+  // is text. Deleting that row clears it without attempting a write (nothing to write).
+  it('TST-026: keeps a refused expense, marks it Not saved, and clears it on delete', () => {
+    remember(
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'monthly' },
+      'unwritable',
+    )
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderDashboard()
+
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveTextContent('Not saved')
+    expect(screen.getByRole('alert')).toHaveTextContent(WRITE_FAILED)
+
+    fireEvent.click(within(items[0]).getByRole('button', { name: 'Delete' }))
+
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(setItem).not.toHaveBeenCalled()
+  })
+
+  // TST-027 — REQ-003 AC2 / REQ-103 AC1: the failed-save warning is announced.
+  it('TST-027: announces the failed-save warning', () => {
+    remember(
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'once-off' },
+      'unwritable',
+    )
+
+    renderDashboard()
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveAttribute('tabindex', '-1')
+    expect(document.activeElement).toBe(alert)
+  })
+
+  // TST-031 — REQ-003 AC6: a refused delete keeps the row, leaves storage alone, and says so.
+  it('TST-031: keeps the row when the delete cannot be stored', () => {
     const stored: StoredWithId[] = [
-      { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
       { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
+    ]
+    saveExpenses(stored)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderDashboard()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Not deleted — the browser refused to store the change.')
+    expect(alert).toHaveAttribute('tabindex', '-1')
+    expect(document.activeElement).toBe(alert)
+  })
+
+  // TST-032 — REQ-003 AC7: deletion targets one row by position, never every row with that id.
+  it('TST-032: deletes exactly one of two rows that share an id', () => {
+    const stored: StoredWithId[] = [
+      { id: 'same', amount: 10, category: 'Food', date: '2026-11-02' },
+      { id: 'same', amount: 20, category: 'Food', date: '2026-11-03' },
     ]
     saveExpenses(stored)
     vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     renderDashboard()
 
-    fireEvent.click(within(screen.getByText(/Food/)).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0])
 
     const items = screen.getAllByRole('listitem')
     expect(items).toHaveLength(1)
-    expect(items[0]).toHaveTextContent('Transport')
-    expect(screen.queryByText(/Food/)).not.toBeInTheDocument()
-    expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
-    expect(loadExpenses()).toEqual([stored[0]])
+    expect(storedOk()).toHaveLength(1)
+    expect(screen.getByText('Total: 10.00 €')).toBeInTheDocument()
   })
 
-  it('keeps the list, the total and storage when the deletion is not confirmed', () => {
-    const stored: StoredWithId[] = [
-      { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
-      { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
-    ]
-    saveExpenses(stored)
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
+  // TST-040 (TASK-013 AC7) — the carrier preserves the object shape, so the chosen
+  // classification survives a refused write instead of falling back to the default.
+  it('TST-040: the carried expense keeps the classification the user chose', () => {
+    remember(
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'quarterly' },
+      'unwritable',
+    )
 
     renderDashboard()
 
-    fireEvent.click(within(screen.getByText(/Food/)).getByRole('button', { name: 'Delete' }))
+    expect(screen.getByRole('listitem')).toHaveTextContent('Quarterly')
+  })
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(2)
-    expect(screen.getByText('Total: 42.50 €')).toBeInTheDocument()
-    expect(loadExpenses()).toEqual(stored)
+  // TST-043 — REQ-003 AC1 and the RVW-302 regression: the row survives in-app navigation
+  // (a router-state carrier would lose it on the first navigation and blame the reload).
+  it('TST-043: the unsaved row survives going to the add page and back', async () => {
+    remember(
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'once-off' },
+      'unwritable',
+    )
+
+    const { router } = renderDashboard()
+    expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
+
+    await act(async () => {
+      await router.navigate('/add')
+    })
+    await act(async () => {
+      await router.navigate('/')
+    })
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
+    expect(screen.getByRole('alert')).toHaveTextContent(WRITE_FAILED)
   })
 })

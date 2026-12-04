@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { routes } from '../src/App'
-import { loadExpenses } from '../src/storage'
+import { loadExpenses, STORAGE_KEY } from '../src/storage'
 
 // Render the real routes at /add inside StrictMode: the double render in
 // development must not save the expense twice.
@@ -16,18 +16,33 @@ function renderAddPage() {
   )
 }
 
+function storedExpenses() {
+  const result = loadExpenses()
+  if (!result.ok) throw new Error('expected the store to be readable in this test')
+  return result.expenses
+}
+
+function fillAndSubmit(values: { amount: string; category?: string; date?: string; classification?: string }) {
+  fireEvent.change(screen.getByLabelText('Amount'), { target: { value: values.amount } })
+  fireEvent.change(screen.getByLabelText('Category'), { target: { value: values.category ?? 'Food' } })
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: values.date ?? '2026-11-10' } })
+  if (values.classification !== undefined) {
+    fireEvent.change(screen.getByLabelText('Classification'), {
+      target: { value: values.classification },
+    })
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+}
+
 describe('add expense flow', () => {
   it('stores the submitted expense once and returns to the dashboard', () => {
     renderAddPage()
 
-    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '42.5' } })
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Food' } })
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-11-10' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fillAndSubmit({ amount: '42.5' })
 
     expect(screen.getByRole('heading', { name: 'CalcApp' })).toBeInTheDocument()
 
-    const stored = loadExpenses()
+    const stored = storedExpenses()
     expect(stored).toHaveLength(1)
     expect(stored[0]).toEqual({
       id: expect.any(String),
@@ -38,19 +53,14 @@ describe('add expense flow', () => {
     })
   })
 
-  // TST-036 — REQ-006 AC2. The chosen classification reaches storage; it is not a
-  // display-only field and not silently reset to the default.
+  // TST-036 — REQ-006 AC2. The chosen classification reaches storage.
   it('TST-036: stores the classification the user chose', () => {
     renderAddPage()
 
-    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '42.5' } })
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Food' } })
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-11-10' } })
-    fireEvent.change(screen.getByLabelText('Classification'), { target: { value: 'monthly' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fillAndSubmit({ amount: '42.5', classification: 'monthly' })
 
-    expect(loadExpenses()).toHaveLength(1)
-    expect(loadExpenses()[0]).toMatchObject({
+    expect(storedExpenses()).toHaveLength(1)
+    expect(storedExpenses()[0]).toMatchObject({
       amount: 42.5,
       date: '2026-11-10',
       classification: 'monthly',
@@ -64,24 +74,44 @@ describe('add expense flow', () => {
     vi.stubGlobal('crypto', { getRandomValues: (bytes: Uint8Array) => bytes.fill(7) })
 
     renderAddPage()
-    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '42.5' } })
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Food' } })
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-11-10' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fillAndSubmit({ amount: '42.5' })
 
-    const afterFirst = loadExpenses()
+    const afterFirst = storedExpenses()
     expect(afterFirst).toHaveLength(1)
     expect(typeof afterFirst[0].id).toBe('string')
     expect(afterFirst[0].id).not.toBe('')
 
     renderAddPage()
-    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '10' } })
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Leisure' } })
-    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-11-11' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fillAndSubmit({ amount: '10', category: 'Leisure', date: '2026-11-11' })
 
-    const afterSecond = loadExpenses()
+    const afterSecond = storedExpenses()
     expect(afterSecond).toHaveLength(2)
     expect(afterSecond[0].id).not.toBe(afterSecond[1].id)
+  })
+
+  // TST-028 — REQ-003 AC3: a save that lands says nothing. A warning shown on success
+  // would be as misleading as a missing warning on failure.
+  it('TST-028: shows no warning when the save succeeds', () => {
+    renderAddPage()
+
+    fillAndSubmit({ amount: '42.5' })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'CalcApp' })).toBeInTheDocument()
+  })
+
+  // TST-030 — REQ-003 AC5. The write is read-modify-write: writing after a failed read
+  // would replace the whole history with one row (RVW-201). Nothing may be written, and
+  // the warning must not promise the expense is saved.
+  it('TST-030: writes nothing when the store could not be read', () => {
+    localStorage.setItem(STORAGE_KEY, '{"amount": 42.5')
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+
+    renderAddPage()
+    fillAndSubmit({ amount: '42.5' })
+
+    expect(setItem).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent(/session only/i)
+    expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
   })
 })
