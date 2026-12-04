@@ -177,3 +177,29 @@ describe('gate configuration', () => {
     expect(eslint).toContain("scripts/**/*.mjs")
   })
 })
+
+// REQ-105 — the gates are only as trustworthy as the job that runs them. An action referenced
+// through a mutable `@v4` tag can change without a commit; a 40-character SHA cannot.
+describe('workflow pinning (REQ-105)', () => {
+  const workflow = () => readFileSync('.github/workflows/ci.yml', 'utf8')
+
+  it('TST-057: every action is pinned to a 40-character commit SHA', () => {
+    const refs = [...workflow().matchAll(/uses:\s*(\S+)/g)].map((match) => match[1])
+
+    expect(refs.length).toBeGreaterThan(0)
+    for (const ref of refs) expect(ref).toMatch(/@[0-9a-f]{40}$/)
+  })
+
+  it('TST-057: each pin names its human version in a trailing comment', () => {
+    const lines = workflow()
+      .split('\n')
+      .filter((line) => line.includes('uses:'))
+
+    for (const line of lines) expect(line).toMatch(/@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+/)
+  })
+
+  it('TST-058: pinning did not remove the least-privilege settings', () => {
+    expect(workflow()).toMatch(/permissions:\s*\n\s*contents:\s*read/)
+    expect(workflow()).toContain('persist-credentials: false')
+  })
+})
