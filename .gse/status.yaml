@@ -7,8 +7,8 @@ current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC03                    # deliver closed with plan.yaml completed (2026-12-04)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: false                  # cleared by /gse:resume 2026-12-04T11:26
-pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: true                   # set by /gse:pause 2026-12-04T15:42
+pause_checkpoint: "checkpoint-2026-12-04-1542.yaml"
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -212,6 +212,14 @@ activity_history:
     completed_at: "2026-12-04T16:10:00"
     sprint: 2
     notes: "v0.3 tagged and pushed; CI green on pinned actions; 3 LOW findings carried to sprint 3."
+  - activity: compound
+    completed_at: "2026-12-04T16:20:00"
+    sprint: 2
+    notes: "4 patterns, 4 methodology themes (M1 decision triggers, M2 shape-vs-effect, M3 evidence from memory, M4 override normalisation), LRN-003 written, 3 delivered tasks archived."
+  - activity: integrate
+    completed_at: "2026-12-04T16:35:00"
+    sprint: 2
+    notes: "Three methodology tickets submitted upstream (#20-#22) with the ai4se-ed2 label; competency map + learning notes written to the profile; TASK-018 promoted to must."
 
 sessions_without_progress: 0           # sprint 2 opens clean
 task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)
