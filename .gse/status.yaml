@@ -169,8 +169,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:produce (TASK-001)"  # date stored trimmed; 2 of 6 tasks produced
-last_activity_timestamp: "2026-12-04T11:34:00"
+last_activity: "/gse:produce (TASK-013)"  # classification label; 3 of 6 tasks produced
+last_activity_timestamp: "2026-12-04T11:41:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -226,7 +226,7 @@ task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11
   TASK-010: delivered
   TASK-011: open
   TASK-012: deferred
-  TASK-013: planned
+  TASK-013: review
   TASK-014: planned
 
 # Review findings counter (used by hooks)

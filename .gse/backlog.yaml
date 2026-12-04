@@ -439,7 +439,7 @@ items:
       implements: [REQ-006, REQ-102]
       derives_from: []
     acceptance_criteria: "Six classifications on the form, default once-off set by the form state; loadExpenses returns an absent or unknown classification exactly as stored (no coercion, no rewrite) and the row renders as Once-off; a later add neither drops it nor changes it; classification never changes the monthly total; each row shows its classification in words. Also: amend the src/storage.ts comment that tells the guard to mirror the write contract, and the two ExpenseForm assertions (REQ-102 AC1 permitted contract change). AC7 (the carried expense keeps its chosen classification) is produced by TASK-003 — DEC-026."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -447,21 +447,21 @@ items:
     origin_ref: "user request 2026-12-03 — 'I want my expenses classified as either regular (daily/weekly/monthly/quarterly/yearly) or once-off'"
     git:
       branch: "feat/expense-classification"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-04T11:41:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-003.md"
+      timestamp: "2026-12-04T11:41:00"
+      pass_rate: 100
+      code_coverage: "98.79 % stmts / 98.03 % branches / 100 % lines (improved from 98.63 / 97.56)"
+      summary: "54/54 passing; 14 acceptance tests were RED at 2c08c84"
     created: "2026-12-03T16:10:00"
-    updated: "2026-12-03T16:10:00"
+    updated: "2026-12-04T11:41:00"
 
   - id: TASK-014
     title: "Enforce quality gates in build and CI"
