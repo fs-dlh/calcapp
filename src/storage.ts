@@ -1,4 +1,4 @@
-import { isCategory } from './expense'
+import { isCalendarDate, isCategory } from './expense'
 import type { ExpenseDraft } from './expense'
 
 export const STORAGE_KEY = 'calcapp.expenses'
@@ -44,7 +44,10 @@ export function isRenderableExpense(value: unknown): value is StoredExpense {
     expense.amount > 0 &&
     isCategory(expense.category) &&
     typeof expense.date === 'string' &&
-    expense.date.trim() !== ''
+    // One definition of "a date this app can count" (DEC-031): the same predicate the write
+    // path uses. A padded or non-ISO stored date is therefore not rendered-and-uncounted, it is
+    // hidden and reported (REQ-007, DEC-032).
+    isCalendarDate(expense.date)
   )
 }
 
