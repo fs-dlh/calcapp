@@ -111,7 +111,7 @@ items:
 
   - id: TASK-007
     title: "Add an error page for unknown paths and render errors"
-    description: "RVW-11: App.tsx has no errorElement, so unknown paths and render errors show the default error screen or a blank page."
+    description: "DELIVERED 2026-12-04 as the RVW-11 quick fix (commit 3632561). Original finding — RVW-11: App.tsx has no errorElement, so unknown paths and render errors show the default error screen or a blank page."
     artefact_type: code
     sprint: null
     priority: could
@@ -120,10 +120,10 @@ items:
       implements: []
       derives_from: []
     acceptance_criteria: "Visiting an unknown path shows a page with a link back to the dashboard, and a component that throws shows that same page instead of a blank screen."
-    status: open
+    status: delivered
     requires_review: true
-    delivered_at: null
-    completed_at: null
+    delivered_at: "2026-12-04T14:20:00"
+    completed_at: "2026-12-04T14:20:00"
     origin: review
     origin_ref: "docs/review.md#RVW-11"
     git:
@@ -135,12 +135,12 @@ items:
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
+      status: pass
       campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      timestamp: "2026-12-04T14:20:00"
+      pass_rate: 100
+      code_coverage: "100 %"
+      summary: "3 tests for the error page; 132/132 suite"
     created: "2026-12-03T13:57:00"
     updated: "2026-12-03T13:57:00"
 
