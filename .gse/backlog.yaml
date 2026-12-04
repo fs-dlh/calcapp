@@ -319,7 +319,7 @@ items:
     priority: must
     complexity: 1
     traces:
-      implements: [REQ-001, REQ-101]
+      implements: [REQ-007, REQ-001, REQ-101]
       derives_from: [GAP-02, RVW-4]
     acceptance_criteria: "A stored row whose date is not a real ISO calendar date is reported rather than silently uncounted: it appears in the 'could not be shown' notice and is preserved, and a test fails if it is counted or hidden without notice."
     status: planned
@@ -365,7 +365,7 @@ items:
     priority: should
     complexity: 1
     traces:
-      implements: [REQ-104]
+      implements: [REQ-105, REQ-104]
       derives_from: [GAP-06, RVW-336]
     acceptance_criteria: "Both actions are pinned to a 40-character commit SHA with the version in a trailing comment; the CI run on the push that lands it is green."
     status: planned

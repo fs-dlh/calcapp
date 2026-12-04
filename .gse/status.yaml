@@ -165,8 +165,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:plan"               # PLN-002 active: truth-only scope, 4 points
-last_activity_timestamp: "2026-12-04T14:35:00"
+last_activity: "/gse:reqs"               # REQ-007 + REQ-105 approved; design is next
+last_activity_timestamp: "2026-12-04T14:45:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -184,6 +184,10 @@ activity_history:
     completed_at: "2026-12-04T14:35:00"
     sprint: 2
     notes: "PLN-002 approved at 4 of 10 points (truth-only): TASK-016 README, TASK-017 uncountable date surfaced, TASK-019 action SHAs. TASK-018 and TASK-006 returned to the pool."
+  - activity: reqs
+    completed_at: "2026-12-04T14:45:00"
+    sprint: 2
+    notes: "REQ-007 and REQ-105 added and approved; REQ-101 amended (a second clause, not a widened metric); OQ-007 decided at REQS rather than carried to design."
 
 sessions_without_progress: 0           # sprint 2 opens clean
 task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)

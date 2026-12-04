@@ -39,8 +39,11 @@ workflow:
     - activity: plan
       completed_at: "2026-12-04T14:35:00"
       notes: "PLN-002 approved at the truth-only scope: README, uncountable stored date, action pinning — 4 of 10 points. The repair path (TASK-018) and the test tidy (TASK-006) return to the pool for cycle 3, so GAP-02 is closed on the read side only: the row is surfaced, not repairable."
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+    - activity: reqs
+      completed_at: "2026-12-04T14:45:00"
+      notes: "Two new requirements approved: REQ-007 (an uncountable stored row is reported, preserved, never silently omitted) and REQ-105 (the two Actions pinned, least privilege kept). REQ-101 amended with a second clause. OQ-007 decided: hide and report, one state."
+  active: design
+  pending: [preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
