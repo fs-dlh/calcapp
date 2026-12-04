@@ -3,8 +3,8 @@
 # Schema aligned with current spec (see VERSION file at repository root)
 
 gse_version: "0.93.5"                        # filled by /gse:hug from VERSION registry at project init
-current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-001) on 2026-12-03
-current_phase: LC03                    # deliver closed with plan.yaml completed (2026-12-04)
+current_sprint: 2                      # promoted by /gse:plan --strategic (PLN-002) on 2026-12-04
+current_phase: LC01                    # sprint 2 opens: collect and assess done, plan approved
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
 session_paused: false                  # cleared by /gse:resume 2026-12-04T11:26
@@ -165,81 +165,38 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:deliver"            # v0.2 delivered; capitalisation is next
-last_activity_timestamp: "2026-12-04T13:00:00"
+last_activity: "/gse:plan"               # PLN-002 active: truth-only scope, 4 points
+last_activity_timestamp: "2026-12-04T14:35:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
 # Scoped to the current sprint — reset when `/gse:plan --strategic` creates a new sprint.
 activity_history:
-  - activity: hug
-    completed_at: "2026-12-03T13:57:00"
-    sprint: 0
-    notes: "HUG first session: 13 dimensions asked (beginner, collaborative, en/en), profile written, git identity verified (fs-dlh)."
-  - activity: go
-    completed_at: "2026-12-03T13:58:00"
-    sprint: 0
-    notes: "Adoption: state created, baseline = main@7b6bd47, Full mode confirmed, backlog seeded with 9 pool TASKs."
   - activity: collect
-    completed_at: "2026-12-03T14:25:00"
-    sprint: 0
-    notes: "Internal inventory: 41 project files (9 src / 8 tests, 298 vs 390 LOC), 0 frontmatter on 4 docs, 0 sprint artefacts; deps 3 runtime + 17 dev, 7 outdated; audit 3 critical / 1 high dev-only."
+    completed_at: "2026-12-04T14:25:00"
+    sprint: 2
+    notes: "Inventory: 9 source files / 712 lines; 12 test files / 1,700 lines; 132 tests; 100 % coverage; production audit clean; TASK-007 corrected to delivered."
   - activity: assess
-    completed_at: "2026-12-03T14:35:00"
-    sprint: 0
-    notes: "Gap analysis against README+plan scope and Full-mode obligations: 3 covered, 1 at risk, 2 partial, 2 uncovered. Coverage 98.63/97.56/100. GAP-04 became TASK-011."
+    completed_at: "2026-12-04T14:28:00"
+    sprint: 2
+    notes: "8 gaps; GAP-01 (README contradicts the app) and GAP-02 (invisible/unactionable data) are HIGH."
   - activity: plan
-    completed_at: "2026-12-03T15:35:00"
-    sprint: 1
-    notes: "PLN-001 approved, then replanned twice: TASK-005 dropped (already covered by the RVW-1 fix), TASK-004 added -> 5 pts / 4 tasks."
-  - activity: preview
-    completed_at: "2026-12-03T17:55:00"
-    sprint: 1
-    notes: "Four static wireframes approved. Surfaced an unrequested marker (unsaved row) — REQ-003 AC1 amended. UX heuristic pass outstanding."
-  - activity: design
-    completed_at: "2026-12-03T17:25:00"
-    sprint: 1
-    notes: "Design approved after a security pass: 1 HIGH fixed (corrupt store read as empty would have let the next add overwrite history), id contract + single-row delete added, DEC-018 corrected."
-  - activity: reqs
-    completed_at: "2026-12-03T15:55:00"
-    sprint: 1
-    notes: "8 REQs approved after a REQ-QUALITY pass (2 HIGH, 5 MEDIUM, 4 LOW, all amended): write path, delete path, unreadable-store guard and navigation carrier now covered."
-  - activity: tests
-    completed_at: "2026-12-04T10:20:00"
-    sprint: 1
-    notes: "Test strategy: 39 TSTs (9 unit / 23 integration / 7 policy) derived from 10 REQs; atdd per task; E2E declined with horizons; 3 contract changes named. STRATEGY review skipped (no trigger); TST-SPEC review fired (39 ≥ 20)."
-  - activity: produce
-    completed_at: "2026-12-04T12:10:00"
-    sprint: 1
-    notes: "6 of 6 tasks produced and integrated; 120 tests; coverage 100 %. TASK-011 superseded, AC7 moved to TASK-003 (DEC-026)."
-  - activity: review
-    completed_at: "2026-12-04T12:20:00"
-    sprint: 1
-    notes: "Seven perspectives: 8 HIGH, 11 MEDIUM, 6 LOW. Three Gate decisions (DEC-028..030): preserve unreadable rows, carry a list, announce without focus."
-  - activity: fix
-    completed_at: "2026-12-04T12:40:00"
-    sprint: 1
-    notes: "DEC-028..030 applied; RVW-328..350 fixed or recorded; TASK-009 branch merged; evidence corrected in TCP-004/006 and TCP-007 added."
-  - activity: deliver
-    completed_at: "2026-12-04T13:00:00"
-    sprint: 1
-    notes: "v0.2 tagged and pushed; first run of the three gates on fs-dlh/calcapp passed (main 50 s, tag 44 s); fresh clone of v0.2 runs 120/120; 7 branches cleaned with backup tags; plan completed."
-sessions_without_progress: 0           # reset 2026-12-04: TASK-009 moved planned → review (first movement in the sprint)
-task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11:34
-  TASK-001: done
-  TASK-002: open
-  TASK-003: done
-  TASK-004: done
+    completed_at: "2026-12-04T14:35:00"
+    sprint: 2
+    notes: "PLN-002 approved at 4 of 10 points (truth-only): TASK-016 README, TASK-017 uncountable date surfaced, TASK-019 action SHAs. TASK-018 and TASK-006 returned to the pool."
+
+sessions_without_progress: 0           # sprint 2 opens clean
+task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)
   TASK-005: deferred
   TASK-006: open
-  TASK-007: open
   TASK-008: open
-  TASK-009: done
-  TASK-010: delivered
   TASK-011: deferred
   TASK-012: deferred
-  TASK-013: done
-  TASK-014: done
+  TASK-016: planned
+  TASK-017: planned
+  TASK-018: open
+  TASK-019: planned
+
 
 # Review findings counter (used by hooks)
 review_findings_open: 4                # open: RVW-336 (action SHAs, partial) + RVW-8/9/10 (test hygiene); RVW-11 fixed 2026-12-04, RVW-4 and RVW-339 before it

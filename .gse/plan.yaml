@@ -2,129 +2,68 @@
 # Created by /gse:plan --strategic. Maintained by orchestrator throughout sprint.
 
 version: 1
-id: "PLN-001"
-sprint: 1
+id: "PLN-002"
+sprint: 2
 mode: full
-status: completed                         # delivered 2026-12-04, tag v0.2
-goal: "v0.2 — make saving and reading an expense trustworthy, and get the work onto your own GitHub."
-
+status: active                            # approved by learner 2026-12-04 (truth-only scope, 4 of 10 points)
+goal: "v0.3 — CalcApp stops describing an app it no longer is, and stops silently uncounting a stored date."
 tasks:
-  - id: TASK-009
+  - id: TASK-016
     order: 1
     complexity: 1
-    branch: "chore/fix-github-remote"
-  - id: TASK-001
+    branch: "docs/readme-truth"
+  - id: TASK-017
     order: 2
     complexity: 1
-    branch: "fix/trim-expense-date"
-  - id: TASK-013
+    branch: "fix/non-iso-surface"
+  - id: TASK-019
     order: 3
-    complexity: 2
-    branch: "feat/expense-classification"
-  - id: TASK-004
-    order: 4
     complexity: 1
-    branch: "fix/safe-expense-id"
-  - id: TASK-003
-    order: 5
-    complexity: 3
-    branch: "fix/storage-error-guard"
-  - id: TASK-014
-    order: 6
-    complexity: 2
-    branch: "chore/quality-gates"
+    branch: "chore/pin-actions"
 
 budget:
-  total: 10                              # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
-  consumed: 10                           # all six tasks produced — 2026-12-04
-  remaining: 0
+  total: 10                              # capacity (config.yaml complexity.budget_per_sprint)
+  consumed: 0
+  remaining: 10
+  selected: 4                            # truth-only scope chosen at the Gate; the repair path and test tidy wait for cycle 3
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: collect
-      completed_at: "2026-12-03T14:25:00"
-      notes: "Internal inventory (sprint 0): 41 project files, 0 sprint artefacts, coverage not yet measured."
+      completed_at: "2026-12-04T14:25:00"
+      notes: "Cycle-2 inventory: 9 source files / 712 lines, 12 test files / 1,700 lines, 132 tests, 100 % coverage, 3 runtime deps, production audit clean, 139 commits, 3 tags. TASK-007 corrected to delivered."
     - activity: assess
-      completed_at: "2026-12-03T14:35:00"
-      notes: "Gap analysis: 3 covered / 1 at risk / 2 partial / 2 uncovered; coverage measured 98.63/97.56/100; GAP-04 became TASK-011."
+      completed_at: "2026-12-04T14:28:00"
+      notes: "Eight gaps: GAP-01 README contradicts the app (HIGH), GAP-02 legacy/unrenderable data invisible and unactionable (HIGH), GAP-03 never deployed (MEDIUM, intent to confirm), GAP-04 M-04 unrun, GAP-05 recurrence — the capability REQ-006 deferred to cycle 2 — absent (MEDIUM), GAP-06/07 hygiene, GAP-08 housekeeping."
     - activity: plan
-      completed_at: "2026-12-03T14:55:00"
-      notes: "PLN-001 created: 4 tasks, 6 points (capacity 10). Selection follows coach advice (5-6 pts) over the agent's earlier 10-pt proposal; two 'could' items and the spike held for sprint 2."
-    - activity: reqs
-      completed_at: "2026-12-03T15:55:00"
-      notes: "8 REQs (5 FR, 3 NFR) approved. REQ-QUALITY pass: 2 HIGH + 5 MEDIUM + 4 LOW findings, all amended — delete-path write, unreadable-store write guard, navigation carrier, total suppression, cross-session id uniqueness. OQ-001/002/004 routed to DESIGN."
-    - activity: design
-      completed_at: "2026-12-03T17:25:00"
-      notes: "5 components, 4 design decisions + 2 from the security pass. OQ-001/002/004/005 resolved; 1 HIGH (RVW-201, corrupt store read as empty) fixed in the contract; DEC-018 corrected (router state persists across reload); DEC-023 CSP deferred with a trigger."
-    - activity: preview
-      completed_at: "2026-12-03T17:55:00"
-      notes: "Static variant (app already exists). Four wireframes: readable / unreadable / failed-save / add form. Preview surfaced an unrequested marker: the unsaved row is now marked in the list (REQ-003 AC1 amended). UX heuristic pass still running."
-    - activity: tests
-      completed_at: "2026-12-04T10:20:00"
-      notes: "Test strategy approved: 42 TSTs (6 unit / 29 integration / 5 acceptance / 2 policy), atdd red-before-green per task, 10/10 REQs covered (REQ-005 manual by RVW-108 exemption). E2E declined with horizons; 3 pre-existing tests declared as contract changes (storage:27 corrupt-JSON semantics, ExpenseForm:14 classification, storage Result shapes). Revised after the TST-SPEC review: 2 HIGH closed (RVW-311 announcement assertions, RVW-312 TST-043 navigation survival), 11 findings applied, RVW-315 escalated to TASK-003."
-    - activity: produce
-      completed_at: "2026-12-04T12:10:00"
-      notes: "6 of 6 tasks produced (TASK-009, 001, 013, 004, 003, 014); 120 tests; TASK-011 superseded."
-    - activity: review
-      completed_at: "2026-12-04T12:20:00"
-      notes: "Seven perspectives; 15 TST-SPEC + 25 findings. 8 HIGH. Three Gate decisions (DEC-028..030)."
-    - activity: fix
-      completed_at: "2026-12-04T12:40:00"
-      notes: "DEC-028..030 implemented; RVW-328..350 fixed or recorded; TASK-009 branch merged; 120/120, coverage 100 %, gates green."
-  active: deliver
-  pending: []
+      completed_at: "2026-12-04T14:35:00"
+      notes: "PLN-002 approved at the truth-only scope: README, uncountable stored date, action pinning — 4 of 10 points. The repair path (TASK-018) and the test tidy (TASK-006) return to the pool for cycle 3, so GAP-02 is closed on the read side only: the row is surfaced, not repairable."
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-04T11:50:00"
-  scope_changes:
-    - timestamp: "2026-12-04T11:50:00"
-      trigger: integration-merge
-      description: "TASK-001, TASK-013 and TASK-004 merged into main before REVIEW (DEC-027, recorded guardrail override). Four conflict hunks resolved by union — trim + classification + makeId — with the suite as referee: 44 → 57 → 63 passing. TASK-003 now starts from an integrated base."
-      budget_impact: "0 (no scope change; integration only)"
-    - timestamp: "2026-12-03T17:05:00"
-      trigger: design-replan
-      description: "TASK-003 re-sized 2 → 3 (contract change across ~8 tests, three failure paths, router-state carrier) and TASK-014 re-sized 1 → 2 (two scripts, fixtures, demonstrating both red paths, lint on scripts). Sprint now at the 10-point ceiling."
-      budget_impact: "+2 pts (8 → 10)"
-    - timestamp: "2026-12-03T16:40:00"
-      trigger: user-request
-      description: "TASK-014 added (1 pt, REQ-104): coverage floor, 150 kB gzip payload budget, runtime-advisory gate — all wired into build and CI. Ordered last: it guards the others rather than changing product behaviour."
-      budget_impact: "+1 pt (7 → 8)"
-    - timestamp: "2026-12-03T16:10:00"
-      trigger: user-request
-      description: "TASK-013 added (2 pts, label-only expense classification, REQ-006). REQS reopened for the addition. Ordered third: it shares expense.ts with TASK-001 and Home.tsx with TASK-003, so it must land between them."
-      budget_impact: "+2 pts (5 → 7)"
-    - timestamp: "2026-12-03T15:35:00"
-      trigger: tactical-replan
-      description: "TASK-004 added (1 pt) with the unique-id condition in its acceptance criteria; TASK-012 retired as absorbed. Ordered before TASK-003 because both rewrite AddExpense's submit path."
-      budget_impact: "+1 pt (4 → 5)"
-    - timestamp: "2026-12-03T15:20:00"
-      trigger: tactical-replan
-      description: "TASK-005 dropped: its acceptance criterion is already satisfied by the RVW-1 fix (tests/storage.test.ts:35 and :44). Residual scope — invalid-but-well-formed dates on read — was considered for TASK-001 and declined (narrow option); duplicate-id exposure captured as TASK-012 in the pool."
-      budget_impact: "-2 pts (6 → 4)"
-    - timestamp: "2026-12-03T14:55:00"
-      trigger: initial-plan
-      description: "Sprint 1 scope set at 6 of 10 points: TASK-009, TASK-001, TASK-003, TASK-005. TASK-002/004/006/007/008/011 remain in the pool for sprint 2."
-      budget_impact: "0 (initial plan)"
+  last_evaluated: "2026-12-04T14:30:00"
+  scope_changes: []
   alerts: []
 
 risks:
-  - description: "Branch naming follows AGENTS.md (feat/…, fix/…, test/…) instead of GSE's gse/sprint-NN/… default."
+  - description: "GAP-01 is a documentation task: no test can prove a README true, so the verification is manual and weak."
+    likelihood: high
+    mitigation: "Acceptance criteria are statements about shipped behaviour, each checked against a test or a file; REVIEW re-reads the README against the code."
+  - description: "GAP-02b adds a destructive action (discard unreadable rows) to an app whose sprint-1 theme was 'never lose data'."
+    likelihood: medium
+    mitigation: "Explicit confirmation naming the count, cancel changes nothing, a test proves no deletion without it, and the rows are shown before they can be discarded."
+  - description: "TASK-019 needs the real action SHAs; inventing them would break CI."
     likelihood: low
-    mitigation: "Recorded as DEC-008; every TASK carries an explicit git.branch so nothing is generated from a prefix."
-  - description: "Three critical dev-only advisories remain open in the testing toolchain (vitest, @vitest/coverage-v8, cross-spawn)."
-    likelihood: medium
-    mitigation: "TASK-008 spike in the pool; not deferred silently (DEC-007)."
-  - description: "TASK-013 touches expense.ts (shared with TASK-001) and Home.tsx (shared with TASK-003) — three tasks editing two files."
-    likelihood: medium
-    mitigation: "Sequenced 001 → 013 → 004 → 003; each task's branch merges before the next opens, so conflicts surface at one merge, not three."
-  - description: "TASK-004's fallback id must be unique, or Home's delete-by-id removes several rows at once."
-    likelihood: low
-    mitigation: "Uniqueness written into TASK-004's acceptance criteria (retires TASK-012); the requirement is checked before PRODUCE."
-  - description: "REQS/DESIGN/PREVIEW/TESTS are all paid before the first task ships and have never been calibrated against your actual pace."
-    likelihood: medium
-    mitigation: "Sprint scoped to 6 points rather than 10; planned-vs-consumed measured at DELIVER."
+    mitigation: "Resolve each SHA from the GitHub API at the task, and require the CI run on that push to be green."
+  - description: "GAP-02 is closed only on the read side: an uncountable stored date will be surfaced, but there is still nothing the user can do about it (TASK-018 deferred to cycle 3)."
+    likelihood: high
+    mitigation: "Accepted at the scope Gate; the notice must not promise an action it does not offer, and TASK-018 stays in the pool as the next step."
+  - description: "Recurring expenses (GAP-05) stay out of this sprint, so the app gains no user-facing capability in cycle 2."
+    likelihood: high
+    mitigation: "Accepted by scope decision: the sprint is about the app telling the truth. Recurrence starts with its own REQS + DESIGN in cycle 3."
 
-created: "2026-12-03T14:55:00"
-updated: "2026-12-04T13:00:00"
+created: "2026-12-04T14:30:00"
+updated: "2026-12-04T14:30:00"
