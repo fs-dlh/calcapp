@@ -7,8 +7,8 @@ current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC02                    # first LC02 activity closed: reqs (2026-12-03)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: true                   # set by /gse:pause 2026-12-04T10:44
-pause_checkpoint: "checkpoint-2026-12-04-1044.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: false                  # cleared by /gse:resume 2026-12-04T11:26
+pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
@@ -160,9 +160,17 @@ workflow_observations:
     timestamp: "2026-12-04T10:44:00"
     sprint: 1
     summarized: false
+  - axis: sprint_velocity
+    moment: "mid_sprint_stall (sessions_without_progress = 2)"
+    observation: "Sprint 1 has 6 planned tasks, all 10 budget points committed and 0 moved across three sessions; every activity since 2026-12-03 has been planning (reqs, design, preview, tests). Planning output is strong, delivery output is zero, and the plan cannot close at this velocity. The corrective is not another document: the next action must be a produced task, starting with the 1-point one that needs no code."
+    evidence: "backlog.yaml: 6 sprint tasks at status planned, 0 in-progress; plan.yaml budget consumed 0/10; sessions_without_progress 0→1→2"
+    severity: medium
+    timestamp: "2026-12-04T11:26:00"
+    sprint: 1
+    summarized: false
 
-last_activity: "/gse:tests"              # strategy: 39 TSTs, atdd; TST-SPEC review fired
-last_activity_timestamp: "2026-12-04T10:20:00"
+last_activity: "/gse:produce (TASK-009)"  # repository published to fs-dlh/calcapp; 1 of 6 tasks produced
+last_activity_timestamp: "2026-12-04T11:32:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -204,8 +212,8 @@ activity_history:
     completed_at: "2026-12-04T10:20:00"
     sprint: 1
     notes: "Test strategy: 39 TSTs (9 unit / 23 integration / 7 policy) derived from 10 REQs; atdd per task; E2E declined with horizons; 3 contract changes named. STRATEGY review skipped (no trigger); TST-SPEC review fired (39 ≥ 20)."
-sessions_without_progress: 1           # nothing moved since the snapshot; incremented by /gse:go 2026-12-04 (threshold 3)
-task_status_snapshot:                  # refreshed at /gse:go 2026-12-04 (unchanged since 2026-12-03)
+sessions_without_progress: 0           # reset 2026-12-04: TASK-009 moved planned → review (first movement in the sprint)
+task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11:32
   TASK-001: planned
   TASK-002: open
   TASK-003: planned
@@ -214,7 +222,7 @@ task_status_snapshot:                  # refreshed at /gse:go 2026-12-04 (unchan
   TASK-006: open
   TASK-007: open
   TASK-008: open
-  TASK-009: planned
+  TASK-009: review
   TASK-010: delivered
   TASK-011: open
   TASK-012: deferred
