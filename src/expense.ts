@@ -64,6 +64,23 @@ export function classificationLabel(value: unknown): string {
   return isClassification(value) ? LABELS[value] : LABELS['once-off']
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+// A date that is merely non-empty is not enough: `10/11/2026` or `2026-02-30` would be stored,
+// rendered, and then silently excluded from the total by `date.slice(0, 7)` (RVW-4).
+export function isCalendarDate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false
+
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  )
+}
+
 export function validateExpense(input: ExpenseInput): ValidationResult {
   const amount = typeof input.amount === 'string' ? Number(input.amount) : input.amount
 
@@ -77,6 +94,10 @@ export function validateExpense(input: ExpenseInput): ValidationResult {
 
   if (input.date.trim() === '') {
     return { ok: false, field: 'date', message: 'Date is required' }
+  }
+
+  if (!isCalendarDate(input.date.trim())) {
+    return { ok: false, field: 'date', message: 'Date must be a real date (YYYY-MM-DD)' }
   }
 
   const classification = input.classification
