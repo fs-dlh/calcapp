@@ -114,4 +114,24 @@ describe('add expense flow', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/session only/i)
     expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
   })
+
+  // TST-026 (end to end) — REQ-003 AC1 and TST-040's AC7: the flow itself must populate the
+  // carrier, keep the expense visible, keep the classification the user chose, and say the
+  // expense was not stored. Testing the dashboard with a carrier is not the same thing.
+  it('TST-026: a refused write carries the expense, its classification and the warning', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    renderAddPage()
+    fillAndSubmit({ amount: '42.5', classification: 'monthly' })
+
+    expect(screen.getByRole('heading', { name: 'CalcApp' })).toBeInTheDocument()
+    const item = screen.getByRole('listitem')
+    expect(item).toHaveTextContent('Not saved')
+    expect(item).toHaveTextContent('Monthly')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Not saved — this expense is not stored. It will be lost if you reload.',
+    )
+  })
 })
