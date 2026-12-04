@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { CATEGORIES, validateExpense } from './expense'
-import type { Category, ExpenseDraft, ExpenseField, ValidationResult } from './expense'
+import { CATEGORIES, CLASSIFICATIONS, classificationLabel, validateExpense } from './expense'
+import type {
+  Category,
+  Classification,
+  ExpenseDraft,
+  ExpenseField,
+  ValidationResult,
+} from './expense'
 
 type Props = {
   onAdd: (expense: ExpenseDraft) => void
@@ -13,12 +19,15 @@ export default function ExpenseForm({ onAdd }: Props) {
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<Category>(CATEGORIES[0])
   const [date, setDate] = useState('')
+  // The form is the writer, so the default lives here and not in validateExpense
+  // (REQ-006 contract note): a default in the validator would look like a user's choice.
+  const [classification, setClassification] = useState<Classification>('once-off')
   const [error, setError] = useState<Invalid | null>(null)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const result = validateExpense({ amount, category, date })
+    const result = validateExpense({ amount, category, date, classification })
     if (!result.ok) {
       setError(result)
       return
@@ -73,6 +82,24 @@ export default function ExpenseForm({ onAdd }: Props) {
           onChange={(event) => setDate(event.target.value)}
         />
       </label>
+
+      <label>
+        Classification
+        <select
+          value={classification}
+          aria-invalid={ariaInvalid('classification')}
+          onChange={(event) => setClassification(event.target.value as Classification)}
+        >
+          {CLASSIFICATIONS.map((value) => (
+            <option key={value} value={value}>
+              {classificationLabel(value)}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* The words above must not be read as a schedule (REQ-006 AC6). */}
+      <p>For labelling only — CalcApp does not create future expenses.</p>
 
       <button type="submit">Add</button>
     </form>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { classificationLabel } from '../expense'
 import { formatAmount, monthTotal } from '../money'
 import { loadExpenses, saveExpenses } from '../storage'
-import type { Expense } from '../storage'
+import type { StoredExpense } from '../storage'
 
 // "This month" is the current calendar month in local time, matching the dates
 // read from the date input.
@@ -11,7 +12,7 @@ function currentMonth(): string {
 }
 
 export default function Home() {
-  const [expenses, setExpenses] = useState<Expense[]>(() => loadExpenses())
+  const [expenses, setExpenses] = useState<StoredExpense[]>(() => loadExpenses())
   const total = monthTotal(expenses, currentMonth())
   const newestFirst = [...expenses].sort((a, b) => b.date.localeCompare(a.date))
 
@@ -36,7 +37,8 @@ export default function Home() {
         <ul>
           {newestFirst.map((expense) => (
             <li key={expense.id}>
-              {formatAmount(expense.amount)} — {expense.category} — {expense.date}{' '}
+              {formatAmount(expense.amount)} — {expense.category} — {expense.date} —{' '}
+              {classificationLabel(expense.classification)}{' '}
               <button type="button" onClick={() => handleDelete(expense.id)}>
                 Delete
               </button>

@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '../src/App'
-import type { ExpenseDraft } from '../src/expense'
 import { loadExpenses, saveExpenses } from '../src/storage'
+import type { StoredExpense } from '../src/storage'
 
 // Stored expenses carry the id added by the add flow; the list needs it as a key.
-type StoredExpense = ExpenseDraft & { id: string }
+// The shape is imported, not redeclared (RVW-12), so a widening in storage.ts cannot
+// leave this fixture silently out of date.
+type StoredWithId = StoredExpense & { id: string }
 
 function renderDashboard() {
   const router = createMemoryRouter(routes, { initialEntries: ['/'] })
@@ -24,7 +26,7 @@ describe('dashboard', () => {
   })
 
   it('lists every expense newest first and totals the current month', () => {
-    const stored: StoredExpense[] = [
+    const stored: StoredWithId[] = [
       { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
       { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
     ]
@@ -54,7 +56,7 @@ describe('dashboard', () => {
   // TST-039 (list half) — REQ-006 AC6 and REQ-103 AC2. Each row names its classification
 // in words, never by colour or icon alone.
   it('TST-039: shows each classification in words in the list', () => {
-    const stored: StoredExpense[] = [
+    const stored: StoredWithId[] = [
       { id: 'a', amount: 10, category: 'Food', date: '2026-11-02', classification: 'monthly' },
       { id: 'b', amount: 20, category: 'Food', date: '2026-11-03', classification: 'weekly' },
     ]
@@ -70,7 +72,7 @@ describe('dashboard', () => {
   // TST-037 — REQ-006 AC4. A row written before the field existed, or with a value the
   // app never offered, is still shown — rendered as Once-off — and storage is left alone.
   it('TST-037: renders an absent or unknown classification as Once-off, without rewriting it', () => {
-    const stored: StoredExpense[] = [
+    const stored: StoredWithId[] = [
       { id: 'old', amount: 10, category: 'Food', date: '2026-11-02' },
       { id: 'odd', amount: 20, category: 'Food', date: '2026-11-03', classification: 'fortnightly' },
     ]
@@ -106,7 +108,7 @@ describe('dashboard', () => {
   })
 
   it('deletes only the confirmed expense from the list, the total and storage', () => {
-    const stored: StoredExpense[] = [
+    const stored: StoredWithId[] = [
       { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
       { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
     ]
@@ -126,7 +128,7 @@ describe('dashboard', () => {
   })
 
   it('keeps the list, the total and storage when the deletion is not confirmed', () => {
-    const stored: StoredExpense[] = [
+    const stored: StoredWithId[] = [
       { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
       { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
     ]
