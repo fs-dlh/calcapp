@@ -246,3 +246,176 @@ items:
       summary: "73/73 on the branch base; both red paths demonstrated and quoted in c6cc047"
     created: "2026-12-03T16:40:00"
     updated: "2026-12-03T16:40:00"
+  - id: TASK-002
+    title: "Reject a date that is not a real calendar date"
+    description: "RVW-4: the date is only checked for emptiness, so a non-ISO date reaches storage and is silently dropped from the total."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: []
+    acceptance_criteria: "A non-ISO date is rejected at validation with a message naming the date field, and nothing is stored."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T14:00:00"
+    completed_at: null
+    origin: review
+    origin_ref: "docs/review.md#RVW-4"
+    git:
+      branch: "fix/non-iso-date"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-04T14:00:00"
+      pass_rate: 100
+      code_coverage: "100 % statements / branches / lines / functions"
+      summary: "126 tests + 3; the date must now be a real ISO calendar date"
+    created: "2026-12-03T13:57:00"
+    updated: "2026-12-03T13:57:00"
+
+  - id: TASK-007
+    title: "Add an error page for unknown paths and render errors"
+    description: "DELIVERED 2026-12-04 as the RVW-11 quick fix (commit 3632561). Original finding — RVW-11: App.tsx has no errorElement, so unknown paths and render errors show the default error screen or a blank page."
+    artefact_type: code
+    sprint: null
+    priority: could
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: []
+    acceptance_criteria: "Visiting an unknown path shows a page with a link back to the dashboard, and a component that throws shows that same page instead of a blank screen."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T14:20:00"
+    completed_at: "2026-12-04T14:20:00"
+    origin: review
+    origin_ref: "docs/review.md#RVW-11"
+    git:
+      branch: null
+      branch_status: null
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-04T14:20:00"
+      pass_rate: 100
+      code_coverage: "100 %"
+      summary: "3 tests for the error page; 132/132 suite"
+    created: "2026-12-03T13:57:00"
+    updated: "2026-12-03T13:57:00"
+
+  - id: TASK-015
+    title: "Save a carried expense without retyping it"
+    description: "RVW-339: a carried (unsaved) expense can be read and discarded but never saved. Once storage recovers, the only way to persist it is to retype it exactly — which also leaves a duplicate ghost row to delete by hand. Add one action on the carried row that appends it to the stored rows, clears the carrier on success and says so."
+    artefact_type: code
+    sprint: null
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-003]
+      derives_from: [RVW-339]
+    acceptance_criteria: "The carried row offers Save; clicking it appends the expense to storage, removes the Not-saved marker and announces that it was saved; if the write still fails the row stays carried and the warning stays truthful; Save is not offered while the store cannot be read."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-04T14:00:00"
+    completed_at: null
+    origin: ad-hoc
+    origin_ref: quick
+    git:
+      branch: "fix/retry-carried-expense"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: null
+      timestamp: "2026-12-04T14:00:00"
+      pass_rate: 100
+      code_coverage: "100 % statements / branches / lines / functions"
+      summary: "129 tests; one action saves a carried expense"
+    created: "2026-12-04T13:40:00"
+    updated: "2026-12-04T13:40:00"
+
+  - id: TASK-016
+    title: "Make the README describe the app that exists"
+    description: "GAP-01: the README's Features (v0.1) section still claims corrupt JSON reads as an empty list and that invalid rows are dropped — both reversed in sprint 1 — and it never mentions classification, the error page, the unsaved-expense carrier or the quality gates. The course reads this file as the project's description."
+    artefact_type: doc
+    sprint: 2
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-002, REQ-006]
+      derives_from: [GAP-01]
+    acceptance_criteria: "Every statement in README §Features is true of the shipped app (corrupt content is reported, not read as empty; unrenderable rows are preserved and reported; classification exists; an unknown path shows the error page). A dated 'What changed' section keeps the v0.1 history without pretending it is current."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-04T16:10:00"
+    completed_at: "2026-12-04T15:55:00"
+    origin: assess
+    origin_ref: "GAP-01"
+    git: {branch: "docs/readme-truth", branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-04T14:30:00"
+    updated: "2026-12-04T14:30:00"
+
+  - id: TASK-017
+    title: "Surface a stored date the total cannot count"
+    description: "GAP-02a / the read half of RVW-4: isRenderableExpense accepts any non-empty date, so a row stored as '10/11/2026' (older build, hand edit) renders and is silently excluded from the month total. It is the only remaining way the app can be wrong about money."
+    artefact_type: code
+    sprint: 2
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-007, REQ-001, REQ-101]
+      derives_from: [GAP-02, RVW-4]
+    acceptance_criteria: "A stored row whose date is not a real ISO calendar date is reported rather than silently uncounted: it appears in the 'could not be shown' notice and is preserved, and a test fails if it is counted or hidden without notice."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T16:10:00"
+    completed_at: "2026-12-04T15:55:00"
+    origin: assess
+    origin_ref: "GAP-02"
+    git: {branch: "fix/non-iso-surface", branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-04T14:30:00"
+    updated: "2026-12-04T14:30:00"
+
+  - id: TASK-019
+    title: "Pin the two GitHub Actions to commit SHAs"
+    description: "GAP-06 / RVW-336 second half: checkout@v4 and setup-node@v4 are pinned to mutable major tags. permissions and persist-credentials are already fixed. Pinning needs the real SHAs of the current versions, not invented ones."
+    artefact_type: config
+    sprint: 2
+    priority: should
+    complexity: 1
+    traces:
+      implements: [REQ-105, REQ-104]
+      derives_from: [GAP-06, RVW-336]
+    acceptance_criteria: "Both actions are pinned to a 40-character commit SHA with the version in a trailing comment; the CI run on the push that lands it is green."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-04T16:10:00"
+    completed_at: "2026-12-04T15:55:00"
+    origin: review
+    origin_ref: "RVW-336"
+    git: {branch: "chore/pin-actions", branch_status: planned, worktree: null, worktree_status: null, last_commit: null, uncommitted_changes: 0}
+    github_issue: null
+    test_evidence: {status: absent, campaign_ref: null, timestamp: null, pass_rate: null, code_coverage: null, summary: null}
+    created: "2026-12-04T14:30:00"
+    updated: "2026-12-04T14:30:00"

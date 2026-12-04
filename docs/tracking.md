@@ -183,6 +183,7 @@ above are the agent's summary of your intent and are yours to correct.
 | 40 | 2026-12-04 | Where should the six methodology findings go? | Both — export and draft tickets | `methodology-feedback.md` written; three tickets drafted in `.gse/compound-tickets-draft.yaml`, to be submitted only after a per-ticket Gate at `/gse:integrate` |
 | 41 | 2026-12-04 | `/gse:deliver` was run again on a closed sprint — what should it do? | Close, nothing to deliver | No-op: pre-flight clean, no branch to merge; v0.2 and v0.2.1 stand. The 5 open findings, M-04, the read-path gap and the 6 pool tasks are cycle-2 scope |
 | 42 | 2026-12-04 | Sprint frozen — quick-fix RVW-11, open sprint 2, or cancel? | Quick-fix RVW-11 | Error page on the root route (`errorElement`); 3 tests, 132/132, coverage 100 %; merged into main. The other four findings stay for cycle 2 |
+| 43 | 2026-12-04 | Sprint 2 compound: where should the four methodology themes go? | Export only | `docs/sprints/sprint-02/methodology-feedback.md` written; no new ticket drafted, the three sprint-1 drafts still await a submission decision at `/gse:integrate` |
 
 **Still to be decided** (the exercise rows above stay blank until then): test strategy,
 review, fix, deliver, capitalise.
