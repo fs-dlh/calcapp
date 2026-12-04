@@ -87,7 +87,9 @@ sprint_velocity, profile_calibration) plus **8 conversation-level observations**
 | **T5 — P16 integrity counters are never written** | `counters.py health` reported `stale: 9, last_write: null` at `/gse:resume`; the counters have never moved. | Wire the counter writes into the activities that should make them (Gate acceptance, Discuss selection), or retire the metric rather than leave it blind. |
 | **T6 — `complexity_budget` scores a finished sprint as 0** | The literal formula `remaining / total` gives 0/10 for a sprint that consumed exactly its budget, raising "nearly exhausted" on the sprint that finished on plan. | Define the dimension as overrun-based (`10 - max(0, consumed - total) * k`), or exclude the dimension at DELIVER. |
 
-**Methodology feedback route:** pending the user's choice (export / tickets / both).
+**Methodology feedback route:** both — exported to `methodology-feedback.md` and drafted as
+three tickets in `.gse/compound-tickets-draft.yaml` for `/gse:integrate` Axe 2 to submit after a
+per-ticket, public-submission Gate.
 
 **Workflow ledger:** 7 raw observations across 5 axes condensed into 5 summary entries below
 (§ Axe 2 ledger maintenance).

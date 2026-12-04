@@ -180,6 +180,7 @@ above are the agent's summary of your intent and are yours to correct.
 | 37 | 2026-12-04 | Rows the read guard rejects are dropped and then overwritten — how should the storage boundary behave? | Never write back a shorter list | DEC-028; `ReadResult` carries the parsed rows, writes append to them, a notice appears when rows are hidden |
 | 38 | 2026-12-04 | A second failed save overwrites the first unsaved expense — what should the carrier do? | Carry a list | DEC-029; `pending.ts` holds a list, each row deletable, the warning states the count |
 | 39 | 2026-12-04 | REQ-103 AC1 requires a live region *and* focus, which double-announces and loses focus on removal — amend? | Amend REQ-103 AC1 | DEC-030; announce via `role="alert"`, focus the heading after a delete, announce removals through a persistent region |
+| 40 | 2026-12-04 | Where should the six methodology findings go? | Both — export and draft tickets | `methodology-feedback.md` written; three tickets drafted in `.gse/compound-tickets-draft.yaml`, to be submitted only after a per-ticket Gate at `/gse:integrate` |
 
 **Still to be decided** (the exercise rows above stay blank until then): test strategy,
 review, fix, deliver, capitalise.
