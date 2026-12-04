@@ -165,8 +165,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:design"             # one contract change (DEC-031/032); tests are next
-last_activity_timestamp: "2026-12-04T14:50:00"
+last_activity: "/gse:tests"              # 6 TSTs + M-05; produce is next
+last_activity_timestamp: "2026-12-04T15:00:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -192,6 +192,10 @@ activity_history:
     completed_at: "2026-12-04T14:50:00"
     sprint: 2
     notes: "DEC-031 (read guard reuses isCalendarDate — one definition) and DEC-032 (a padded legacy row becomes hidden and reported). No component change; preview skipped with a reason."
+  - activity: tests
+    completed_at: "2026-12-04T15:00:00"
+    sprint: 2
+    notes: "6 TSTs: 045-048 (REQ-007 at the component boundary), 057-058 (REQ-105 as configuration) and M-05 (the pinned run, manual at DELIVER). TASK-016 has no TST by design."
 
 sessions_without_progress: 0           # sprint 2 opens clean
 task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)

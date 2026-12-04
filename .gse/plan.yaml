@@ -45,8 +45,11 @@ workflow:
     - activity: design
       completed_at: "2026-12-04T14:50:00"
       notes: "One contract change: the read guard requires isCalendarDate (DEC-031, one definition). One consequence: a padded legacy row moves from rendered-uncounted to hidden-reported (DEC-032). No component, no data model. Preview skipped by reason."
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-04T15:00:00"
+      notes: "Delta strategy: 6 TSTs (045-048 integration for REQ-007, 057-058 policy for REQ-105) + M-05 manual for the pinned run. TASK-016 has no TST by design. TST-SPEC review not triggered (6 < 20)."
+  active: produce
+  pending: [review, deliver]
   skipped:
     - activity: preview
       reason: "No new screen and no new visual language — the only visible change is the count inside an alert region that already exists and is already tested (DEC-028)."
