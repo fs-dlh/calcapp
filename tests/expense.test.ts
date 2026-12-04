@@ -104,6 +104,28 @@ describe('validateExpense', () => {
     if (!result.ok) expect(result.message).toMatch(/category/i)
   })
 
+  // RVW-4 / TASK-002 — the date is not merely non-empty: it must be a real calendar date.
+  // Today `10/11/2026` is accepted, stored, rendered, and then silently excluded from the
+  // total by `date.slice(0, 7)` — the same silent loss the sprint set out to remove.
+  it.each(['10/11/2026', '2026-13-01', '2026-02-30', '2026-11-1', 'not-a-date'])(
+    'RVW-4: rejects the date %j',
+    (date) => {
+      const result = validateExpense({ amount: 42.5, category: 'Food', date })
+
+      expect(result.ok).toBe(false)
+      if (!result.ok) {
+        expect(result.field).toBe('date')
+        expect(result.message).toMatch(/date/i)
+      }
+    },
+  )
+
+  it('RVW-4: still accepts a real calendar date', () => {
+    const result = validateExpense({ amount: 42.5, category: 'Food', date: '2026-02-28' })
+
+    expect(result.ok).toBe(true)
+  })
+
   it('rejects an empty date', () => {
     const result = validateExpense({ amount: 42.5, category: 'Food', date: '' })
 
