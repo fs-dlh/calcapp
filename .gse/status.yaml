@@ -7,8 +7,8 @@ current_sprint: 1                      # promoted by /gse:plan --strategic (PLN-
 current_phase: LC02                    # first LC02 activity closed: reqs (2026-12-03)
 
 # Session pause state (set by /gse:pause, cleared by /gse:resume)
-session_paused: false                  # cleared by /gse:resume 2026-12-04
-pause_checkpoint: ""                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
+session_paused: true                   # set by /gse:pause 2026-12-04
+pause_checkpoint: "checkpoint-2026-12-04-0959.yaml"                   # filename of the active checkpoint (e.g., checkpoint-2026-04-21-1430.yaml)
 # plan_status removed in v0.20.1 — use .gse/plan.yaml `status` field instead
 # (active | completed | abandoned). Fallback file-existence check for pre-v0.20 projects.
 
