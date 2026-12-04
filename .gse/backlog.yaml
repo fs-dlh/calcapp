@@ -299,7 +299,7 @@ items:
       implements: [REQ-005]
       derives_from: []
     acceptance_criteria: "`git push` from main lands in fs-dlh/calcapp, and the learner's GitHub shows the GSE-One install commit."
-    status: planned
+    status: review
     requires_review: false
     delivered_at: null
     completed_at: null
@@ -307,21 +307,21 @@ items:
     origin_ref: "adoption 2026-12-03"
     git:
       branch: "chore/fix-github-remote"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-04T11:32:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-001.md"
+      timestamp: "2026-12-04T11:31:00"
+      pass_rate: 100
+      code_coverage: "98.63 % stmts / 97.56 % branches / 100 % lines (unchanged — no code touched)"
+      summary: "41/41 passing in the working tree; a fresh clone of fs-dlh/calcapp also runs 41/41 (REQ-005 AC3)"
     created: "2026-12-03T13:57:00"
-    updated: "2026-12-03T14:55:00"
+    updated: "2026-12-04T11:32:00"
 
   - id: TASK-010
     title: "Record the learner's GSE-One vocabulary rule"
