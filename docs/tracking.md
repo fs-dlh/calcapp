@@ -173,6 +173,9 @@ above are the agent's summary of your intent and are yours to correct.
 | 30 | 2026-12-03 | Should an unsaved expense be marked in the list? | Yes, mark the row | REQ-003 AC1 amended — the preview found the requirement spoke only of a banner |
 | 31 | 2026-12-03 | Approve the preview? | Yes | Workflow advanced to test strategy |
 | 32 | 2026-12-03 | Two UX blockers (invisible expense, wrong carrier lifetime) | Fix both properly | Module-level carrier (DEC-024 supersedes DEC-018); fifth wireframe added |
+| 33 | 2026-12-04 | Sprint 1 is planned and idle — strategy, TASK-009, or old findings first? | Show the first sprint task, its requirement and its acceptance criteria before choosing | Displayed TASK-009 / REQ-005 with all three criteria; choice still open, and the agent corrected its own earlier claim that TASK-009 needed a guardrail override |
+| 34 | 2026-12-04 | Approve the verification plan (39 checks)? | Explain the levels of the strategy using the first requirement | Level-by-level walkthrough of REQ-001: unit (TST-001) vs integration (TST-020, TST-021), and why no policy test derives from a behavioural requirement; choice still open |
+| 35 | 2026-12-04 | Which edge cases does the strategy cover? | amount 0, negative, empty list, 1,000 rows | Three were covered, one was not; the amount rule existed only as an inherited test and the "tens of rows" scale claim was an assumption — both now named (TST-010, TST-044) and two open observations recorded (OQ-007 amount upper bound, OQ-008 performance) |
 
 **Still to be decided** (the exercise rows above stay blank until then): test strategy,
 review, fix, deliver, capitalise.
