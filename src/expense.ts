@@ -41,5 +41,7 @@ export function validateExpense(input: ExpenseInput): ValidationResult {
     return { ok: false, field: 'date', message: 'Date is required' }
   }
 
-  return { ok: true, value: { amount, category: input.category, date: input.date } }
+  // The date is validated trimmed, so it is stored trimmed: returning the raw value let
+  // " 2026-11-10 " reach storage, where date.slice(0, 7) then excluded it from the total.
+  return { ok: true, value: { amount, category: input.category, date: input.date.trim() } }
 }
