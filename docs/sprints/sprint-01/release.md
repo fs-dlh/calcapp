@@ -115,3 +115,26 @@ The most useful thing this sprint produced is not a feature but a habit: the ind
 found eight HIGH findings in work the agent had already called green — including two paths that
 could destroy a stored expense, and three tests that could not fail. They are fixed with tests that
 now fail without the fix. The three open items above are recorded rather than smoothed over.
+
+## Patch releases
+
+### v0.2.1 — 2026-12-04
+
+Two findings closed after v0.2.0, both through the quick path on a frozen sprint (each ≤ 1 point,
+neither security-sensitive; recorded as TASK-002 and TASK-015, `origin: ad-hoc`):
+
+- **RVW-4 — the date must be a real calendar date.** `validateExpense` accepted any non-empty string,
+  so `10/11/2026` or `2026-02-30` was stored, rendered, and silently excluded from the month total by
+  `date.slice(0, 7)`. It now parses and compares the value back, refusing impossible dates with
+  *"Date must be a real date (YYYY-MM-DD)"*. Red step: five inputs accepted; green: 126/126.
+  **Boundary:** this guards the write path. A row already stored with a non-ISO date still renders
+  and still contributes nothing — cycle-2 item.
+- **RVW-339 — a carried expense can be saved.** The unsaved row offered Delete only, so persistence
+  meant retyping it (and leaving a duplicate ghost). It now offers **Save**: appends to the stored
+  rows, assigns an id if absent, clears the carrier, announces *"Expense saved."*. Not offered while
+  the store cannot be read, because writing then would replace the history (REQ-003 AC5).
+
+Suite: **129 tests** (was 120), coverage still 100 % on all four metrics; all three gates green.
+
+**Known limit introduced by this patch:** none. **Limit left open:** the read-path half of RVW-4
+(above), and the five findings still open (RVW-336 partial, RVW-8/9/10, RVW-11).
