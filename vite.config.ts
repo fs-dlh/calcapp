@@ -24,6 +24,14 @@ export default defineConfig({
     css: true,
     execArgv: nodeWebStorageOff,
     exclude: notYourCode,
-    coverage: { exclude: notYourCode },
+    // REQ-104 (a): a module no test imports must still appear — at 0 % — and a single
+    // uncovered line fails the run. Lines are gated; statements, branches and functions are
+    // reported (design §9: Home's defensive branches would otherwise block day one).
+    // src/main.tsx is exempt in writing: the bootstrap needs a real #root.
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [...notYourCode, 'src/main.tsx'],
+      thresholds: { perFile: true, lines: 100 },
+    },
   },
 })

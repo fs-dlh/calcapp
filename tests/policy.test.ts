@@ -26,3 +26,27 @@ describe('policy: id generation', () => {
     expect(offenders).toEqual([])
   })
 })
+
+// TST-055 — design §4. The dependency graph is an assertion in a document until something
+// checks it. Cheap, static, and it fails on the mistake that actually happens: reaching from
+// a domain module into storage or a page.
+describe('policy: dependency direction', () => {
+  it('TST-055: the domain module imports nothing at all', () => {
+    const imports = [...readFileSync('src/expense.ts', 'utf8').matchAll(/from '([^']+)'/g)].map(
+      (match) => match[1],
+    )
+
+    expect(imports).toEqual([])
+  })
+
+  // App.tsx is the route table — the composition root — so it is the one file allowed to
+  // know the pages exist. Every other module must depend inward, not on a screen.
+  it('TST-055: no module outside the route table imports a page', () => {
+    const offenders = walk('src')
+      .filter((file) => !file.includes('/pages/'))
+      .filter((file) => !file.endsWith('App.tsx'))
+      .filter((file) => /from '.*pages\//.test(readFileSync(file, 'utf8')))
+
+    expect(offenders).toEqual([])
+  })
+})

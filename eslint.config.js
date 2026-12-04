@@ -22,4 +22,14 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // REQ-104: the gate scripts are code too, so lint must cover them.
+    files: ['scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: globals.node,
+    },
+  },
 ])
