@@ -75,23 +75,20 @@ export default function Home() {
     heading.current?.focus()
   }
 
-  // RVW-339 — one action persists a carried expense. Offered only when the store is readable:
-  // writing after a failed read would replace the whole history (REQ-003 AC5).
-  function handleRetry(pendingIndex: number) {
-    if (!result.ok) return
-    const entry = pending[pendingIndex]
-    if (entry === undefined) return
-
-    const existingIds = result.expenses
+  // RVW-339 — one action persists a carried expense. The caller passes the stored rows, so this
+  // is only reachable when the store is readable: writing after a failed read would replace the
+  // whole history (REQ-003 AC5).
+  function handleRetry(entry: PendingExpense, storedRows: readonly unknown[], position: number) {
+    const existingIds = storedExpenses
       .map((expense) => expense.id)
       .filter((id): id is string => typeof id === 'string')
     const expense =
       entry.expense.id === undefined ? { ...entry.expense, id: makeId(existingIds) } : entry.expense
 
-    const rows = [...result.rows, expense]
+    const rows = [...storedRows, expense]
     if (!saveExpenses(rows).ok) return
 
-    clear(pendingIndex)
+    clear(position)
     setPending(read())
     setResult({ ok: true, expenses: rows.filter(isRenderableExpense), rows })
     setStatus('Expense saved.')
@@ -155,7 +152,10 @@ export default function Home() {
               {formatAmount(row.expense.amount)} — {row.expense.category} — {row.expense.date} —{' '}
               {classificationLabel(row.expense.classification)}{' '}
               {row.pendingIndex >= 0 && result.ok && (
-                <button type="button" onClick={() => handleRetry(row.pendingIndex)}>
+                <button
+                  type="button"
+                  onClick={() => handleRetry(pending[row.pendingIndex], storedRows, row.pendingIndex)}
+                >
                   Save
                 </button>
               )}{' '}

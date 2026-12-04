@@ -533,6 +533,7 @@ describe('dashboard — retry a carried expense', () => {
   })
 
   it('RVW-339: saves the carried expense with one action', () => {
+    saveExpenses([{ id: 'existing', amount: 5, category: 'Food', date: '2026-11-01' }])
     remember({ amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'monthly' }, 'unwritable')
 
     renderDashboard()
@@ -542,14 +543,21 @@ describe('dashboard — retry a carried expense', () => {
     expect(rows.some((text) => text.startsWith('Not saved'))).toBe(false)
     expect(rows[0]).toContain('Monthly')
     expect(screen.getByRole('status')).toHaveTextContent('Expense saved.')
-    expect(storedOk()).toEqual([
-      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'monthly', id: expect.any(String) },
-    ])
+    // The stored row survives, and the carried one joins it with an id of its own.
+    expect(storedOk()).toHaveLength(2)
+    expect(storedOk()).toContainEqual({
+      amount: 42.5,
+      category: 'Food',
+      date: '2026-11-10',
+      classification: 'monthly',
+      id: expect.any(String),
+    })
     expect(read()).toEqual([])
   })
 
   it('RVW-339: keeps the expense carried when the retry also fails', () => {
-    remember({ amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unwritable')
+    // Carried with an id already (the add flow always assigns one) — the other branch.
+    remember({ id: 'carried', amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unwritable')
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError')
     })
