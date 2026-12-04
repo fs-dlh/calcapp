@@ -389,3 +389,20 @@
 - **Traces:** derives_from [RVW-306, REQ-103]; impacts [DES-005, TASK-003]
 - **Status:** accepted
 - **Decided by:** agent — learner informed
+
+### DEC-026 — REQ-006 AC7 is produced by TASK-003, not TASK-013
+
+- **Sprint:** 1
+- **Type:** scope
+- **Tier:** Gate
+- **Date:** 2026-12-04
+- **Activity:** /gse:produce — TASK-013, before the first test was written
+- **Options considered:** A. Split — produce AC1–AC6 now, move AC7 to TASK-003 (chosen) · B. Build `pending.ts` early inside TASK-013, growing it 2 → 3 points · C. Reorder TASK-003 before TASK-013
+- **Chosen:** A
+- **Rationale:** AC7's Given is "a save that failed … the expense is carried to the dashboard in session state", which requires `pending.ts` — built by TASK-003, scheduled *after* TASK-013. Nothing else in REQ-006 touches the carrier, so six of seven criteria are producible now. Keeping AC7 here would mean either silently dropping it (the failure mode the method exists to prevent) or growing a 2-point task; the carrier's fidelity is testable where the carrier is born.
+- **Consequence horizon:** Now: TASK-013 stays 2 points, TASK-003 gains one assertion. 3 months: the carrier's lifetime contract is asserted in one file, next to the code that owns it. 1 year: no change.
+- **Reversibility:** Low cost — AC7 moves back with one edit.
+- **Review trigger:** if TASK-003 is deferred beyond this sprint, AC7 must follow it into the next.
+- **Traces:** derives_from [REQ-006, REQ-003, TASK-013, TASK-003]; impacts [TASK-013, TASK-003, TST-040]
+- **Status:** accepted
+- **Decided by:** user
