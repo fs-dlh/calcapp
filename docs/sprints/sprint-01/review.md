@@ -3,13 +3,13 @@ gse:
   type: review
   sprint: 1
   branch: main                           # branch-only strategy (DEC-008)
-  status: draft
+  status: done
   created: "2026-12-04"
   updated: "2026-12-04"
   traces:
-    derives_from: [PLN-001]
-    reviews: [docs/sprints/sprint-01/test-strategy.md]
-    implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-006, REQ-101, REQ-102, REQ-103, REQ-104]
+    derives_from: [PLN-001, TASK-001, TASK-003, TASK-004, TASK-009, TASK-013, TASK-014]
+    reviews: [docs/sprints/sprint-01/test-strategy.md, docs/sprints/sprint-01/reqs.md, docs/sprints/sprint-01/design.md]
+    implements: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-101, REQ-102, REQ-103, REQ-104]
 ---
 
 # Review — Sprint 1
@@ -313,3 +313,85 @@ argument still holds, but the stated ratio overstates unit coverage.
 | `quality_gap` TSTs | N/A — no TST carries the flag; REQ-103 (announcement) is the closest and is under-covered (RVW-311) |
 | Pyramid placement consistent | ✅ levels match the declared plan; policy bucket over-weighted (RVW-321) |
 | Every `must` REQ materialized | ✅ 8/8 testable (REQ-005 manual by RVW-108) |
+---
+
+# Multi-perspective review — seven passes (2026-12-04)
+# Review — Sprint 1
+
+> Seven perspectives: code quality, security, architecture, UX/accessibility, requirements, test
+> strategy (IMPL tier), devil's advocate (P16). Every reviewer read the integrated tree
+> (`0c038bf..HEAD`, 25 product files, +1304/−92). The suite was executed at HEAD: **12 files,
+> 92 tests, 92 passed; coverage 100 % on every `src/` file** with the per-file line gate active.
+>
+> Numbering continues from the TST-SPEC pass (RVW-311..325). Duplicate findings from different
+> perspectives are merged and the perspectives are named.
+
+## Verdict
+
+The application code survived all seven passes: no XSS sink, no injection, no path by which a
+stored value or an error object reaches the DOM, and all four warning strings are constant and
+true in the single-failure case. No pre-existing test was weakened; DEC-026's AC7 is proven twice;
+DEC-027's merge arithmetic reconciles.
+
+What did not survive: **the read guard can destroy rows it cannot render**, **the carrier loses a
+typed expense when a second save fails**, **two acceptance criteria have no test that would fail on
+regression**, and **the sprint's own evidence package states numbers that the tree cannot produce**.
+The gates built in TASK-014 are real child-process gates — and two of them fail open.
+
+## Findings
+
+| ID | Sev | Finding | Perspectives | Status |
+|---|---|---|---|---|
+| RVW-326 | **HIGH** | Rows rejected by the read guard are dropped from the model, and the next add/delete re-serialises the filtered list over the key — silent destruction of stored data. Reproduces RVW-201 one level down. | architect, code, requirements | **open — Gate 1** |
+| RVW-327 | **HIGH** | The carrier holds one expense; a second failed save overwrites the first with no message. The failure mode (quota) is sticky, so the loss is deterministic. RVW-315 was escalated and never decided. | UX, architect, code, requirements | **open — Gate 2** |
+| RVW-328 | **HIGH** | TST-033 cannot fail for the reason it claims: the clock is not frozen, so the two ids differ regardless of what the caller passes. `makeId([])` in the flow passes the whole suite. | test-strategist, requirements | open — fix |
+| RVW-329 | **HIGH** | REQ-003 AC4 ("lost if you reload") has no test. Replacing the module carrier with `sessionStorage` keeps all 92 tests green and makes the warning false. | test-strategist, requirements | open — fix |
+| RVW-330 | **HIGH** | "The carried expense is shown but not counted" is asserted nowhere: no test has a stored row and a carried row at once, so counting it — or printing a total beside an unreadable store — passes. | test-strategist | open — fix |
+| RVW-331 | **HIGH** | The evidence is arithmetically wrong: TCP-005 claims 21 failed / 41 passed "of 62" (the tree had 78 tests; 21 / 57), commit `2c08c84` claims 34 passed (it was 40), TCP-006 reports 73/73 for a branch, and **no report describes the delivered tree (92)**. | devil's advocate | open — fix records |
+| RVW-332 | **HIGH** | TASK-009's branch is **not merged**: `TCP-001`, `produce-TASK-009.md` and the REQ-005 record exist only on `chore/fix-github-remote`. The delivered tree carries evidence for 5 of 6 tasks; a `must` REQ has no campaign in `main`. | devil's advocate | open — fix |
+| RVW-333 | HIGH | "A naive time-plus-count implementation fails this test" was never executed — no mutation, no quoted red output, unlike the gates. The underlying property holds; the claim was dressed as an experiment. | devil's advocate | open — reword or run |
+| RVW-334 | MEDIUM | `audit-runtime.mjs` **fails open**: npm's `{"error":…}` parses as a report with no `vulnerabilities`, so the gate prints **"Audit clean"** and exits 0 when the audit never ran. Its own test pins this as correct. | security, code, devil's advocate | open — fix |
+| RVW-335 | MEDIUM | `BUNDLE_BUDGET=abc` → `NaN` → `total > NaN` is false → the payload gate silently passes. | security, code, test-strategist | open — fix |
+| RVW-336 | MEDIUM | CI: no `permissions:` block, `checkout` persists its token, actions on mutable major tags. | security | open — fix |
+| RVW-337 | MEDIUM | `deleteFailed` is never cleared on the carried-row path, and the pending alert outranks it: after a refused delete, deleting the *carried* row shows **"Not deleted"** for a delete that succeeded. REQ-003 AC6's message can be false. | code, architect | open — fix |
+| RVW-338 | MEDIUM | One alert slot, three causes: a pending expense masks a refused delete, and an `'unwritable'` pending masks a read failure — the entire saved history hidden under an unrelated message. | architect, code | open — fix |
+| RVW-339 | MEDIUM | The carrier is never flushed: nothing can save a carried expense once storage recovers; the only affordance is Delete, which is also **unconfirmed** while stored rows ask for confirmation. | UX, architect | open — Gate 2 |
+| RVW-340 | MEDIUM | The module carrier is not reset between tests (`setup.ts` clears storage and stubs, not `pending`); `AddExpense.test.tsx` never clears it, and fake timers leak on a mid-test failure. The suite is order-dependent. | code, test-strategist | open — fix |
+| RVW-341 | MEDIUM | The storage-failure stubs throw from `getItem`/`setItem`, but a blocked origin throws on the **`localStorage` getter** — a path nothing pins, and the comment at `storage.test.ts:51` names quota as a `getItem` failure, which it is not. | test-strategist | open — fix |
+| RVW-342 | MEDIUM | 8 of 42 declared TSTs have no implementation (010, 029, 041, 042, 044, 050, 053, 056) while `reqs.md` `tested_by` and the coverage map assert they exist. TCP-006's "closes the strategy's last orphan" was false by eight. | requirements, devil's advocate | open — fix |
+| RVW-343 | MEDIUM | The helper sentence for the classification select is not associated with it (`aria-describedby` missing), and the control is labelled "Classification" where the approved preview says **"Type"**. | UX | open — fix / amend |
+| RVW-344 | MEDIUM | The form's own error is not tied to its field, not focused, and `aria-invalid` stays true after the value is corrected. The dashboard's announcement rule was never applied where errors originate. | UX | open — fix |
+| RVW-345 | MEDIUM | `gates.test.ts`: the boundary test depends on file order (shared temp dir), and `afterAll(() => expect(dir).toBeTruthy())` cannot fail. | test-strategist | open — fix |
+| RVW-346 | LOW | REQ-103 AC1 mandates `role="alert"` **and** focus; together they commonly double-announce, and focus falls to `<body>` when the alert unmounts. The requirement, not the code, is the cause. | UX | **open — Gate 3** |
+| RVW-347 | LOW | Stale justifications: `makeId`'s comment still says Home deletes every row matching an id (deletion is by position now); the row key concatenates an id that contributes nothing. | code | open — fix |
+| RVW-348 | LOW | Narrower-than-claimed assertions: TST-026 accepts "Not saved" anywhere (AC1 says *at the front*), TST-021 proves only the exclusion half of REQ-001 AC3, TST-037 never performs the second add REQ-006 AC4 names. | requirements | open — fix |
+| RVW-349 | LOW | "npm never reports what it was told to omit" is a universal claim about a version-dependent tool; the DEC-007 tolerance is proven by a flag match, not by a fixture. | devil's advocate | open — reword |
+| RVW-350 | LOW | Indentation drift in `src/expense.ts` and `tests/expense.test.ts`; no formatter in the toolchain. | code | open — fix |
+
+## What was checked and holds
+
+- **No weakened test.** Of 39 deleted assertion lines, the only semantic inversion is `storage.test.ts`
+  corrupt-JSON (`[] → unreadable`), demanded verbatim by REQ-002 AC1. The two `ExpenseForm`/`AddExpense`
+  amendments remain exact-match and *gained* a field.
+- **DEC-027's arithmetic:** 41 + 3 = 44, +13 = 57, +6 = 63, and each merge was re-run green.
+- **DEC-026 / AC7** is proven in the flow (`AddExpense.test.tsx`) and in the carrier (`Home.test.tsx`).
+- **TASK-011's deferral** is recorded with its reason; the guard it targeted no longer exists.
+- **The per-file coverage gate** is structurally as specified, and `src/main.tsx`'s exemption is written.
+- **Security:** no `console.*` in `src/`, every `catch` discards the exception, all warning strings are
+  constants, no secrets committed, no `innerHTML`/`eval`/`dangerouslySetInnerHTML`.
+
+## Decisions required (Gates)
+
+1. **Read guard** — reject the whole store when any row is unrenderable, or preserve raw rows through
+   every write. (RVW-326)
+2. **Carrier** — a list, a blocking single slot, or the current single slot with the loss stated.
+   (RVW-327, RVW-339)
+3. **REQ-103 AC1** — amend the announcement rule, or keep it and accept the double announcement.
+   (RVW-346)
+
+## Fix list after the Gates (in order)
+
+RVW-328 · 329 · 330 (tests that must be able to fail) → RVW-331 · 332 (evidence and the missing
+merge) → RVW-334 · 335 · 336 (gates that fail open) → RVW-337 · 338 (false warnings) → RVW-340 · 341
+(test isolation and the getter stub) → RVW-342 (orphan TSTs) → RVW-343 · 344 (form and helper) →
+RVW-345 · 347 · 348 · 350 (small corrections).
