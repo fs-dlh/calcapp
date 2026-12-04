@@ -474,7 +474,7 @@ items:
       implements: [REQ-104]
       derives_from: []
     acceptance_criteria: "Per-file line coverage gate fails and names the file; the bundle gate fails and prints each file with its size; the runtime-audit wrapper fails on a high/critical fixture and stays green when the registry is unreachable. BOTH red paths demonstrated and quoted in the commit body (BUNDLE_BUDGET=100000 npm run build; the audit fixture). lint passes on the new scripts."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -482,18 +482,18 @@ items:
     origin_ref: "user request 2026-12-03 — 'add the gates'"
     git:
       branch: "chore/quality-gates"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-04T12:10:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-006.md"
+      timestamp: "2026-12-04T12:10:00"
+      pass_rate: 100
+      code_coverage: "per-file lines 100 % enforced; build 101,845 B gzip of 150,000 B"
+      summary: "73/73 on the branch base; both red paths demonstrated and quoted in c6cc047"
     created: "2026-12-03T16:40:00"
     updated: "2026-12-03T16:40:00"

@@ -169,8 +169,8 @@ workflow_observations:
     sprint: 1
     summarized: false
 
-last_activity: "/gse:produce (TASK-003)"  # failure paths guarded; 5 of 6 tasks produced
-last_activity_timestamp: "2026-12-04T12:00:00"
+last_activity: "/gse:produce (TASK-014)"  # three gates enforced; 6 of 6 tasks produced
+last_activity_timestamp: "2026-12-04T12:10:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -227,7 +227,7 @@ task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11
   TASK-011: deferred
   TASK-012: deferred
   TASK-013: review
-  TASK-014: planned
+  TASK-014: review
 
 # Review findings counter (used by hooks)
 review_findings_open: 11               # 9 from docs/review.md (RVW-3..6,8..12) + RVW-315 (Gate before TASK-003) + RVW-324 (deferred to DELIVER); the 15 TST-SPEC findings are otherwise closed 2026-12-04
