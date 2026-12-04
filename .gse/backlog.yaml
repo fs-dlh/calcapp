@@ -120,7 +120,7 @@ items:
       implements: [REQ-004, REQ-102]
       derives_from: []
     acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable; the generated id is checked against the stored ids so it never collides with an existing row; two expenses added one after another get different ids; and deleting one expense never removes another."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -128,19 +128,19 @@ items:
     origin_ref: "docs/review.md#RVW-6"
     git:
       branch: "fix/safe-expense-id"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-04T11:48:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-004.md"
+      timestamp: "2026-12-04T11:48:00"
+      pass_rate: 100
+      code_coverage: "98.95 % stmts / 98.03 % branches / 100 % lines (above baseline 98.63 / 97.56)"
+      summary: "47/47 passing; 5 acceptance tests were RED at f48e80f; the collision loop is proven by a re-imported module"
     created: "2026-12-03T13:57:00"
     updated: "2026-12-03T15:35:00"
 

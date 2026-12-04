@@ -36,8 +36,8 @@ tasks:
 
 budget:
   total: 10                              # selected workload (capacity: 10, config.yaml complexity.budget_per_sprint)
-  consumed: 4                            # TASK-009 + TASK-001 + TASK-013 — 2026-12-04
-  remaining: 6
+  consumed: 5                            # TASK-009 + 001 + 013 + 004 — 2026-12-04
+  remaining: 5
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
