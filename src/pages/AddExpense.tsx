@@ -27,7 +27,9 @@ export default function AddExpense() {
       .filter((id): id is string => typeof id === 'string')
 
     const expense = { ...draft, id: makeId(existingIds) }
-    const written = saveExpenses([...existing.expenses, expense])
+    // Appends to the rows as parsed, so a row this build cannot render is not deleted by
+    // this add (DEC-028).
+    const written = saveExpenses([...existing.rows, expense])
 
     // A refused write keeps the expense in session state so the dashboard can show it and
     // say plainly that it was not stored (REQ-003 AC1).

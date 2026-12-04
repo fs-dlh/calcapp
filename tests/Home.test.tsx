@@ -184,8 +184,10 @@ describe('dashboard — failure paths', () => {
 
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent(READ_FAILED)
-    expect(alert).toHaveAttribute('tabindex', '-1')
-    expect(document.activeElement).toBe(alert)
+    // DEC-030: announced through a live region, not focused — focusing a live region
+    // commonly double-announces and drops focus to <body> when it unmounts.
+    expect(alert).not.toHaveAttribute('tabindex')
+    expect(document.activeElement).not.toBe(alert)
     expect(screen.queryByText('No expenses yet')).not.toBeInTheDocument()
   })
 
@@ -230,7 +232,8 @@ describe('dashboard — failure paths', () => {
     fireEvent.click(within(items[0]).getByRole('button', { name: 'Delete' }))
 
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The live region persists (so the next message is announced); its text is now empty.
+    expect(screen.getByRole('alert').textContent).toBe('')
     expect(setItem).not.toHaveBeenCalled()
   })
 
@@ -244,8 +247,8 @@ describe('dashboard — failure paths', () => {
     renderDashboard()
 
     const alert = screen.getByRole('alert')
-    expect(alert).toHaveAttribute('tabindex', '-1')
-    expect(document.activeElement).toBe(alert)
+    expect(alert).toHaveTextContent(/not stored/i)
+    expect(document.activeElement).not.toBe(alert)
   })
 
   // TST-031 — REQ-003 AC6: a refused delete keeps the row, leaves storage alone, and says so.
@@ -266,8 +269,7 @@ describe('dashboard — failure paths', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('Not deleted — the browser refused to store the change.')
-    expect(alert).toHaveAttribute('tabindex', '-1')
-    expect(document.activeElement).toBe(alert)
+    expect(document.activeElement).not.toBe(alert)
   })
 
   // TST-032 — REQ-003 AC7: deletion targets one row by position, never every row with that id.
@@ -322,5 +324,122 @@ describe('dashboard — failure paths', () => {
 
     expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
     expect(screen.getByRole('alert')).toHaveTextContent(WRITE_FAILED)
+  })
+})
+// --- Review fixes: DEC-028 (preserve what cannot be rendered), DEC-029 (carrier list),
+// --- DEC-030 (announce, do not steal focus), and the two untested claims RVW-330 named.
+describe('dashboard — review fixes', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    clear()
+  })
+
+  // TST-030 (total half) — the carried expense is visible but never counted.
+  it('TST-030: shows a carried expense without counting it in the total', () => {
+    saveExpenses([{ id: 'a', amount: 10, category: 'Food', date: '2026-11-02' }])
+    remember(
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'once-off' },
+      'unwritable',
+    )
+
+    renderDashboard()
+
+    expect(screen.getByText('Total: 10.00 €')).toBeInTheDocument()
+    const rows = screen.getAllByRole('listitem').map((node) => node.textContent ?? '')
+    expect(rows.some((text) => text.startsWith('Not saved'))).toBe(true)
+  })
+
+  // TST-030 (second half) — an unreadable store still claims no total, even with a carrier.
+  it('TST-030: claims no total when the store is unreadable, carried row or not', () => {
+    localStorage.setItem(STORAGE_KEY, '{}')
+    remember({ amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unreadable')
+
+    renderDashboard()
+
+    expect(screen.queryByText(/Total:/)).not.toBeInTheDocument()
+  })
+
+  // TST-026 — REQ-003 AC1 says the marker is at the FRONT of the row.
+  it('TST-026: marks the carried row at the front', () => {
+    remember({ amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unwritable')
+
+    renderDashboard()
+
+    expect(screen.getByRole('listitem').textContent?.startsWith('Not saved')).toBe(true)
+  })
+
+  // DEC-029 / RVW-327 — a second failed save must not destroy the first expense.
+  it('TST-026: keeps both expenses when two saves fail', () => {
+    remember({ amount: 10, category: 'Food', date: '2026-11-02' }, 'unwritable')
+    remember({ amount: 20, category: 'Leisure', date: '2026-11-03' }, 'unwritable')
+
+    renderDashboard()
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getByRole('alert')).toHaveTextContent('2 expenses are not saved')
+  })
+
+  // DEC-028 / RVW-326 — a row the guard cannot render must survive a delete of another row.
+  it('TST-041: preserves an unrenderable row and says it could not be shown', () => {
+    const good = { id: 'good', amount: 42.5, category: 'Food', date: '2026-11-10' }
+    const bad = { id: 'bad', amount: 'not-a-number', category: 'Food', date: '2026-11-10' }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([good, bad]))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderDashboard()
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByRole('alert')).toHaveTextContent('1 saved expense could not be shown')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')).toEqual([bad])
+  })
+
+  // DEC-030 — removal is announced politely and focus lands on the heading, not the body.
+  it('DEC-030: announces a removal and focuses the heading', () => {
+    saveExpenses([{ id: 'a', amount: 10, category: 'Food', date: '2026-11-02' }])
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderDashboard()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Expense removed.')
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'CalcApp' }))
+  })
+
+  // RVW-338 — a refused delete must not be masked by a pending expense.
+  it('TST-031: shows the refused delete even while an expense is pending', () => {
+    saveExpenses([{ id: 'a', amount: 10, category: 'Food', date: '2026-11-02' }])
+    remember({ amount: 42.5, category: 'Food', date: '2026-11-10' }, 'unwritable')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    renderDashboard()
+    // The carried row sorts first (newer date); the stored row is the second Delete.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[1])
+
+    const alerts = screen.getAllByRole('alert').map((node) => node.textContent)
+    expect(alerts.join(' ')).toContain('Not saved')
+    expect(alerts.join(' ')).toContain('Not deleted')
+  })
+})
+
+describe('dashboard — hidden rows copy', () => {
+  it('TST-041: pluralises the notice when several stored rows cannot be shown', () => {
+    const bad = (id: string) => ({ id, amount: 'not-a-number', category: 'Food', date: '2026-11-10' })
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([bad('a'), bad('b')]))
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('2 saved expenses could not be shown')
+    expect(screen.queryByText('No expenses yet')).not.toBeInTheDocument()
   })
 })

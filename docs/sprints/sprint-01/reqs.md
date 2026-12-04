@@ -280,12 +280,19 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Type:** non-functional
 - **Metric:** assistive-technology announcement of every new warning
 - **Target:** every new warning is reachable as `role="alert"` with text content
-- **Measurement:** Testing Library `getByRole('alert')` in the tests for REQ-002 and REQ-003, and `getByText('Monthly')` within the REQ-006 list-row test (a text label, not an alert).
+- **Measurement:** Testing Library `getByRole('alert')` in the tests for REQ-002 and REQ-003 (the region
+  is persistent; its *text* changes), and `getByText('Monthly')` within the REQ-006 list-row test (a
+  text label, not an alert).
 - **Priority:** Must
 - **Acceptance Criteria:**
-  1. Each new warning renders inside an element with `role="alert"` **and receives focus when it
-     appears** (`tabIndex={-1}`): a live region mounted already-populated is not announced, so the
-     attribute alone does not meet this requirement's metric.
+  1. Each new warning is announced: the `role="alert"` region is **mounted once and persists**, and
+     the warning appears as a change to its text — a region created already-populated is not
+     announced, so a freshly mounted paragraph would not meet this metric. The region **must not take
+     focus**: an assertive live region that is also focused is commonly announced twice, and when it
+     unmounts focus falls to the page body. A removal is announced through a polite region that also
+     stays mounted, and focus moves to the page heading instead of the body.
+     *Amended 2026-12-04 by DEC-030, after REVIEW (RVW-346): the original criterion required focus on
+     the warning itself. The code did what the requirement said; the requirement was the defect.*
   2. No requirement in this cycle signals state by colour alone.
 - **Traces:** derives_from (TASK-003) | tested_by (TST-008, TST-022, TST-023, TST-026, TST-027, TST-031, TST-039)
 

@@ -96,7 +96,8 @@ describe('add expense flow', () => {
 
     fillAndSubmit({ amount: '42.5' })
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The live region persists across states; a successful save leaves it empty.
+    expect(screen.getByRole('alert').textContent).toBe('')
     expect(screen.getByRole('heading', { name: 'CalcApp' })).toBeInTheDocument()
   })
 
@@ -111,8 +112,12 @@ describe('add expense flow', () => {
     fillAndSubmit({ amount: '42.5' })
 
     expect(setItem).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert')).toHaveTextContent(/session only/i)
-    expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
+    // Both notices are true and both are shown: the store could not be read, and this expense
+    // is kept for the session only (DEC-028 keeps every active cause visible).
+    const alerts = screen.getAllByRole('alert').map((node) => node.textContent ?? '').join(' ')
+    expect(alerts).toMatch(/session only/i)
+    const rows = screen.getAllByRole('listitem').map((node) => node.textContent ?? '')
+    expect(rows.some((text) => text.startsWith('Not saved'))).toBe(true)
   })
 
   // TST-026 (end to end) — REQ-003 AC1 and TST-040's AC7: the flow itself must populate the
@@ -130,7 +135,8 @@ describe('add expense flow', () => {
     const item = screen.getByRole('listitem')
     expect(item).toHaveTextContent('Not saved')
     expect(item).toHaveTextContent('Monthly')
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    const alerts = screen.getAllByRole('alert').map((node) => node.textContent ?? '').join(' ')
+    expect(alerts).toContain(
       'Not saved — this expense is not stored. It will be lost if you reload.',
     )
   })

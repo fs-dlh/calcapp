@@ -17,8 +17,12 @@ export type StoredExpense = Omit<ExpenseDraft, 'classification'> & {
 // Three states, not two: "readable and empty" is a success and must stay distinguishable
 // from "could not read" — treating a parse failure as an empty store is what let the next
 // add overwrite the whole history (RVW-201, DEC-022).
+//
+// `rows` is the parsed array exactly as stored; `expenses` is the renderable view of it.
+// Writers append to `rows`, never to `expenses`: rebuilding the key from the filtered view
+// deleted every row the guard rejected, which is RVW-201 one level down (RVW-326, DEC-028).
 export type ReadResult =
-  | { ok: true; expenses: StoredExpense[] }
+  | { ok: true; expenses: StoredExpense[]; rows: unknown[] }
   | { ok: false; error: 'unreadable' }
 
 // The write side reports instead of throwing, so the caller can keep the expense and warn
@@ -44,9 +48,11 @@ export function isRenderableExpense(value: unknown): value is StoredExpense {
   )
 }
 
-export function saveExpenses(expenses: readonly StoredExpense[]): WriteResult {
+// Takes the rows as they came out of the store, not the renderable view: a row this build
+// cannot read is still someone's expense (DEC-028).
+export function saveExpenses(rows: readonly unknown[]): WriteResult {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(rows))
     return { ok: true }
   } catch {
     // Quota, private mode, a partitioned origin: the stored value is unchanged.
@@ -98,7 +104,7 @@ export function loadExpenses(): ReadResult {
     return { ok: false, error: 'unreadable' }
   }
 
-  if (raw === null) return { ok: true, expenses: [] }
+  if (raw === null) return { ok: true, expenses: [], rows: [] }
 
   let parsed: unknown
   try {
@@ -109,5 +115,5 @@ export function loadExpenses(): ReadResult {
 
   if (!Array.isArray(parsed)) return { ok: false, error: 'unreadable' }
 
-  return { ok: true, expenses: parsed.filter(isRenderableExpense) }
+  return { ok: true, expenses: parsed.filter(isRenderableExpense), rows: parsed }
 }

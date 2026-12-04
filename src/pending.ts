@@ -11,23 +11,26 @@ export type PendingExpense = {
   reason: PendingReason
 }
 
-// At most one expense that could not be written, for the life of the page. A module
-// variable has exactly the lifetime REQ-003 needs: it survives in-app navigation (adding a
-// second expense is the likely next action) and dies on reload, which is what the warning
-// promises. Router location state was stripped after one render and is what RVW-302
-// rejected (DEC-024).
-let current: PendingExpense | null = null
+// A LIST of expenses that could not be written, for the life of the page (DEC-029). The slot
+// used to hold one, so a second failed add silently destroyed the first — and the failure that
+// creates a pending expense (quota) is sticky, which made the loss deterministic.
+//
+// A module variable has exactly the lifetime REQ-003 needs: it survives in-app navigation and
+// dies on reload, which is what the warning promises. Router location state was stripped after
+// one render and is what RVW-302 rejected (DEC-024).
+let current: PendingExpense[] = []
 
 export function remember(expense: StoredExpense, reason: PendingReason): void {
   // Validated with the same predicate the reader uses, so a malformed carrier can never
   // reach the renderer (RVW-203).
-  current = isRenderableExpense(expense) ? { expense, reason } : null
+  if (isRenderableExpense(expense)) current = [...current, { expense, reason }]
 }
 
-export function read(): PendingExpense | null {
+export function read(): readonly PendingExpense[] {
   return current
 }
 
-export function clear(): void {
-  current = null
+// No argument clears the whole list; an index removes exactly one carried row.
+export function clear(index?: number): void {
+  current = index === undefined ? [] : current.filter((_, position) => position !== index)
 }

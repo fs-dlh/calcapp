@@ -16,18 +16,18 @@ describe('saveExpenses and loadExpenses', () => {
   it('loads exactly what was saved', () => {
     saveExpenses(expenses)
 
-    expect(loadExpenses()).toEqual({ ok: true, expenses })
+    expect(loadExpenses()).toMatchObject({ ok: true, expenses })
   })
 
   it('loads an empty list after saving an empty list', () => {
     saveExpenses(expenses)
     saveExpenses([])
 
-    expect(loadExpenses()).toEqual({ ok: true, expenses: [] })
+    expect(loadExpenses()).toMatchObject({ ok: true, expenses: [] })
   })
 
   it('returns an empty list when nothing was ever saved', () => {
-    expect(loadExpenses()).toEqual({ ok: true, expenses: [] })
+    expect(loadExpenses()).toMatchObject({ ok: true, expenses: [] })
   })
 
   // TST-005 — REQ-002 AC1, DEC-022. A parse failure is NOT an empty store: treating it as
@@ -36,7 +36,7 @@ describe('saveExpenses and loadExpenses', () => {
   it('TST-005: reports an unreadable store when the stored JSON is corrupt', () => {
     localStorage.setItem(STORAGE_KEY, '{"amount": 42.5, "category":')
 
-    expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
+    expect(loadExpenses()).toMatchObject({ ok: false, error: 'unreadable' })
   })
 
   it.each(['{}', '"hello"', 'null', '42', '{"expenses": []}'])(
@@ -44,7 +44,7 @@ describe('saveExpenses and loadExpenses', () => {
     (raw) => {
       localStorage.setItem(STORAGE_KEY, raw)
 
-      expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
+      expect(loadExpenses()).toMatchObject({ ok: false, error: 'unreadable' })
     },
   )
 
@@ -55,7 +55,7 @@ describe('saveExpenses and loadExpenses', () => {
       throw new Error('blocked')
     })
 
-    expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
+    expect(loadExpenses()).toMatchObject({ ok: false, error: 'unreadable' })
   })
 
   it('drops stored entries it cannot render and keeps valid drafts', () => {
@@ -72,7 +72,7 @@ describe('saveExpenses and loadExpenses', () => {
       ]),
     )
 
-    expect(loadExpenses()).toEqual({
+    expect(loadExpenses()).toMatchObject({
       ok: true,
       expenses: [{ id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' }],
     })
@@ -83,7 +83,7 @@ describe('saveExpenses and loadExpenses', () => {
   it('keeps a valid draft that carries no id', () => {
     saveExpenses([{ amount: 7.5, category: 'Transport', date: '2026-10-31' }])
 
-    expect(loadExpenses()).toEqual({
+    expect(loadExpenses()).toMatchObject({
       ok: true,
       expenses: [{ amount: 7.5, category: 'Transport', date: '2026-10-31' }],
     })
@@ -94,7 +94,7 @@ describe('saveExpenses and loadExpenses', () => {
   it('TST-009: an empty but readable store is a success, not a failure', () => {
     saveExpenses([])
 
-    expect(loadExpenses()).toEqual({ ok: true, expenses: [] })
+    expect(loadExpenses()).toMatchObject({ ok: true, expenses: [] })
   })
 
   // TST-003 (TASK-013) — the read side returns the field exactly as stored: no default,
@@ -108,7 +108,7 @@ describe('saveExpenses and loadExpenses', () => {
       ]),
     )
 
-    expect(loadExpenses()).toEqual({
+    expect(loadExpenses()).toMatchObject({
       ok: true,
       expenses: [
         { id: 'plain', amount: 1, category: 'Food', date: '2026-11-01' },
@@ -124,7 +124,7 @@ describe('saveExpenses and loadExpenses', () => {
 
     saveExpenses([accepted.value])
 
-    expect(loadExpenses()).toEqual({
+    expect(loadExpenses()).toMatchObject({
       ok: true,
       expenses: [{ amount: 42.5, category: 'Food', date: '2026-11-10' }],
     })
