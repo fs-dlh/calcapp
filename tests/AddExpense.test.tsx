@@ -1,9 +1,25 @@
 import { StrictMode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 import { routes } from '../src/App'
 import { loadExpenses, STORAGE_KEY } from '../src/storage'
+
+// RVW-328: the ids must prove that AddExpense PASSES the stored ids to makeId. Freezing the
+// clock is not enough (the sequence and the clock already differ between two adds), so the
+// call itself is observed.
+const { makeIdCalls } = vi.hoisted(() => ({ makeIdCalls: [] as (readonly string[])[] }))
+
+vi.mock('../src/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/storage')>()
+  return {
+    ...actual,
+    makeId: (existing: readonly string[]) => {
+      makeIdCalls.push([...existing])
+      return actual.makeId(existing)
+    },
+  }
+})
 
 // Render the real routes at /add inside StrictMode: the double render in
 // development must not save the expense twice.
@@ -27,7 +43,7 @@ function fillAndSubmit(values: { amount: string; category?: string; date?: strin
   fireEvent.change(screen.getByLabelText('Category'), { target: { value: values.category ?? 'Food' } })
   fireEvent.change(screen.getByLabelText('Date'), { target: { value: values.date ?? '2026-11-10' } })
   if (values.classification !== undefined) {
-    fireEvent.change(screen.getByLabelText('Classification'), {
+    fireEvent.change(screen.getByLabelText('Type'), {
       target: { value: values.classification },
     })
   }
@@ -35,6 +51,27 @@ function fillAndSubmit(values: { amount: string; category?: string; date?: strin
 }
 
 describe('add expense flow', () => {
+  beforeEach(() => {
+    makeIdCalls.length = 0
+  })
+
+  // TST-033 — REQ-004 AC4 at flow level. `makeId([])` here would keep every other test green;
+  // this one observes the argument and fails.
+  it('TST-033: hands the stored ids to makeId', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: 'a', amount: 1, category: 'Food', date: '2026-11-01' },
+        { id: 'b', amount: 2, category: 'Food', date: '2026-11-02' },
+      ]),
+    )
+
+    renderAddPage()
+    fillAndSubmit({ amount: '42.5' })
+
+    expect(makeIdCalls.at(-1)).toEqual(expect.arrayContaining(['a', 'b']))
+  })
+
   it('stores the submitted expense once and returns to the dashboard', () => {
     renderAddPage()
 

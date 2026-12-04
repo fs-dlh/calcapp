@@ -385,7 +385,7 @@ describe('dashboard — review fixes', () => {
   })
 
   // DEC-028 / RVW-326 — a row the guard cannot render must survive a delete of another row.
-  it('TST-041: preserves an unrenderable row and says it could not be shown', () => {
+  it('DEC-028: preserves an unrenderable row and says it could not be shown', () => {
     const good = { id: 'good', amount: 42.5, category: 'Food', date: '2026-11-10' }
     const bad = { id: 'bad', amount: 'not-a-number', category: 'Food', date: '2026-11-10' }
     localStorage.setItem(STORAGE_KEY, JSON.stringify([good, bad]))
@@ -433,7 +433,7 @@ describe('dashboard — review fixes', () => {
 })
 
 describe('dashboard — hidden rows copy', () => {
-  it('TST-041: pluralises the notice when several stored rows cannot be shown', () => {
+  it('DEC-028: pluralises the notice when several stored rows cannot be shown', () => {
     const bad = (id: string) => ({ id, amount: 'not-a-number', category: 'Food', date: '2026-11-10' })
     localStorage.setItem(STORAGE_KEY, JSON.stringify([bad('a'), bad('b')]))
 
@@ -441,5 +441,79 @@ describe('dashboard — hidden rows copy', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('2 saved expenses could not be shown')
     expect(screen.queryByText('No expenses yet')).not.toBeInTheDocument()
+  })
+})
+
+
+// REQ-101 — "nothing this build accepts is silently excluded". The individual cases were
+// covered; these are the claim itself, table-driven and at scale.
+describe('REQ-101 — nothing accepted is excluded', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('TST-041: every accepted expense appears in the list', () => {
+    saveExpenses([
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'once-off' },
+      { amount: 7.5, category: 'Transport', date: '2026-11-01' },
+      { amount: 12, category: 'Leisure', date: '2026-10-02', classification: 'monthly' },
+    ])
+
+    renderDashboard()
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('TST-042: every in-month accepted expense is counted, and only those', () => {
+    saveExpenses([
+      { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'once-off' },
+      { amount: 7.5, category: 'Transport', date: '2026-10-31' },
+      { amount: 12, category: 'Leisure', date: '2026-11-02', classification: 'monthly' },
+    ])
+
+    renderDashboard()
+
+    expect(screen.getByText('Total: 54.50 €')).toBeInTheDocument()
+  })
+
+  // Correctness at scale, not speed: jsdom's wall clock says nothing about the browser, so this
+  // asserts the list and the sum and deliberately sets no timing threshold (RVW-330's note).
+  it(
+    'TST-044: 1,000 stored rows render and total correctly',
+    () => {
+      const rows = Array.from({ length: 1000 }, (_, index) => ({
+        id: `row-${index}`,
+        amount: 1,
+        category: 'Food',
+        date: index < 500 ? '2026-11-05' : '2026-10-05',
+      }))
+      saveExpenses(rows)
+
+      const { container } = renderDashboard()
+
+      expect(container.querySelectorAll('li')).toHaveLength(1000)
+      expect(screen.getByText('Total: 500.00 €')).toBeInTheDocument()
+    },
+    20_000,
+  )
+})
+
+describe('REQ-006 AC4 — a later add leaves old rows alone', () => {
+  it('TST-037: a subsequent add neither drops the old row nor changes its value', () => {
+    const stored = [
+      { id: 'odd', amount: 20, category: 'Food', date: '2026-11-03', classification: 'fortnightly' },
+    ]
+    saveExpenses(stored)
+    saveExpenses([...stored, { id: 'new', amount: 5, category: 'Food', date: '2026-11-04' }])
+
+    renderDashboard()
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(storedOk().find((expense) => expense.id === 'odd')?.classification).toBe('fortnightly')
   })
 })

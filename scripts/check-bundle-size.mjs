@@ -7,6 +7,13 @@ import { gzipSync } from 'node:zlib'
 const budget = Number(process.env.BUNDLE_BUDGET ?? 150000)
 const dir = process.env.BUNDLE_DIR ?? 'dist/assets'
 
+// A mistyped override used to disable the gate: `total > NaN` is false for every total, so
+// the build went green while printing "budget NaN B" (RVW-335).
+if (!Number.isFinite(budget) || budget <= 0) {
+  console.error(`BUNDLE_BUDGET must be a positive number (got "${process.env.BUNDLE_BUDGET}").`)
+  process.exit(1)
+}
+
 const names = (await readdir(dir).catch(() => [])).filter((name) => name.endsWith('.js'))
 
 if (names.length === 0) {

@@ -63,8 +63,9 @@ export function saveExpenses(rows: readonly unknown[]): WriteResult {
 // Ids must work without a secure context: crypto.randomUUID is undefined over plain HTTP and
 // in older Safari, where the add flow used to throw (REQ-004 AC1). Uniqueness is checked
 // against what is already stored, not assumed from the clock — a timestamp or a per-mount
-// counter passes the add and still collides after a reload, and Home deletes every row
-// matching an id (REQ-004 AC4, RVW-202).
+// counter passes the add and still collides after a reload. Home deletes by row position now
+// (REQ-003 AC7), so a duplicate id no longer deletes two rows — but a duplicate id still makes
+// two rows indistinguishable to everything else that keys on it (REQ-004 AC4, RVW-202).
 let sequence = 0
 
 function randomFragment(): string {

@@ -143,4 +143,26 @@ describe('saveExpenses and loadExpenses', () => {
   it('reports success when the write lands', () => {
     expect(saveExpenses(expenses)).toEqual({ ok: true })
   })
+
+  // RVW-341 — a blocked origin throws on the `localStorage` ACCESSOR, before getItem exists to
+  // be called. The stub above only exercises the method; this pins the shape the browser uses.
+  it('TST-004: reports an unreadable store when the accessor itself throws', () => {
+    const getter = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+
+    expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
+
+    getter.mockRestore()
+  })
+
+  it('reports an unwritable store when the accessor itself throws', () => {
+    const getter = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+
+    expect(saveExpenses(expenses)).toEqual({ ok: false, error: 'unwritable' })
+
+    getter.mockRestore()
+  })
 })

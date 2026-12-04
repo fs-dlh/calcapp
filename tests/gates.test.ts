@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 // REQ-104 (b) and (c) — the two gates that run as scripts. Each is exercised the way CI runs
 // it: as a child process whose exit code is the verdict. A gate that cannot fail is a message.
@@ -16,16 +16,16 @@ function run(script: string, env: Record<string, string> = {}) {
   })
 }
 
+function freshDir(prefix: string) {
+  return mkdtempSync(join(tmpdir(), prefix))
+}
+
 describe('bundle gate', () => {
-  let dir: string
-
-  beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'bundle-'))
-  })
-
   it('TST-051: passes when the summed gzip size is exactly the budget', () => {
-    writeFileSync(join(dir, 'a.js'), 'console.log(1)')
-    const size = gzipSync(Buffer.from('console.log(1)'), { level: 9 }).length
+    const dir = freshDir('bundle-boundary-')
+    const content = 'console.log(1)'
+    writeFileSync(join(dir, 'a.js'), content)
+    const size = gzipSync(Buffer.from(content), { level: 9 }).length
 
     const result = run('scripts/check-bundle-size.mjs', {
       BUNDLE_DIR: dir,
@@ -37,6 +37,7 @@ describe('bundle gate', () => {
   })
 
   it('TST-051: fails, names every file and prints each size when over budget', () => {
+    const dir = freshDir('bundle-over-')
     writeFileSync(join(dir, 'a.js'), 'console.log(1)')
     writeFileSync(join(dir, 'b.js'), 'console.log(2)')
 
@@ -49,17 +50,37 @@ describe('bundle gate', () => {
   })
 
   it('TST-051: fails when there is nothing to measure', () => {
-    const empty = mkdtempSync(join(tmpdir(), 'bundle-empty-'))
-
-    const result = run('scripts/check-bundle-size.mjs', { BUNDLE_DIR: empty })
+    const result = run('scripts/check-bundle-size.mjs', { BUNDLE_DIR: freshDir('bundle-empty-') })
 
     expect(result.status).toBe(1)
     expect(result.stderr).toMatch(/did the build run/i)
+  })
+
+  // RVW-335 — a mistyped override used to disable the gate silently.
+  it('TST-051: refuses a budget that is not a positive number', () => {
+    const dir = freshDir('bundle-nan-')
+    writeFileSync(join(dir, 'a.js'), 'console.log(1)')
+
+    const result = run('scripts/check-bundle-size.mjs', { BUNDLE_DIR: dir, BUNDLE_BUDGET: 'abc' })
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toMatch(/positive number/i)
   })
 })
 
 describe('runtime advisory gate', () => {
   let dir: string
+
+  beforeAll(() => {
+    dir = freshDir('audit-')
+  })
+
+  function report(vulnerabilities: Record<string, { severity: string }>) {
+    return JSON.stringify({
+      metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } },
+      vulnerabilities,
+    })
+  }
 
   function fixture(name: string, content: string) {
     const path = join(dir, name)
@@ -67,17 +88,8 @@ describe('runtime advisory gate', () => {
     return path
   }
 
-  beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'audit-'))
-  })
-
-  afterAll(() => {
-    // The temp fixtures are disposable; the suite is rerun from scratch elsewhere.
-    expect(dir).toBeTruthy()
-  })
-
   it('TST-052: blocks a high production advisory and names the package', () => {
-    const path = fixture('high.json', JSON.stringify({ vulnerabilities: { leftpad: { severity: 'high' } } }))
+    const path = fixture('high.json', report({ leftpad: { severity: 'high' } }))
 
     const result = run('scripts/audit-runtime.mjs', { AUDIT_FIXTURE: path })
 
@@ -87,10 +99,7 @@ describe('runtime advisory gate', () => {
   })
 
   it('TST-052: blocks a critical production advisory', () => {
-    const path = fixture(
-      'critical.json',
-      JSON.stringify({ vulnerabilities: { 'left-pad-2': { severity: 'critical' } } }),
-    )
+    const path = fixture('critical.json', report({ 'left-pad-2': { severity: 'critical' } }))
 
     const result = run('scripts/audit-runtime.mjs', { AUDIT_FIXTURE: path })
 
@@ -99,12 +108,23 @@ describe('runtime advisory gate', () => {
   })
 
   it('TST-052: stays green when the worst severity is moderate', () => {
-    const path = fixture('moderate.json', JSON.stringify({ vulnerabilities: { ws: { severity: 'moderate' } } }))
+    const path = fixture('moderate.json', report({ ws: { severity: 'moderate' } }))
 
     const result = run('scripts/audit-runtime.mjs', { AUDIT_FIXTURE: path })
 
     expect(result.status).toBe(0)
     expect(result.stdout).toMatch(/Audit clean/)
+  })
+
+  // RVW-334 — npm can exit non-zero and still print JSON. An error object is NOT a clean audit
+  // and must not be reported as one.
+  it('TST-052: refuses to call an error payload clean', () => {
+    const path = fixture('error.json', JSON.stringify({ error: { code: 'ENETUNREACH' } }))
+
+    const result = run('scripts/audit-runtime.mjs', { AUDIT_FIXTURE: path })
+
+    expect(result.status).toBe(2)
+    expect(result.stderr).toMatch(/Refusing to call it clean/i)
   })
 
   it('TST-052: stays green with a warning when the registry cannot be read', () => {
@@ -118,10 +138,42 @@ describe('runtime advisory gate', () => {
 
   // DEC-007 — dev-only advisories stay tolerated. The way that is true is that the wrapper
   // asks npm to walk the production tree only; a behavioural fixture cannot prove it,
-  // because npm never reports what it was told to omit.
+  // because npm does not report what it was told to omit.
   it('TST-052: reads the production tree only (DEC-007)', () => {
     const source = readFileSync('scripts/audit-runtime.mjs', 'utf8')
 
     expect(source).toContain("'--omit=dev'")
+  })
+})
+// TST-050, TST-053, TST-056 — these three are verified by running commands, but the wiring
+// itself is a fact about the repository and can be asserted. Without this they were orphans:
+// declared in the strategy, cited by reqs.md's `tested_by`, implemented nowhere (RVW-342).
+describe('gate configuration', () => {
+  it('TST-050: coverage gates lines per file at 100 %', () => {
+    const config = readFileSync('vite.config.ts', 'utf8')
+
+    expect(config).toContain("include: ['src/**/*.{ts,tsx}']")
+    expect(config).toContain('perFile: true')
+    expect(config).toContain('lines: 100')
+    expect(config).toContain("'src/main.tsx'")
+  })
+
+  it('TST-053: CI runs the three gates on push and on a weekly schedule', () => {
+    const ci = readFileSync('.github/workflows/ci.yml', 'utf8')
+
+    expect(ci).toContain('npm run test:coverage')
+    expect(ci).toContain('npm run build')
+    expect(ci).toContain('npm run audit:runtime')
+    expect(ci).toContain('cron:')
+    expect(ci).toContain('permissions:')
+  })
+
+  it('TST-056: the build chains the payload gate and lint covers the scripts', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }
+    const eslint = readFileSync('eslint.config.js', 'utf8')
+
+    expect(pkg.scripts.build).toContain('check-bundle-size.mjs')
+    expect(pkg.scripts.lint).toContain('eslint')
+    expect(eslint).toContain("scripts/**/*.mjs")
   })
 })
