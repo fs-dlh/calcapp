@@ -423,3 +423,52 @@
 - **Traces:** derives_from [TASK-001, TASK-013, TASK-004, P11]; impacts [PLN-001, TASK-003]
 - **Status:** accepted
 - **Decided by:** user (instruction "integrate"); recorded by agent
+
+### DEC-028 — The storage boundary never writes back a shorter list
+
+- **Sprint:** 1
+- **Type:** data-model
+- **Tier:** Gate (review finding RVW-326, decision requested at REVIEW)
+- **Date:** 2026-12-04
+- **Activity:** /gse:review → /gse:fix
+- **Options considered:** A. Carry the parsed rows through the read result and append to them on write; the renderable subset is a view (chosen) · B. Treat any unrenderable row as 'unreadable' for the whole store · C. Keep the drop and record the loss
+- **Chosen:** A
+- **Rationale:** `loadExpenses` filtered out rows it could not render and returned `ok: true`; both writers then rebuilt the key from the filtered list, so a row the guard rejected was deleted by the next add or delete — the RVW-201 defect DEC-022 exists to prevent, one level down. Option B is consistent with DEC-022 but makes one bad row hide the whole history and blocks adding (the add flow refuses to write after a failed read). Option C keeps a known loss. A preserves what cannot be read while keeping the app usable, and adds a visible notice when rows are hidden.
+- **Consequence horizon:** Now: `ReadResult` gains `rows` (the parsed array) beside `expenses` (the renderable view); writes append to `rows`; Home filters by reference to delete. 3 months: legacy or future-shaped rows survive round-trips, so a schema change cannot destroy data it does not understand. 1 year: a repair task can surface and migrate the hidden rows — they still exist.
+- **Reversibility:** Low cost — the view and the raw array can be collapsed again.
+- **Review trigger:** if any code path writes without going through `rows`, or if hidden rows accumulate without a repair path.
+- **Traces:** derives_from [RVW-326, RVW-201, REQ-101, REQ-002]; impacts [TASK-003, TST-004, TST-005, TST-041]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-029 — The carrier holds a list of unsaved expenses
+
+- **Sprint:** 1
+- **Type:** architectural
+- **Tier:** Gate (RVW-315 / RVW-327, escalated at TASK-003 and decided at REVIEW)
+- **Date:** 2026-12-04
+- **Options considered:** A. Carry a list — `remember` appends, each row deletable, the warning states the count (chosen) · B. Keep one slot and refuse a second add · C. Keep one slot and state the replacement in the warning
+- **Chosen:** A
+- **Rationale:** the single slot silently destroyed the first unsaved expense on a second failure, and quota exhaustion — the failure mode that creates a pending expense — is sticky, so the loss was deterministic, not a race. It contradicted the learner's elicited priority ("losing a typed expense is the worse failure"). B is the smallest change but forces a resolution before any further work; C is honest and still loses data.
+- **Consequence horizon:** Now: `pending.ts` holds `PendingExpense[]`; Home renders every carried row; deleting one clears only that row and performs no write. 3 months: adding a retry action becomes possible without redesign. 1 year: if the app gains real persistence the carrier disappears with the problem.
+- **Reversibility:** Low cost.
+- **Review trigger:** if the list is ever flushed on a successful write (retry), revisit the warning copy.
+- **Traces:** derives_from [RVW-315, RVW-327, RVW-339, REQ-003]; impacts [TASK-003, TST-026, TST-040, TST-043]
+- **Status:** accepted
+- **Decided by:** user
+
+### DEC-030 — REQ-103 AC1 is amended: announce, do not steal focus
+
+- **Sprint:** 1
+- **Type:** requirement (amendment)
+- **Tier:** Gate (RVW-346)
+- **Date:** 2026-12-04
+- **Options considered:** A. Keep `role="alert"`, drop the focus requirement, focus a stable heading after a deletion and announce removals through a region that stays mounted (chosen) · B. Keep both as written · C. Focus only on user-triggered warnings
+- **Chosen:** A
+- **Rationale:** an assertive live region and a focus move to the same element commonly produce a double announcement, and when the alert unmounts focus falls to `<body>`, so a keyboard user loses their place — WCAG 4.1.3. The code did exactly what AC1 said; the requirement is the cause, so the requirement changes rather than the code being called wrong.
+- **Consequence horizon:** Now: warnings announce through `role="alert"`; removals announce through a persistent polite region; focus moves to the page heading after a delete. 3 months: the pattern is reusable for any future message. 1 year: avoids teaching the wrong accessibility pattern to a learner studying the method.
+- **Reversibility:** Low cost (REQ text + three tests).
+- **Review trigger:** if a real screen-reader check (M-04) contradicts the reasoning.
+- **Traces:** derives_from [RVW-346, REQ-103]; impacts [TASK-003, TST-022, TST-027, TST-031]
+- **Status:** accepted
+- **Decided by:** user
