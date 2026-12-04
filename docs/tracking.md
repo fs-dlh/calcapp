@@ -176,6 +176,7 @@ above are the agent's summary of your intent and are yours to correct.
 | 33 | 2026-12-04 | Sprint 1 is planned and idle — strategy, TASK-009, or old findings first? | Show the first sprint task, its requirement and its acceptance criteria before choosing | Displayed TASK-009 / REQ-005 with all three criteria; choice still open, and the agent corrected its own earlier claim that TASK-009 needed a guardrail override |
 | 34 | 2026-12-04 | Approve the verification plan (39 checks)? | Explain the levels of the strategy using the first requirement | Level-by-level walkthrough of REQ-001: unit (TST-001) vs integration (TST-020, TST-021), and why no policy test derives from a behavioural requirement; choice still open |
 | 35 | 2026-12-04 | Which edge cases does the strategy cover? | amount 0, negative, empty list, 1,000 rows | Three were covered, one was not; the amount rule existed only as an inherited test and the "tens of rows" scale claim was an assumption — both now named (TST-010, TST-044) and two open observations recorded (OQ-007 amount upper bound, OQ-008 performance) |
+| 36 | 2026-12-04 | REQ-006 AC7 needs a carrier that TASK-003 builds later — how should TASK-013 handle it? | Split: AC7 to TASK-003 | DEC-026; TASK-013 delivers six of seven criteria, TASK-003 gains the carried-classification assertion |
 
 **Still to be decided** (the exercise rows above stay blank until then): test strategy,
 review, fix, deliver, capitalise.
