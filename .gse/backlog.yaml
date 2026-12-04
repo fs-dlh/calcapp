@@ -85,7 +85,7 @@ items:
       implements: [REQ-002, REQ-003, REQ-101, REQ-102, REQ-103]
       derives_from: []
     acceptance_criteria: "When storage throws on write, the expense stays visible with a warning and no stored row is overwritten; when the store throws OR cannot be parsed into a list, the dashboard reports that saved expenses could not be read, claims nothing, and no write is attempted. Deleting removes exactly one row even when two stored rows share an id. The carried expense keeps the classification the user chose, never the default (REQ-006 AC7, moved here by DEC-026)."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null
@@ -93,19 +93,19 @@ items:
     origin_ref: "docs/review.md#RVW-5"
     git:
       branch: "fix/storage-error-guard"
-      branch_status: planned
+      branch_status: active
       worktree: null
       worktree_status: null
-      last_commit: null
+      last_commit: "2026-12-04T12:00:00"
       uncommitted_changes: 0
     github_issue: null
     test_evidence:
-      status: absent
-      campaign_ref: null
-      timestamp: null
-      pass_rate: null
-      code_coverage: null
-      summary: null
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-005.md"
+      timestamp: "2026-12-04T12:00:00"
+      pass_rate: 100
+      code_coverage: "100 % statements / 100 % branches / 100 % lines / 100 % functions"
+      summary: "82/82 passing; 21 acceptance tests were RED at 1a2618c; all three failure paths proven"
     created: "2026-12-03T13:57:00"
     updated: "2026-12-03T14:55:00"
 
@@ -360,7 +360,7 @@ items:
 
   - id: TASK-011
     title: "Cover the delete guard for a stored row with no id"
-    description: "Coverage measurement (98.63% stmts / 97.56% branches) leaves exactly one branch unexercised: Home.tsx:21 `if (id === undefined) return`, added by the RVW-1 fix. No test proves a stored row without an id cannot be deleted."
+    description: "DEFERRED 2026-12-04: superseded, not implemented. TASK-003 replaced id-based deletion with deletion by row position (RVW-202), so the guard `if (id === undefined) return` no longer exists and a stored row without an id can be deleted safely. The coverage gap this task targeted disappeared with the guard. Original scope: coverage measurement left exactly one branch unexercised, Home.tsx:21."
     artefact_type: test
     sprint: null
     priority: could
@@ -368,8 +368,8 @@ items:
     traces:
       implements: []
       derives_from: [GAP-04]
-    acceptance_criteria: "A stored row with no id is rendered, its Delete click leaves storage and the list unchanged, and the test fails if the guard at Home.tsx:21 is removed."
-    status: open
+    acceptance_criteria: "Superseded by DEC-024/RVW-202: deletion targets one row by position, so a row without an id is deletable rather than undeletable. Kept for history — do not schedule again."
+    status: deferred
     requires_review: false
     delivered_at: null
     completed_at: null
