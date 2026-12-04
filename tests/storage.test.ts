@@ -1,3 +1,4 @@
+import { vi } from 'vitest'
 import type { ExpenseDraft } from '../src/expense'
 import { validateExpense } from '../src/expense'
 import { loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
@@ -7,40 +8,55 @@ const expenses: ExpenseDraft[] = [
   { amount: 7.5, category: 'Transport', date: '2026-10-31' },
 ]
 
+// REQ-002 / REQ-003 contract change (REQ-102 AC1, declared in the sprint's test strategy):
+// both functions return a discriminated Result instead of returning a bare array or throwing.
+// The read side must therefore distinguish three states — readable, readable-and-empty,
+// unreadable — because "0 expenses" and "could not read" are different claims (DEC-017).
 describe('saveExpenses and loadExpenses', () => {
   it('loads exactly what was saved', () => {
     saveExpenses(expenses)
 
-    expect(loadExpenses()).toEqual(expenses)
+    expect(loadExpenses()).toEqual({ ok: true, expenses })
   })
 
   it('loads an empty list after saving an empty list', () => {
     saveExpenses(expenses)
     saveExpenses([])
 
-    expect(loadExpenses()).toEqual([])
+    expect(loadExpenses()).toEqual({ ok: true, expenses: [] })
   })
 
   it('returns an empty list when nothing was ever saved', () => {
-    expect(loadExpenses()).toEqual([])
+    expect(loadExpenses()).toEqual({ ok: true, expenses: [] })
   })
 
-  it('returns an empty list when the stored JSON is corrupt', () => {
+  // TST-005 — REQ-002 AC1, DEC-022. A parse failure is NOT an empty store: treating it as
+  // one lets the next add write `[newExpense]` over the whole history (RVW-201). This
+  // replaces the pre-sprint expectation that corrupt JSON read as an empty list.
+  it('TST-005: reports an unreadable store when the stored JSON is corrupt', () => {
     localStorage.setItem(STORAGE_KEY, '{"amount": 42.5, "category":')
 
-    expect(loadExpenses()).toEqual([])
+    expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
   })
 
-  // Valid JSON is not necessarily a list of expenses: the dashboard spreads and
-  // sorts what it gets, so a wrong shape must not leave this function.
   it.each(['{}', '"hello"', 'null', '42', '{"expenses": []}'])(
-    'returns an empty list when the stored JSON is not a list (%s)',
+    'TST-005: reports an unreadable store when the JSON is not a list (%s)',
     (raw) => {
       localStorage.setItem(STORAGE_KEY, raw)
 
-      expect(loadExpenses()).toEqual([])
+      expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
     },
   )
+
+  // TST-004 — REQ-002 AC1: a blocked or failing store throws on getItem (private mode,
+  // exhausted quota, a partitioned origin). The guard must never let that reach a render.
+  it('TST-004: reports an unreadable store when reading throws', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+
+    expect(loadExpenses()).toEqual({ ok: false, error: 'unreadable' })
+  })
 
   it('drops stored entries it cannot render and keeps valid drafts', () => {
     localStorage.setItem(
@@ -56,9 +72,10 @@ describe('saveExpenses and loadExpenses', () => {
       ]),
     )
 
-    expect(loadExpenses()).toEqual([
-      { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
-    ])
+    expect(loadExpenses()).toEqual({
+      ok: true,
+      expenses: [{ id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' }],
+    })
   })
 
   // saveExpenses accepts a bare draft (plan T3), so the read side accepts one too:
@@ -66,26 +83,22 @@ describe('saveExpenses and loadExpenses', () => {
   it('keeps a valid draft that carries no id', () => {
     saveExpenses([{ amount: 7.5, category: 'Transport', date: '2026-10-31' }])
 
-    expect(loadExpenses()).toEqual([{ amount: 7.5, category: 'Transport', date: '2026-10-31' }])
+    expect(loadExpenses()).toEqual({
+      ok: true,
+      expenses: [{ amount: 7.5, category: 'Transport', date: '2026-10-31' }],
+    })
   })
 
-// TST-020 — REQ-001 AC2. "What validateExpense accepted is what gets stored."
-  // The real `<input type="date">` cannot produce a padded value (jsdom and browsers
-  // sanitise it to ""), so the seam is driven the way the app composes it:
-  // validate → save → load. It fails today because the padding survives the write.
-  it('TST-020: stores and reads back a validated padded date trimmed', () => {
-    const accepted = validateExpense({ amount: 42.5, category: 'Food', date: ' 2026-11-10 ' })
-    if (!accepted.ok) throw new Error('expected the expense to be accepted')
+  // TST-009 — REQ-002 AC3. "Readable and empty" must stay reachable and must stay
+  // distinguishable from "unreadable": it is the only state allowed to say 0,00 €.
+  it('TST-009: an empty but readable store is a success, not a failure', () => {
+    saveExpenses([])
 
-    saveExpenses([accepted.value])
-
-    expect(loadExpenses()).toEqual([{ amount: 42.5, category: 'Food', date: '2026-11-10' }])
+    expect(loadExpenses()).toEqual({ ok: true, expenses: [] })
   })
 
-  // TST-003 — REQ-006 AC4. The read side returns the field exactly as stored: no default,
-  // no coercion, no rewrite. Rewriting here would destroy the label on the next add,
-  // because the add flow is read-modify-write. A guard, not a fix: it passes today and
-  // must keep passing.
+  // TST-003 (TASK-013) — the read side returns the field exactly as stored: no default,
+  // no coercion, no rewrite. Rewriting would destroy the label on the next add.
   it('TST-003: returns an absent or unknown classification exactly as stored', () => {
     localStorage.setItem(
       STORAGE_KEY,
@@ -95,9 +108,39 @@ describe('saveExpenses and loadExpenses', () => {
       ]),
     )
 
-    expect(loadExpenses()).toEqual([
-      { id: 'plain', amount: 1, category: 'Food', date: '2026-11-01' },
-      { id: 'odd', amount: 2, category: 'Food', date: '2026-11-02', classification: 'fortnightly' },
-    ])
+    expect(loadExpenses()).toEqual({
+      ok: true,
+      expenses: [
+        { id: 'plain', amount: 1, category: 'Food', date: '2026-11-01' },
+        { id: 'odd', amount: 2, category: 'Food', date: '2026-11-02', classification: 'fortnightly' },
+      ],
+    })
+  })
+
+  // TST-020 (TASK-001) — what validateExpense accepted is what gets stored.
+  it('TST-020: stores and reads back a validated padded date trimmed', () => {
+    const accepted = validateExpense({ amount: 42.5, category: 'Food', date: ' 2026-11-10 ' })
+    if (!accepted.ok) throw new Error('expected the expense to be accepted')
+
+    saveExpenses([accepted.value])
+
+    expect(loadExpenses()).toEqual({
+      ok: true,
+      expenses: [{ amount: 42.5, category: 'Food', date: '2026-11-10' }],
+    })
+  })
+
+  // REQ-003 AC6/AC1 — the write side reports instead of throwing, so the caller can warn
+  // the user and keep the expense in session state.
+  it('reports an unwritable store when writing throws', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    expect(saveExpenses(expenses)).toEqual({ ok: false, error: 'unwritable' })
+  })
+
+  it('reports success when the write lands', () => {
+    expect(saveExpenses(expenses)).toEqual({ ok: true })
   })
 })

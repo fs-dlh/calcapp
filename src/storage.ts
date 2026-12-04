@@ -14,10 +14,21 @@ export type StoredExpense = Omit<ExpenseDraft, 'classification'> & {
   classification?: string
 }
 
+// Three states, not two: "readable and empty" is a success and must stay distinguishable
+// from "could not read" — treating a parse failure as an empty store is what let the next
+// add overwrite the whole history (RVW-201, DEC-022).
+export type ReadResult =
+  | { ok: true; expenses: StoredExpense[] }
+  | { ok: false; error: 'unreadable' }
+
+// The write side reports instead of throwing, so the caller can keep the expense and warn
+// (REQ-003 AC1).
+export type WriteResult = { ok: true } | { ok: false; error: 'unwritable' }
+
 // Validates the fields the dashboard cannot render without. A row whose classification is
 // absent or unknown is still renderable, so it is kept: losing an expense over a label
 // would break REQ-101's zero-loss target.
-function isStoredExpense(value: unknown): value is StoredExpense {
+export function isRenderableExpense(value: unknown): value is StoredExpense {
   if (typeof value !== 'object' || value === null) return false
 
   const expense = value as Record<string, unknown>
@@ -33,8 +44,14 @@ function isStoredExpense(value: unknown): value is StoredExpense {
   )
 }
 
-export function saveExpenses(expenses: readonly StoredExpense[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses))
+export function saveExpenses(expenses: readonly StoredExpense[]): WriteResult {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses))
+    return { ok: true }
+  } catch {
+    // Quota, private mode, a partitioned origin: the stored value is unchanged.
+    return { ok: false, error: 'unwritable' }
+  }
 }
 
 // Ids must work without a secure context: crypto.randomUUID is undefined over plain HTTP and
@@ -73,18 +90,24 @@ export function makeId(existing: readonly string[]): string {
   return id
 }
 
-export function loadExpenses(): StoredExpense[] {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (raw === null) return []
+export function loadExpenses(): ReadResult {
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return { ok: false, error: 'unreadable' }
+  }
+
+  if (raw === null) return { ok: true, expenses: [] }
 
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
   } catch {
-    return []
+    return { ok: false, error: 'unreadable' }
   }
 
-  if (!Array.isArray(parsed)) return []
+  if (!Array.isArray(parsed)) return { ok: false, error: 'unreadable' }
 
-  return parsed.filter(isStoredExpense)
+  return { ok: true, expenses: parsed.filter(isRenderableExpense) }
 }
