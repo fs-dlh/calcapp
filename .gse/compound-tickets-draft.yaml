@@ -28,6 +28,7 @@ tickets:
       Sources: tests/id.test.ts history, test-reports/TCP-004.md §"A test that could not fail",
       review.md RVW-328.
     dedup: "No match"
+    submitted: "https://github.com/nicolasguelfi/gensem/issues/20"  # 2026-12-04
   - id: TICKET-002
     theme: "A Gate promised in prose is never enforced"
     title: "Enforce deferred Gates: scan open findings that promise one"
@@ -48,6 +49,7 @@ tickets:
 
       Sources: docs/sprints/sprint-01/review.md RVW-315; status.yaml review_findings_open.
     dedup: "No match"
+    submitted: "https://github.com/nicolasguelfi/gensem/issues/21"  # 2026-12-04
   - id: TICKET-003
     theme: "P16 integrity counters are never written"
     title: "Wire the P16 integrity counters, or retire them"
@@ -68,3 +70,4 @@ tickets:
 
       Sources: /gse:resume Step 6 output; status.yaml counters_last_write: "".
     dedup: "No match"
+    submitted: "https://github.com/nicolasguelfi/gensem/issues/22"  # 2026-12-04

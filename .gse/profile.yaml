@@ -35,3 +35,28 @@ inferred:
   project_domain: true
   team_context: true
   language.chat: true
+
+# Updated by /gse:compound Axe 3 — dated assessments, not permanent labels.
+competency_map:
+  updated: "2026-12-04"
+  skills:
+    test_design:
+      level: practising
+      evidence: "recognises a weak assertion when shown (LRN-001, LRN-003); has not yet caught one unaided"
+      next: "write the falsifiability sentence before the test, not after review"
+    requirements_discipline:
+      level: competent
+      evidence: "chose REQ-007 + a second clause over widening REQ-101's metric (OQ-007, REQ-101 amendment)"
+      next: "spot an acceptance criterion that cannot be measured"
+    scope_management:
+      level: competent
+      evidence: "cut sprint 2 from 10 to 4 points at the Gate and closed it; sprint 1 consumed all 10"
+      next: "estimate a task's size before producing it, not after"
+    git_and_pipeline:
+      level: practising
+      evidence: "branches, merges, conflict resolution, tags, pinned actions across two sprints"
+      next: "own a merge decision without the agent proposing it first"
+  learning_notes:
+    - LRN-001 tests-that-cannot-fail
+    - LRN-002 where-state-lives
+    - LRN-003 assert-the-effect

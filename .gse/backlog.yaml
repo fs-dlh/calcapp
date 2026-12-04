@@ -188,7 +188,8 @@ items:
     description: "GAP-02b / the DEC-028 consequence: unrenderable rows are preserved and announced, but cannot be seen, exported, repaired or deleted. The user is told 'It is still stored' and given nothing to do about it."
     artefact_type: code
     sprint: null
-    priority: should
+    priority: must
+    # DEC-034: DEC-028's trigger fired; this is the repair path and leads sprint 3
     complexity: 2
     traces:
       implements: [REQ-002, REQ-101]
