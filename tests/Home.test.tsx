@@ -51,7 +51,8 @@ describe('dashboard', () => {
     expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
   })
 
-  it('deletes only the confirmed expense from the list, the total and storage', () => {
+  // TST-034 — REQ-004 AC3: two rows with different ids delete independently.
+  it('TST-034: deletes only the confirmed expense from the list, the total and storage', () => {
     const stored: StoredExpense[] = [
       { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
       { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
