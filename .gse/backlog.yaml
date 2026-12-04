@@ -322,7 +322,7 @@ items:
       implements: [REQ-007, REQ-001, REQ-101]
       derives_from: [GAP-02, RVW-4]
     acceptance_criteria: "A stored row whose date is not a real ISO calendar date is reported rather than silently uncounted: it appears in the 'could not be shown' notice and is preserved, and a test fails if it is counted or hidden without notice."
-    status: planned
+    status: review
     requires_review: true
     delivered_at: null
     completed_at: null

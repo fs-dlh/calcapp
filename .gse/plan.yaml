@@ -8,14 +8,14 @@ mode: full
 status: active                            # approved by learner 2026-12-04 (truth-only scope, 4 of 10 points)
 goal: "v0.3 — CalcApp stops describing an app it no longer is, and stops silently uncounting a stored date."
 tasks:
-  - id: TASK-016
+  - id: TASK-017
     order: 1
     complexity: 1
-    branch: "docs/readme-truth"
-  - id: TASK-017
+    branch: "fix/non-iso-surface"
+  - id: TASK-016
     order: 2
     complexity: 1
-    branch: "fix/non-iso-surface"
+    branch: "docs/readme-truth"
   - id: TASK-019
     order: 3
     complexity: 1
@@ -23,8 +23,8 @@ tasks:
 
 budget:
   total: 10                              # capacity (config.yaml complexity.budget_per_sprint)
-  consumed: 0
-  remaining: 10
+  consumed: 1
+  remaining: 9
   selected: 4                            # truth-only scope chosen at the Gate; the repair path and test tidy wait for cycle 3
 
 workflow:
@@ -56,7 +56,11 @@ workflow:
 
 coherence:
   last_evaluated: "2026-12-04T14:30:00"
-  scope_changes: []
+  scope_changes:
+    - timestamp: "2026-12-04T15:05:00"
+      description: "TASK-016 and TASK-017 swapped: the README must describe the shipped app, so it lands after the read-guard change instead of before it. Writing it first would have recreated GAP-01 in miniature — a document describing a state that does not exist yet."
+      trigger: tactical-replan
+      budget_impact: "0" 
   alerts: []
 
 risks:
