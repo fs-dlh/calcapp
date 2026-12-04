@@ -53,7 +53,7 @@ describe('dashboard', () => {
     expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
   })
 
-  // TST-039 (list half) — REQ-006 AC6 and REQ-103 AC2. Each row names its classification
+// TST-039 (list half) — REQ-006 AC6 and REQ-103 AC2. Each row names its classification
 // in words, never by colour or icon alone.
   it('TST-039: shows each classification in words in the list', () => {
     const stored: StoredWithId[] = [
@@ -107,7 +107,8 @@ describe('dashboard', () => {
     expect(screen.getByText('Total: 42.50 €')).toBeInTheDocument()
   })
 
-  it('deletes only the confirmed expense from the list, the total and storage', () => {
+  // TST-034 — REQ-004 AC3: two rows with different ids delete independently.
+  it('TST-034: deletes only the confirmed expense from the list, the total and storage', () => {
     const stored: StoredWithId[] = [
       { id: 'transport', amount: 7.5, category: 'Transport', date: '2026-10-05' },
       { id: 'food', amount: 42.5, category: 'Food', date: '2026-11-10' },
