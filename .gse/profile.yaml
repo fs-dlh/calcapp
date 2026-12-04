@@ -43,18 +43,22 @@ competency_map:
     test_design:
       level: practising
       evidence: "recognises a weak assertion when shown (LRN-001, LRN-003); has not yet caught one unaided"
+      last_practiced: "2026-12-04"
       next: "write the falsifiability sentence before the test, not after review"
     requirements_discipline:
       level: competent
       evidence: "chose REQ-007 + a second clause over widening REQ-101's metric (OQ-007, REQ-101 amendment)"
+      last_practiced: "2026-12-04"
       next: "spot an acceptance criterion that cannot be measured"
     scope_management:
       level: competent
       evidence: "cut sprint 2 from 10 to 4 points at the Gate and closed it; sprint 1 consumed all 10"
+      last_practiced: "2026-12-04"
       next: "estimate a task's size before producing it, not after"
     git_and_pipeline:
       level: practising
       evidence: "branches, merges, conflict resolution, tags, pinned actions across two sprints"
+      last_practiced: "2026-12-04"
       next: "own a merge decision without the agent proposing it first"
   learning_notes:
     - LRN-001 tests-that-cannot-fail

@@ -102,3 +102,14 @@ tag does not; why a schedule is not a check for newer versions.
 
 **Next learning targets:** "how to tell a strong assertion from a weak one before a reviewer does" and
 "what a decision record is for" — LRN-003 covers the first; the second has no note yet.
+
+## Submitted Issues
+
+Recorded by `/gse:integrate` Axe 2 (2026-12-04). Public issues on the upstream repository, labelled
+`ai4se-ed2`; dedup-checked immediately before submission.
+
+| Ticket | Issue | Theme | Source in this project |
+|---|---|---|---|
+| TICKET-001 | https://github.com/nicolasguelfi/gensem/issues/20 | ATDD needs a falsifiability sentence | TST-006, TST-033, TCP-004 |
+| TICKET-002 | https://github.com/nicolasguelfi/gensem/issues/21 | Deferred Gates and decision triggers | RVW-315, DEC-028, RVW-357 |
+| TICKET-003 | https://github.com/nicolasguelfi/gensem/issues/22 | P16 counters never written | `/gse:resume` health output, M3 |

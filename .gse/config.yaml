@@ -130,3 +130,24 @@ coach:
     engagement_pattern: true
     process_deviation: true
     sustainability: true
+
+# --- Section 16: Review (project-specific checks applied at every /gse:review) ---
+# Wired by /gse:integrate from the sprint-2 compound. Each check names the finding that
+# earned it, so a future reader can judge whether it is still worth asking.
+review:
+  custom_checks:
+    - id: RC-001
+      question: "Could a fake pass this test?"
+      why: >-
+        Five tests across two sprints asserted the SHAPE of a control — a 40-hex reference that
+        `000…0` satisfies, the presence of `contents: read` that a job-level `write-all` overrides,
+        the text `lines: 100` that `autoUpdate: true` retires. A shape assertion is evidence only
+        when nothing fabricated can satisfy it.
+      source: "RVW-363, TST-006, TST-033, docs/learning/LRN-003"
+    - id: RC-002
+      question: "Has any recorded Review trigger fired?"
+      why: >-
+        DEC-028's trigger ("hidden rows accumulate without a repair path") became true in sprint 2
+        and nothing evaluated it until a reviewer read the decisions file. The journal states
+        conditions; this is the step that checks them.
+      source: "RVW-357, DEC-034, docs/sprints/sprint-02/review.md"

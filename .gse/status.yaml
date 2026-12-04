@@ -219,7 +219,7 @@ activity_history:
   - activity: integrate
     completed_at: "2026-12-04T16:35:00"
     sprint: 2
-    notes: "Three methodology tickets submitted upstream (#20-#22) with the ai4se-ed2 label; competency map + learning notes written to the profile; TASK-018 promoted to must."
+    notes: "Three methodology tickets submitted upstream (#20-#22) with the ai4se-ed2 label; competency map + learning notes written to the profile; TASK-018 promoted to must. Second pass (dry-run) added review.custom_checks RC-001/RC-002, recorded the issue URLs in compound.md and consumed the handoff file."
 
 sessions_without_progress: 0           # sprint 2 opens clean
 task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)
