@@ -79,7 +79,7 @@ export function validateExpense(input: ExpenseInput): ValidationResult {
     return { ok: false, field: 'date', message: 'Date is required' }
   }
 
-const classification = input.classification
+  const classification = input.classification
   // Absent is allowed: rows written before the field existed must stay readable, and the
   // form is always the writer. Present-but-unknown is rejected (REQ-006 AC3).
   if (classification !== undefined && !isClassification(classification)) {

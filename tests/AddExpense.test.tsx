@@ -1,9 +1,25 @@
 import { StrictMode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 import { routes } from '../src/App'
 import { loadExpenses, STORAGE_KEY } from '../src/storage'
+
+// RVW-328: the ids must prove that AddExpense PASSES the stored ids to makeId. Freezing the
+// clock is not enough (the sequence and the clock already differ between two adds), so the
+// call itself is observed.
+const { makeIdCalls } = vi.hoisted(() => ({ makeIdCalls: [] as (readonly string[])[] }))
+
+vi.mock('../src/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/storage')>()
+  return {
+    ...actual,
+    makeId: (existing: readonly string[]) => {
+      makeIdCalls.push([...existing])
+      return actual.makeId(existing)
+    },
+  }
+})
 
 // Render the real routes at /add inside StrictMode: the double render in
 // development must not save the expense twice.
@@ -27,7 +43,7 @@ function fillAndSubmit(values: { amount: string; category?: string; date?: strin
   fireEvent.change(screen.getByLabelText('Category'), { target: { value: values.category ?? 'Food' } })
   fireEvent.change(screen.getByLabelText('Date'), { target: { value: values.date ?? '2026-11-10' } })
   if (values.classification !== undefined) {
-    fireEvent.change(screen.getByLabelText('Classification'), {
+    fireEvent.change(screen.getByLabelText('Type'), {
       target: { value: values.classification },
     })
   }
@@ -35,6 +51,27 @@ function fillAndSubmit(values: { amount: string; category?: string; date?: strin
 }
 
 describe('add expense flow', () => {
+  beforeEach(() => {
+    makeIdCalls.length = 0
+  })
+
+  // TST-033 — REQ-004 AC4 at flow level. `makeId([])` here would keep every other test green;
+  // this one observes the argument and fails.
+  it('TST-033: hands the stored ids to makeId', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: 'a', amount: 1, category: 'Food', date: '2026-11-01' },
+        { id: 'b', amount: 2, category: 'Food', date: '2026-11-02' },
+      ]),
+    )
+
+    renderAddPage()
+    fillAndSubmit({ amount: '42.5' })
+
+    expect(makeIdCalls.at(-1)).toEqual(expect.arrayContaining(['a', 'b']))
+  })
+
   it('stores the submitted expense once and returns to the dashboard', () => {
     renderAddPage()
 
@@ -96,7 +133,8 @@ describe('add expense flow', () => {
 
     fillAndSubmit({ amount: '42.5' })
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The live region persists across states; a successful save leaves it empty.
+    expect(screen.getByRole('alert').textContent).toBe('')
     expect(screen.getByRole('heading', { name: 'CalcApp' })).toBeInTheDocument()
   })
 
@@ -111,8 +149,12 @@ describe('add expense flow', () => {
     fillAndSubmit({ amount: '42.5' })
 
     expect(setItem).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert')).toHaveTextContent(/session only/i)
-    expect(screen.getByRole('listitem')).toHaveTextContent('Not saved')
+    // Both notices are true and both are shown: the store could not be read, and this expense
+    // is kept for the session only (DEC-028 keeps every active cause visible).
+    const alerts = screen.getAllByRole('alert').map((node) => node.textContent ?? '').join(' ')
+    expect(alerts).toMatch(/session only/i)
+    const rows = screen.getAllByRole('listitem').map((node) => node.textContent ?? '')
+    expect(rows.some((text) => text.startsWith('Not saved'))).toBe(true)
   })
 
   // TST-026 (end to end) — REQ-003 AC1 and TST-040's AC7: the flow itself must populate the
@@ -130,7 +172,8 @@ describe('add expense flow', () => {
     const item = screen.getByRole('listitem')
     expect(item).toHaveTextContent('Not saved')
     expect(item).toHaveTextContent('Monthly')
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    const alerts = screen.getAllByRole('alert').map((node) => node.textContent ?? '').join(' ')
+    expect(alerts).toContain(
       'Not saved — this expense is not stored. It will be lost if you reload.',
     )
   })

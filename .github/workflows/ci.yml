@@ -12,11 +12,18 @@ on:
   schedule:
     - cron: '0 6 * * 1'
 
+# Least privilege: the job only reads the repository. Without this block the token inherits
+# the repository default, which may allow writes (RVW-336).
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

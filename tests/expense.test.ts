@@ -78,12 +78,17 @@ describe('validateExpense', () => {
     if (result.ok) expect('classification' in result.value).toBe(false)
   })
 
-it.each([0, -1, 'abc'])('rejects the amount %j', (amount) => {
-    const result = validateExpense({ amount, category: 'Food', date: '2026-11-10' })
+// TST-010 — REQ-102 AC1 protects the amount rule. No requirement states a boundary, so the
+  // rule is named here instead of living only as an inherited assertion.
+  it.each([0, -0.01, -1, Number.NaN, Number.POSITIVE_INFINITY, 'abc'])(
+    'TST-010: rejects the amount %j',
+    (amount) => {
+      const result = validateExpense({ amount, category: 'Food', date: '2026-11-10' })
 
-    expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.message).toMatch(/amount/i)
-  })
+      expect(result.ok).toBe(false)
+      if (!result.ok) expect(result.message).toMatch(/amount/i)
+    },
+  )
 
   it('rejects an empty category', () => {
     const result = validateExpense({ amount: 42.5, category: '', date: '2026-11-10' })

@@ -30,11 +30,23 @@ export default function ExpenseForm({ onAdd }: Props) {
     const result = validateExpense({ amount, category, date, classification })
     if (!result.ok) {
       setError(result)
+      // Errors originate here, so the announcement rule belongs here too: move the user to the
+      // field rather than leaving focus on the button (RVW-344).
+      document.getElementById(`field-${result.field}`)?.focus()
       return
     }
 
     setError(null)
     onAdd(result.value)
+  }
+
+  // Clearing on every change keeps `aria-invalid` truthful: a field that has been corrected
+  // must stop claiming to be wrong (RVW-344).
+  function edit<T>(setter: (value: T) => void) {
+    return (value: T) => {
+      setError(null)
+      setter(value)
+    }
   }
 
   // Absent rather than false on the fields that are fine, so the marker only
@@ -43,27 +55,40 @@ export default function ExpenseForm({ onAdd }: Props) {
     return error?.field === field ? ('true' as const) : undefined
   }
 
+  function describedBy(field: ExpenseField) {
+    return error?.field === field ? 'form-error' : undefined
+  }
+
   return (
     <form onSubmit={handleSubmit}>
-      {error !== null && <p role="alert">{error.message}</p>}
+      {error !== null && (
+        <p id="form-error" role="alert">
+          {error.message}
+        </p>
+      )}
 
       <label>
         Amount
         <input
+          id="field-amount"
           type="number"
           step="0.01"
+          aria-required="true"
           value={amount}
           aria-invalid={ariaInvalid('amount')}
-          onChange={(event) => setAmount(event.target.value)}
+          aria-describedby={describedBy('amount')}
+          onChange={(event) => edit(setAmount)(event.target.value)}
         />
       </label>
 
       <label>
         Category
         <select
+          id="field-category"
           value={category}
           aria-invalid={ariaInvalid('category')}
-          onChange={(event) => setCategory(event.target.value as Category)}
+          aria-describedby={describedBy('category')}
+          onChange={(event) => edit(setCategory)(event.target.value as Category)}
         >
           {CATEGORIES.map((name) => (
             <option key={name} value={name}>
@@ -76,19 +101,26 @@ export default function ExpenseForm({ onAdd }: Props) {
       <label>
         Date
         <input
+          id="field-date"
           type="date"
+          aria-required="true"
           value={date}
           aria-invalid={ariaInvalid('date')}
-          onChange={(event) => setDate(event.target.value)}
+          aria-describedby={describedBy('date')}
+          onChange={(event) => edit(setDate)(event.target.value)}
         />
       </label>
 
       <label>
-        Classification
+        Type
         <select
+          id="field-classification"
           value={classification}
           aria-invalid={ariaInvalid('classification')}
-          onChange={(event) => setClassification(event.target.value as Classification)}
+          // The <select> cannot produce an invalid value, so this association never has to
+          // carry the error id as well — keeping it unconditional avoids an unreachable branch.
+          aria-describedby="classification-help"
+          onChange={(event) => edit(setClassification)(event.target.value as Classification)}
         >
           {CLASSIFICATIONS.map((value) => (
             <option key={value} value={value}>
@@ -98,8 +130,8 @@ export default function ExpenseForm({ onAdd }: Props) {
         </select>
       </label>
 
-      {/* The words above must not be read as a schedule (REQ-006 AC6). */}
-      <p>For labelling only — CalcApp does not create future expenses.</p>
+      {/* Associates the sentence with the control, so it is heard in forms mode (RVW-343). */}
+      <p id="classification-help">For labelling only — CalcApp does not create future expenses.</p>
 
       <button type="submit">Add</button>
     </form>
