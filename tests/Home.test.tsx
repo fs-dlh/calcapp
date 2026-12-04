@@ -581,3 +581,63 @@ describe('dashboard — retry a carried expense', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
   })
 })
+
+// REQ-007 — a stored row this build cannot count is REPORTED, never silently omitted.
+// Today `isRenderableExpense` accepts any non-empty date, so a row stored as `10/11/2026`
+// renders in the list and is excluded from the total by `date.slice(0, 7)`: the only
+// remaining way the app can be wrong about money.
+describe('REQ-007 — an uncountable stored row', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('TST-045: reports it instead of listing it', () => {
+    saveExpenses([{ id: 'bad', amount: 42.5, category: 'Food', date: '10/11/2026' }])
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('1 saved expense could not be shown')
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+  })
+
+  it('TST-046: preserves it and counts it exactly', () => {
+    const rows = [
+      { id: 'good', amount: 10, category: 'Food', date: '2026-11-02' },
+      { id: 'bad-1', amount: 20, category: 'Food', date: '10/11/2026' },
+      { id: 'bad-2', amount: 30, category: 'Food', date: '2026-13-01' },
+    ]
+    saveExpenses(rows)
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('2 saved expenses could not be shown')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    // Nothing was rewritten, dropped or reordered.
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')).toEqual(rows)
+  })
+
+  it('TST-047: stays silent when every row is countable', () => {
+    saveExpenses([{ id: 'good', amount: 10, category: 'Food', date: '2026-11-02' }])
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert').textContent).toBe('')
+  })
+
+  // TST-048 — DEC-010 declines to REPAIR a padded legacy row; REQ-007 declines to stay SILENT.
+  // Same outcome by the same path, or the padded case drifts back to being rendered.
+  it('TST-048: treats a padded legacy row exactly like a non-ISO one', () => {
+    saveExpenses([{ id: 'padded', amount: 42.5, category: 'Food', date: ' 2026-11-10 ' }])
+
+    renderDashboard()
+
+    expect(screen.getByRole('alert')).toHaveTextContent('1 saved expense could not be shown')
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(screen.getByText('Total: 0.00 €')).toBeInTheDocument()
+  })
+})
