@@ -506,3 +506,20 @@
 - **Traces:** derives_from [REQ-007, DEC-010, DEC-028]; impacts [TASK-017, TASK-018]
 - **Status:** accepted
 - **Decided by:** user (OQ-007 at REQS: hide and report)
+
+### DEC-033 — Sprint 2's three branches integrated into main before REVIEW
+
+- **Sprint:** 2
+- **Type:** process
+- **Tier:** Gate — recorded override of the P11 "unreviewed merge" Hard guardrail (second instance)
+- **Date:** 2026-12-04
+- **Activity:** manual git integration, requested by the learner ("integrate")
+- **Options considered:** A. Integrate now, review the integrated tree before DELIVER (chosen) · B. Hold the branches and review three diffs · C. Open an integration branch and review there
+- **Chosen:** A
+- **Rationale:** the three branches are disjoint (`src/storage.ts` + tests · `README.md` · `ci.yml` + policy tests), so integration is conflict-free and the merged tree is what REVIEW should read. Same shape as DEC-027.
+- **Consequence horizon:** Now: three merges, 139 tests, gates green on the integrated tree. 3 months: `main` carries unreviewed code twice in two sprints — **this is now a pattern, not an exception**, which is the evidence the compound's T4 theme asked for. 1 year: the integration model (branch-only + review-at-end) needs either a plan-text revision or the method's integration branch.
+- **Reversibility:** Medium — each merge reverts with `git revert -m 1`.
+- **Review trigger:** if a third sprint repeats this, the strategy is wrong and the plan should change, not the record.
+- **Traces:** derives_from [DEC-027, TASK-016, TASK-017, TASK-019]; impacts [PLN-002, T-4]
+- **Status:** accepted
+- **Decided by:** user (instruction "integrate"); recorded by agent
