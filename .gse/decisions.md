@@ -406,3 +406,20 @@
 - **Traces:** derives_from [REQ-006, REQ-003, TASK-013, TASK-003]; impacts [TASK-013, TASK-003, TST-040]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-027 — Three produced branches integrated into main before REVIEW
+
+- **Sprint:** 1
+- **Type:** process
+- **Tier:** Gate — recorded override of the P11 "unreviewed merge" Hard guardrail
+- **Date:** 2026-12-04
+- **Activity:** manual git integration, requested by the learner ("integrate")
+- **Options considered:** A. Integrate now and run REVIEW on the integrated tree before DELIVER (chosen) · B. Hold every branch and resolve all conflicts at DELIVER · C. Run REVIEW on two of six tasks before merging
+- **Chosen:** A
+- **Rationale:** TASK-001, TASK-013 and TASK-004 all edit `src/expense.ts`, `src/storage.ts` and `src/pages/Home.tsx`. A rehearsal (`git merge-tree`) showed two conflicting files between TASK-013 and TASK-004 alone, and TASK-003 touches the same three files. Resolving them one at a time with the suite as referee keeps each conflict small and visible; deferring them would compound four tasks into a single resolution at the end of the sprint.
+- **Consequence horizon:** Now: three merge commits, four conflict hunks resolved, suite re-run after each merge (44 → 57 → 63 passing). 3 months: `main` carries code that has not been reviewed — the exact risk this guardrail names — mitigated by REVIEW covering the integrated tree before any release. 1 year: if a defect traces to this integration, the merge commits are the bisection points.
+- **Reversibility:** Medium — each merge can be reverted with `git revert -m 1`, at the cost of the integration work.
+- **Review trigger:** REVIEW must run on `main` before DELIVER. If DELIVER is proposed while REVIEW is still pending, this decision is reopened, not assumed.
+- **Traces:** derives_from [TASK-001, TASK-013, TASK-004, P11]; impacts [PLN-001, TASK-003]
+- **Status:** accepted
+- **Decided by:** user (instruction "integrate"); recorded by agent

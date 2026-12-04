@@ -68,8 +68,12 @@ workflow:
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-03T14:55:00"
+  last_evaluated: "2026-12-04T11:50:00"
   scope_changes:
+    - timestamp: "2026-12-04T11:50:00"
+      trigger: integration-merge
+      description: "TASK-001, TASK-013 and TASK-004 merged into main before REVIEW (DEC-027, recorded guardrail override). Four conflict hunks resolved by union — trim + classification + makeId — with the suite as referee: 44 → 57 → 63 passing. TASK-003 now starts from an integrated base."
+      budget_impact: "0 (no scope change; integration only)"
     - timestamp: "2026-12-03T17:05:00"
       trigger: design-replan
       description: "TASK-003 re-sized 2 → 3 (contract change across ~8 tests, three failure paths, router-state carrier) and TASK-014 re-sized 1 → 2 (two scripts, fixtures, demonstrating both red paths, lint on scripts). Sprint now at the 10-point ceiling."
