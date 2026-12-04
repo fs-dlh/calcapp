@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { routes } from '../src/App'
-import { clear, remember } from '../src/pending'
+import { clear, read, remember } from '../src/pending'
 import { loadExpenses, saveExpenses, STORAGE_KEY } from '../src/storage'
 import type { StoredExpense } from '../src/storage'
 
