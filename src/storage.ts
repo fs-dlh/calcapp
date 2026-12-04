@@ -3,15 +3,21 @@ import type { ExpenseDraft } from './expense'
 
 export const STORAGE_KEY = 'calcapp.expenses'
 
-// What lives in storage: a draft plus the id the add flow gives it. The id is
-// optional because saveExpenses also accepts bare drafts (plan T3), and the read
-// guard mirrors the write contract rather than inventing a stricter one.
-export type Expense = ExpenseDraft & { id?: string }
+// What lives in storage: a draft plus the id the add flow gives it. The id is optional
+// because saveExpenses also accepts bare drafts (plan T3).
+//
+// `classification` is a plain string here, deliberately looser than the write contract:
+// the read guard tolerates a value it never validated rather than rejecting the row, and
+// narrowing happens at render time in classificationLabel() (REQ-006 AC4, RVW-206).
+export type StoredExpense = Omit<ExpenseDraft, 'classification'> & {
+  id?: string
+  classification?: string
+}
 
-// Mirrors the rules validateExpense applies on the way in. The dashboard spreads,
-// sorts and formats whatever comes back, so a row it cannot handle is dropped
-// instead of being passed on to crash the render.
-function isStoredExpense(value: unknown): value is Expense {
+// Validates the fields the dashboard cannot render without. A row whose classification is
+// absent or unknown is still renderable, so it is kept: losing an expense over a label
+// would break REQ-101's zero-loss target.
+function isStoredExpense(value: unknown): value is StoredExpense {
   if (typeof value !== 'object' || value === null) return false
 
   const expense = value as Record<string, unknown>
@@ -27,11 +33,11 @@ function isStoredExpense(value: unknown): value is Expense {
   )
 }
 
-export function saveExpenses(expenses: readonly ExpenseDraft[]): void {
+export function saveExpenses(expenses: readonly StoredExpense[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses))
 }
 
-export function loadExpenses(): Expense[] {
+export function loadExpenses(): StoredExpense[] {
   const raw = localStorage.getItem(STORAGE_KEY)
   if (raw === null) return []
 

@@ -25,7 +25,7 @@ describe('validateExpense', () => {
     })
   })
 
-  // TST-001 — REQ-001 AC1. The date is *checked* trimmed (line 40) and today *returned*
+// TST-001 — REQ-001 AC1. The date is *checked* trimmed (line 40) and today *returned*
   // untrimmed (line 44), so " 2026-11-10 " is stored and then silently excluded from the
   // month total by `date.slice(0, 7)` (RVW-3). This test fails for exactly that reason.
   it('TST-001: returns the date trimmed', () => {
@@ -37,7 +37,48 @@ describe('validateExpense', () => {
     })
   })
 
-  it.each([0, -1, 'abc'])('rejects the amount %j', (amount) => {
+// TST-002 — REQ-006 AC3. The vocabulary is closed: a value that is *present* and not
+  // one of the six is rejected. The form's <select> cannot produce a seventh value, so
+  // this is a direct call — the same site as the "Rent" category case below.
+  it.each(['fortnightly', 'Monthly', ''])(
+    'TST-002: rejects the classification %j',
+    (classification) => {
+      const result = validateExpense({
+        amount: 42.5,
+        category: 'Food',
+        date: '2026-11-10',
+        classification,
+      })
+
+      expect(result.ok).toBe(false)
+      if (!result.ok) expect(result.field).toBe('classification')
+    },
+  )
+
+  it('TST-002: passes a valid classification through untouched', () => {
+    const result = validateExpense({
+      amount: 42.5,
+      category: 'Food',
+      date: '2026-11-10',
+      classification: 'monthly',
+    })
+
+    expect(result).toEqual({
+      ok: true,
+      value: { amount: 42.5, category: 'Food', date: '2026-11-10', classification: 'monthly' },
+    })
+  })
+
+  // REQ-006's contract note: validateExpense never invents a classification. The form is
+  // the writer; the validator only passes a present value through or rejects it.
+  it('TST-002: invents no classification when none is given', () => {
+    const result = validateExpense({ amount: 42.5, category: 'Food', date: '2026-11-10' })
+
+    expect(result.ok).toBe(true)
+    if (result.ok) expect('classification' in result.value).toBe(false)
+  })
+
+it.each([0, -1, 'abc'])('rejects the amount %j', (amount) => {
     const result = validateExpense({ amount, category: 'Food', date: '2026-11-10' })
 
     expect(result.ok).toBe(false)

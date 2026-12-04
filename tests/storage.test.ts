@@ -69,7 +69,7 @@ describe('saveExpenses and loadExpenses', () => {
     expect(loadExpenses()).toEqual([{ amount: 7.5, category: 'Transport', date: '2026-10-31' }])
   })
 
-  // TST-020 — REQ-001 AC2. "What validateExpense accepted is what gets stored."
+// TST-020 — REQ-001 AC2. "What validateExpense accepted is what gets stored."
   // The real `<input type="date">` cannot produce a padded value (jsdom and browsers
   // sanitise it to ""), so the seam is driven the way the app composes it:
   // validate → save → load. It fails today because the padding survives the write.
@@ -80,5 +80,24 @@ describe('saveExpenses and loadExpenses', () => {
     saveExpenses([accepted.value])
 
     expect(loadExpenses()).toEqual([{ amount: 42.5, category: 'Food', date: '2026-11-10' }])
+  })
+
+  // TST-003 — REQ-006 AC4. The read side returns the field exactly as stored: no default,
+  // no coercion, no rewrite. Rewriting here would destroy the label on the next add,
+  // because the add flow is read-modify-write. A guard, not a fix: it passes today and
+  // must keep passing.
+  it('TST-003: returns an absent or unknown classification exactly as stored', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: 'plain', amount: 1, category: 'Food', date: '2026-11-01' },
+        { id: 'odd', amount: 2, category: 'Food', date: '2026-11-02', classification: 'fortnightly' },
+      ]),
+    )
+
+    expect(loadExpenses()).toEqual([
+      { id: 'plain', amount: 1, category: 'Food', date: '2026-11-01' },
+      { id: 'odd', amount: 2, category: 'Food', date: '2026-11-02', classification: 'fortnightly' },
+    ])
   })
 })

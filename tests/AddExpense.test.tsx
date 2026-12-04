@@ -33,6 +33,26 @@ describe('add expense flow', () => {
       amount: 42.5,
       category: 'Food',
       date: '2026-11-10',
+      classification: 'once-off',
+    })
+  })
+
+  // TST-036 — REQ-006 AC2. The chosen classification reaches storage; it is not a
+  // display-only field and not silently reset to the default.
+  it('TST-036: stores the classification the user chose', () => {
+    renderAddPage()
+
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '42.5' } })
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Food' } })
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-11-10' } })
+    fireEvent.change(screen.getByLabelText('Classification'), { target: { value: 'monthly' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(loadExpenses()).toHaveLength(1)
+    expect(loadExpenses()[0]).toMatchObject({
+      amount: 42.5,
+      date: '2026-11-10',
+      classification: 'monthly',
     })
   })
 })
