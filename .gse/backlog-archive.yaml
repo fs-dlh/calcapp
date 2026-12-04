@@ -1,0 +1,248 @@
+# GSE-One Backlog Archive
+# Delivered TASKs, moved here by /gse:compound to keep the active backlog lean.
+
+items:
+  - id: TASK-001
+    title: "Trim the expense date before storing it"
+    description: "RVW-3: expense.ts checks the date trimmed but returns it untrimmed, so \" 2026-11-10 \" is stored and then silently excluded from the monthly total by date.slice(0,7)."
+    artefact_type: code
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-001, REQ-101]
+      derives_from: []
+    acceptance_criteria: "A date submitted with surrounding spaces is stored trimmed, and appears in that month's total."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T13:00:00"
+    completed_at: "2026-12-04T12:40:00"
+    origin: review
+    origin_ref: "docs/review.md#RVW-3"
+    git:
+      branch: "fix/trim-expense-date"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: "2026-12-04T11:34:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-002.md"
+      timestamp: "2026-12-04T11:34:00"
+      pass_rate: 100
+      code_coverage: "98.63 % stmts / 97.56 % branches / 100 % lines (unchanged)"
+      summary: "44/44 passing (41 pre-existing + 3 new); the 2 acceptance tests were RED at 12c4c75"
+    created: "2026-12-03T13:57:00"
+    updated: "2026-12-04T11:34:00"
+
+  - id: TASK-003
+    title: "Survive a storage failure instead of losing the expense"
+    description: "RVW-5: neither getItem nor setItem is guarded; a storage error in the add flow throws before navigate('/') and the expense is lost."
+    artefact_type: code
+    sprint: 1
+    priority: must
+    complexity: 3
+    traces:
+      implements: [REQ-002, REQ-003, REQ-101, REQ-102, REQ-103]
+      derives_from: []
+    acceptance_criteria: "When storage throws on write, the expense stays visible with a warning and no stored row is overwritten; when the store throws OR cannot be parsed into a list, the dashboard reports that saved expenses could not be read, claims nothing, and no write is attempted. Deleting removes exactly one row even when two stored rows share an id. The carried expense keeps the classification the user chose, never the default (REQ-006 AC7, moved here by DEC-026)."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T13:00:00"
+    completed_at: "2026-12-04T12:40:00"
+    origin: review
+    origin_ref: "docs/review.md#RVW-5"
+    git:
+      branch: "fix/storage-error-guard"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: "2026-12-04T12:00:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-005.md"
+      timestamp: "2026-12-04T12:00:00"
+      pass_rate: 100
+      code_coverage: "100 % statements / 100 % branches / 100 % lines / 100 % functions"
+      summary: "82/82 passing; 21 acceptance tests were RED at 1a2618c; all three failure paths proven"
+    created: "2026-12-03T13:57:00"
+    updated: "2026-12-03T14:55:00"
+
+  - id: TASK-004
+    title: "Generate expense ids without crypto.randomUUID"
+    description: "RVW-6: crypto.randomUUID() needs a secure context; over plain HTTP or older Safari it is undefined and submit throws."
+    artefact_type: code
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-004, REQ-102]
+      derives_from: []
+    acceptance_criteria: "Adding an expense works when crypto.randomUUID is unavailable; the generated id is checked against the stored ids so it never collides with an existing row; two expenses added one after another get different ids; and deleting one expense never removes another."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T13:00:00"
+    completed_at: "2026-12-04T12:40:00"
+    origin: review
+    origin_ref: "docs/review.md#RVW-6"
+    git:
+      branch: "fix/safe-expense-id"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: "2026-12-04T11:48:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-004.md"
+      timestamp: "2026-12-04T11:48:00"
+      pass_rate: 100
+      code_coverage: "98.95 % stmts / 98.03 % branches / 100 % lines (above baseline 98.63 / 97.56)"
+      summary: "47/47 passing; 5 acceptance tests were RED at f48e80f; the collision loop is proven by a re-imported module"
+    created: "2026-12-03T13:57:00"
+    updated: "2026-12-03T15:35:00"
+
+  - id: TASK-009
+    title: "Point the repository at your own GitHub copy"
+    description: "`main` tracks `origin` = nicolasguelfi/calcapp-starter (the course starter, not pushable). The learner's own repo is the `mine` remote (fs-dlh/calcapp) and is 2 commits behind. Push a `main` to `mine` and switch the upstream."
+    artefact_type: config
+    sprint: 1
+    priority: must
+    complexity: 1
+    traces:
+      implements: [REQ-005]
+      derives_from: []
+    acceptance_criteria: "`git push` from main lands in fs-dlh/calcapp, and the learner's GitHub shows the GSE-One install commit."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-04T13:00:00"
+    completed_at: "2026-12-04T12:40:00"
+    origin: user
+    origin_ref: "adoption 2026-12-03"
+    git:
+      branch: "chore/fix-github-remote"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: "2026-12-04T11:32:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-001.md"
+      timestamp: "2026-12-04T11:31:00"
+      pass_rate: 100
+      code_coverage: "98.63 % stmts / 97.56 % branches / 100 % lines (unchanged — no code touched)"
+      summary: "41/41 passing in the working tree; a fresh clone of fs-dlh/calcapp also runs 41/41 (REQ-005 AC3)"
+    created: "2026-12-03T13:57:00"
+    updated: "2026-12-04T11:32:00"
+
+  - id: TASK-010
+    title: "Record the learner's GSE-One vocabulary rule"
+    description: "The learner is studying the methodology itself and asked that every GSE-One concept used in chat be explained on first use. Recorded as a project convention so it survives sessions and applies to every future agent."
+    artefact_type: doc
+    sprint: null
+    priority: must
+    complexity: 1
+    traces:
+      implements: []
+      derives_from: []
+    acceptance_criteria: "AGENTS.md carries the rule, and a fresh session that reads the project applies it without being reminded."
+    status: delivered
+    requires_review: false
+    delivered_at: "2026-12-03T14:15:00"
+    completed_at: "2026-12-03T14:15:00"
+    origin: ad-hoc
+    origin_ref: quick
+    git:
+      branch: "docs/learn-gse-vocabulary"
+      branch_status: merged
+      worktree: null
+      worktree_status: null
+      last_commit: null
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: skipped
+      campaign_ref: null
+      timestamp: "2026-12-03T14:10:00"
+      pass_rate: null
+      code_coverage: null
+      summary: "Documentation-only change; no behaviour to test."
+    created: "2026-12-03T14:10:00"
+    updated: "2026-12-03T14:15:00"
+
+  - id: TASK-013
+    title: "Classify an expense as regular or once-off"
+    description: "Label-only classification (REQ-006): a new optional field on the expense, six values (once-off, daily, weekly, monthly, quarterly, yearly), a control on the add form, and the value shown in words in the dashboard list. Does NOT create future expenses — repetition is fenced to cycle 2. Backward compatibility: rows without the field are kept and treated as once-off (REQ-006 AC4)."
+    artefact_type: code
+    sprint: 1
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-006, REQ-102]
+      derives_from: []
+    acceptance_criteria: "Six classifications on the form, default once-off set by the form state; loadExpenses returns an absent or unknown classification exactly as stored (no coercion, no rewrite) and the row renders as Once-off; a later add neither drops it nor changes it; classification never changes the monthly total; each row shows its classification in words. Also: amend the src/storage.ts comment that tells the guard to mirror the write contract, and the two ExpenseForm assertions (REQ-102 AC1 permitted contract change). AC7 (the carried expense keeps its chosen classification) is produced by TASK-003 — DEC-026."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T13:00:00"
+    completed_at: "2026-12-04T12:40:00"
+    origin: user
+    origin_ref: "user request 2026-12-03 — 'I want my expenses classified as either regular (daily/weekly/monthly/quarterly/yearly) or once-off'"
+    git:
+      branch: "feat/expense-classification"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: "2026-12-04T11:41:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-003.md"
+      timestamp: "2026-12-04T11:41:00"
+      pass_rate: 100
+      code_coverage: "98.79 % stmts / 98.03 % branches / 100 % lines (improved from 98.63 / 97.56)"
+      summary: "54/54 passing; 14 acceptance tests were RED at 2c08c84"
+    created: "2026-12-03T16:10:00"
+    updated: "2026-12-04T11:41:00"
+
+  - id: TASK-014
+    title: "Enforce quality gates in build and CI"
+    description: "Three gates that currently only print. (a) Coverage thresholds in the vitest config (95% lines/statements/functions, 90% branches) so a regression fails the run. (b) A post-build check that the emitted JS stays under 150 kB gzip (current: 101.5 kB). (c) `npm audit --omit=dev` failing CI on a critical or high *runtime* advisory only — DEC-007 tolerates the dev-only ones. REQ-102 stays the stricter sprint rule; this is the floor."
+    artefact_type: config
+    sprint: 1
+    priority: should
+    complexity: 2
+    traces:
+      implements: [REQ-104]
+      derives_from: []
+    acceptance_criteria: "Per-file line coverage gate fails and names the file; the bundle gate fails and prints each file with its size; the runtime-audit wrapper fails on a high/critical fixture and stays green when the registry is unreachable. BOTH red paths demonstrated and quoted in the commit body (BUNDLE_BUDGET=100000 npm run build; the audit fixture). lint passes on the new scripts."
+    status: delivered
+    requires_review: true
+    delivered_at: "2026-12-04T13:00:00"
+    completed_at: "2026-12-04T12:40:00"
+    origin: user
+    origin_ref: "user request 2026-12-03 — 'add the gates'"
+    git:
+      branch: "chore/quality-gates"
+      branch_status: deleted
+      worktree: null
+      worktree_status: null
+      last_commit: "2026-12-04T12:10:00"
+      uncommitted_changes: 0
+    github_issue: null
+    test_evidence:
+      status: pass
+      campaign_ref: "docs/sprints/sprint-01/test-reports/TCP-006.md"
+      timestamp: "2026-12-04T12:10:00"
+      pass_rate: 100
+      code_coverage: "per-file lines 100 % enforced; build 101,845 B gzip of 150,000 B"
+      summary: "73/73 on the branch base; both red paths demonstrated and quoted in c6cc047"
+    created: "2026-12-03T16:40:00"
+    updated: "2026-12-03T16:40:00"

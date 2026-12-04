@@ -80,93 +80,89 @@ profile_drift_signals: {}              # map of { dimension → { observations: 
 # into condensed trend entries (but does NOT purge them) — this keeps
 # the ledger bounded in size while preserving historical signal.
 workflow_observations:
-  - axis: process_deviation
-    moment: "/gse:go detection"
-    observation: "A previous GSE-One sprint-1 run exists on divergent refs (p7-start, p7-branch/*) authored by 'Rehearsal Learner'. main was scrubbed to registry-only. Adopted main as a fresh baseline instead of resuming the rehearsal."
-    evidence: "git merge-base --is-ancestor p7-start main = false; .gse at HEAD contains only registry"
-    severity: info
-    timestamp: "2026-12-03T13:45:00"
-    sprint: 0
-    summarized: false
+  # Sprint 1 raw entries condensed at /gse:compound (summary_text, summarized: true).
+  # Earlier sprints' entries are kept as they were.
   - axis: quality_trends
-    moment: "/gse:reqs REQ-QUALITY pass"
-    observation: "The first draft had two HIGH defects: a metric that contradicted its own out-of-scope fence, and a capability ('never collide') no criterion tested. Both were self-inflicted, not inherited — the analyst caught what the author could not."
-    evidence: "RVW-101, RVW-102 (requirements-analyst); amendments in docs/sprints/sprint-01/reqs.md"
-    severity: info
-    timestamp: "2026-12-03T15:55:00"
     sprint: 1
-    summarized: false
-  - axis: quality_trends
-    moment: "/gse:assess coverage measurement"
-    observation: "Coverage 98.63% stmts / 97.56% branches. The single uncovered branch (Home.tsx:21, no-id delete guard) was introduced by the RVW-1 fix and never exercised — a fix that added untested behaviour."
-    evidence: "npm run test:coverage; Home.tsx stmts 94.44 / branch 83.33, line 21"
-    severity: info
-    timestamp: "2026-12-03T14:35:00"
-    sprint: 0
-    summarized: false
-  - axis: quality_trends
-    moment: "/gse:collect inventory"
-    observation: "Test LOC (390) exceeds source LOC (298) and 41 tests cover 9 source files — strong test-first habit for a learner. The gap is upstream: no written requirements, design or traceability on any of the 4 existing docs."
-    evidence: "wc -l src=298 tests=390; docs/*.md frontmatter = 0/4; docs/sprints absent"
-    severity: info
-    timestamp: "2026-12-03T14:25:00"
-    sprint: 0
-    summarized: false
-  - axis: quality_trends
-    moment: "/gse:go dependency audit"
-    observation: "3 critical + 1 high dev-only advisories (vitest, @vitest/coverage-v8, cross-spawn, ws). Stack pinned by AGENTS.md; captured as TASK-008 spike rather than silently ignored."
-    evidence: "npm audit --json: critical 3, high 1, moderate 8"
-    severity: info
-    timestamp: "2026-12-03T13:46:00"
-    sprint: 0
-    summarized: false
+    summarized: true
+    timestamp: '2026-12-04T13:20:00'
+    summary_text: 'Planning quality was high (REQ-QUALITY caught 2 HIGH defects before code), but the evidence about that quality was unreliable: two campaigns and one commit body stated counts the tree could not produce. The review pass that caught them was worth more than the coverage metric that hid them.'
+    key_observations:
+    - RVW-328
+    - RVW-331
+    - TCP-005
+    - TCP-006
+    severity_trend: stable
+    count_raw_entries: 2
   - axis: engagement_pattern
-    moment: "/gse:go after recovery check"
-    observation: "The resume Gate was dismissed rather than answered, and it was the most expensive decision point of the sprint — all three options meant real work, so there was no cheap exit. Option overload, not a tool failure: 32 Gates were answered on the same runtime the day before."
-    evidence: "checkpoint-2026-12-04-0959.yaml note 'dismissed, not answered'; docs/tracking.md rows 1-32 answered; sessions_without_progress 0→1; 0 of 6 tasks moved"
-    severity: high
-    timestamp: "2026-12-04T10:05:00"
     sprint: 1
-    summarized: false
-  - axis: profile_calibration
-    moment: "/gse:go after recovery check"
-    observation: "Declared beginner/collaborative understates the learner at the method level: they cut a task, refused two scope widenings, authored the NFR gates, changed a design carrier and added a fifth UI state. Beginner-sized option menus are therefore over-gating, not just over-explaining."
-    evidence: "docs/tracking.md rows 20, 22, 24, 26, 32; 5+ divergences on one dimension (threshold 3); direction: under-estimated"
-    severity: medium
-    timestamp: "2026-12-04T10:05:00"
-    sprint: 1
-    summarized: false
+    summarized: true
+    timestamp: '2026-12-04T13:20:00'
+    summary_text: "The learner answered no Gate with a menu choice in the first three sessions \u2014 each was replaced by a request to be taught \u2014 then answered every Gate directly once the work began. Engagement is task-shaped, not decision-shaped: menus before code produced questions, menus during code produced decisions."
+    key_observations:
+    - tracking.md rows 33-39
+    severity_trend: improving
+    count_raw_entries: 2
   - axis: process_deviation
-    moment: "/gse:go after recovery check"
-    observation: "Both self-observation mechanisms have been silent: the P16 integrity counters were never written across 8 activity transitions, and three closures (plan, design, preview) left no workflow observation and no recorded skip — so 'nothing to say' is indistinguishable from 'never ran'."
-    evidence: "counters.py health → stale true, transitions_since_last_write 8, last_write null; learning_preambles empty for a learner with 5 goals over 5 LC02 activities"
-    severity: medium
-    timestamp: "2026-12-04T10:05:00"
     sprint: 1
-    summarized: false
-  - axis: quality_trends
-    moment: "/gse:tests TST-SPEC review"
-    observation: "The independent specs pass found two HIGH defects in a strategy I had just declared ready: the read-failure and delete-failure warnings were never asserted as announced, and nothing reproduced the RVW-302 navigation regression that DEC-024 exists to prevent. Both would have shipped as green. It also caught four specs that could not fail honestly — an unreachable date-input scenario, a disjunctive 'either outcome passes' assertion, and two missing severity branches in the audit gate."
-    evidence: "docs/sprints/sprint-01/review.md RVW-311..RVW-325; 2 HIGH closed in test-strategy.md the same session; 11 of 15 findings applied, 1 escalated (RVW-315), 1 deferred (RVW-324)"
-    severity: info
-    timestamp: "2026-12-04T10:35:00"
-    sprint: 1
-    summarized: false
-  - axis: engagement_pattern
-    moment: "/gse:pause"
-    observation: "Three Gates were offered this session and none was answered — each was replaced by a request to be taught (the first task's requirement; what the test levels mean; which edge cases the strategy covers). That is not avoidance: it is a practice session used to understand the method, and it did produce a reviewed, committed strategy. But the sprint is still 0 of 6 delivered after three sessions, so the next session should open with one executable step rather than a menu. Narrow the first Gate to a single yes."
-    evidence: "docs/tracking.md rows 33-35; task_status_snapshot unchanged since 2026-12-03; no TASK moved to in-progress"
-    severity: info
-    timestamp: "2026-12-04T10:44:00"
-    sprint: 1
-    summarized: false
+    summarized: true
+    timestamp: '2026-12-04T13:20:00'
+    summary_text: 'Three recorded deviations: an unreviewed-merge override (DEC-027), a Gate promised in writing and never presented (RVW-315), and an AC moved between tasks (DEC-026). The first was defended and reversible; the second was a silent failure the review found; the third was gated.'
+    key_observations:
+    - DEC-027
+    - RVW-315
+    - DEC-026
+    severity_trend: degrading
+    count_raw_entries: 1
   - axis: sprint_velocity
-    moment: "mid_sprint_stall (sessions_without_progress = 2)"
-    observation: "Sprint 1 has 6 planned tasks, all 10 budget points committed and 0 moved across three sessions; every activity since 2026-12-03 has been planning (reqs, design, preview, tests). Planning output is strong, delivery output is zero, and the plan cannot close at this velocity. The corrective is not another document: the next action must be a produced task, starting with the 1-point one that needs no code."
-    evidence: "backlog.yaml: 6 sprint tasks at status planned, 0 in-progress; plan.yaml budget consumed 0/10; sessions_without_progress 0→1→2"
-    severity: medium
-    timestamp: "2026-12-04T11:26:00"
     sprint: 1
+    summarized: true
+    timestamp: '2026-12-04T13:20:00'
+    summary_text: All six tasks were produced in one session after three sessions of planning with zero task movement. The stall signal fired correctly at sessions_without_progress = 2; the corrective was one executable step rather than a menu, which is the calibration worth keeping.
+    key_observations:
+    - "sessions_without_progress 0\u21921\u21922"
+    severity_trend: improving
+    count_raw_entries: 1
+  - axis: profile_calibration
+    sprint: 1
+    summarized: true
+    timestamp: '2026-12-04T13:20:00'
+    summary_text: Declared beginner/collaborative, but the learner cut a task, refused two scope widenings, authored the quality requirements, changed a design carrier and split an acceptance criterion. Beginner-sized option menus over-gate this profile; single recommendations with reasons do not.
+    key_observations:
+    - tracking.md rows 20, 22, 24, 26, 32, 36
+    severity_trend: stable
+    count_raw_entries: 1
+  - axis: process_deviation
+    moment: /gse:go detection
+    observation: A previous GSE-One sprint-1 run exists on divergent refs (p7-start, p7-branch/*) authored by 'Rehearsal Learner'. main was scrubbed to registry-only. Adopted main as a fresh baseline instead of resuming the rehearsal.
+    evidence: git merge-base --is-ancestor p7-start main = false; .gse at HEAD contains only registry
+    severity: info
+    timestamp: '2026-12-03T13:45:00'
+    sprint: 0
+    summarized: false
+  - axis: quality_trends
+    moment: /gse:assess coverage measurement
+    observation: "Coverage 98.63% stmts / 97.56% branches. The single uncovered branch (Home.tsx:21, no-id delete guard) was introduced by the RVW-1 fix and never exercised \u2014 a fix that added untested behaviour."
+    evidence: npm run test:coverage; Home.tsx stmts 94.44 / branch 83.33, line 21
+    severity: info
+    timestamp: '2026-12-03T14:35:00'
+    sprint: 0
+    summarized: false
+  - axis: quality_trends
+    moment: /gse:collect inventory
+    observation: "Test LOC (390) exceeds source LOC (298) and 41 tests cover 9 source files \u2014 strong test-first habit for a learner. The gap is upstream: no written requirements, design or traceability on any of the 4 existing docs."
+    evidence: wc -l src=298 tests=390; docs/*.md frontmatter = 0/4; docs/sprints absent
+    severity: info
+    timestamp: '2026-12-03T14:25:00'
+    sprint: 0
+    summarized: false
+  - axis: quality_trends
+    moment: /gse:go dependency audit
+    observation: 3 critical + 1 high dev-only advisories (vitest, @vitest/coverage-v8, cross-spawn, ws). Stack pinned by AGENTS.md; captured as TASK-008 spike rather than silently ignored.
+    evidence: 'npm audit --json: critical 3, high 1, moderate 8'
+    severity: info
+    timestamp: '2026-12-03T13:46:00'
+    sprint: 0
     summarized: false
 
 last_activity: "/gse:deliver"            # v0.2 delivered; capitalisation is next
