@@ -120,9 +120,41 @@ workflow_observations:
     timestamp: "2026-12-03T13:46:00"
     sprint: 0
     summarized: false
+  - axis: engagement_pattern
+    moment: "/gse:go after recovery check"
+    observation: "The resume Gate was dismissed rather than answered, and it was the most expensive decision point of the sprint — all three options meant real work, so there was no cheap exit. Option overload, not a tool failure: 32 Gates were answered on the same runtime the day before."
+    evidence: "checkpoint-2026-12-04-0959.yaml note 'dismissed, not answered'; docs/tracking.md rows 1-32 answered; sessions_without_progress 0→1; 0 of 6 tasks moved"
+    severity: high
+    timestamp: "2026-12-04T10:05:00"
+    sprint: 1
+    summarized: false
+  - axis: profile_calibration
+    moment: "/gse:go after recovery check"
+    observation: "Declared beginner/collaborative understates the learner at the method level: they cut a task, refused two scope widenings, authored the NFR gates, changed a design carrier and added a fifth UI state. Beginner-sized option menus are therefore over-gating, not just over-explaining."
+    evidence: "docs/tracking.md rows 20, 22, 24, 26, 32; 5+ divergences on one dimension (threshold 3); direction: under-estimated"
+    severity: medium
+    timestamp: "2026-12-04T10:05:00"
+    sprint: 1
+    summarized: false
+  - axis: process_deviation
+    moment: "/gse:go after recovery check"
+    observation: "Both self-observation mechanisms have been silent: the P16 integrity counters were never written across 8 activity transitions, and three closures (plan, design, preview) left no workflow observation and no recorded skip — so 'nothing to say' is indistinguishable from 'never ran'."
+    evidence: "counters.py health → stale true, transitions_since_last_write 8, last_write null; learning_preambles empty for a learner with 5 goals over 5 LC02 activities"
+    severity: medium
+    timestamp: "2026-12-04T10:05:00"
+    sprint: 1
+    summarized: false
+  - axis: quality_trends
+    moment: "/gse:tests TST-SPEC review"
+    observation: "The independent specs pass found two HIGH defects in a strategy I had just declared ready: the read-failure and delete-failure warnings were never asserted as announced, and nothing reproduced the RVW-302 navigation regression that DEC-024 exists to prevent. Both would have shipped as green. It also caught four specs that could not fail honestly — an unreachable date-input scenario, a disjunctive 'either outcome passes' assertion, and two missing severity branches in the audit gate."
+    evidence: "docs/sprints/sprint-01/review.md RVW-311..RVW-325; 2 HIGH closed in test-strategy.md the same session; 11 of 15 findings applied, 1 escalated (RVW-315), 1 deferred (RVW-324)"
+    severity: info
+    timestamp: "2026-12-04T10:35:00"
+    sprint: 1
+    summarized: false
 
-last_activity: "/gse:preview"            # four wireframes approved; UX pass outstanding
-last_activity_timestamp: "2026-12-03T17:55:00"
+last_activity: "/gse:tests"              # strategy: 39 TSTs, atdd; TST-SPEC review fired
+last_activity_timestamp: "2026-12-04T10:20:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -160,8 +192,12 @@ activity_history:
     completed_at: "2026-12-03T15:55:00"
     sprint: 1
     notes: "8 REQs approved after a REQ-QUALITY pass (2 HIGH, 5 MEDIUM, 4 LOW, all amended): write path, delete path, unreadable-store guard and navigation carrier now covered."
-sessions_without_progress: 0           # reset: task statuses changed since the last snapshot           # incremented each /gse:go or /gse:resume with no TASK status change
-task_status_snapshot:                  # refreshed at /gse:resume 2026-12-04
+  - activity: tests
+    completed_at: "2026-12-04T10:20:00"
+    sprint: 1
+    notes: "Test strategy: 39 TSTs (9 unit / 23 integration / 7 policy) derived from 10 REQs; atdd per task; E2E declined with horizons; 3 contract changes named. STRATEGY review skipped (no trigger); TST-SPEC review fired (39 ≥ 20)."
+sessions_without_progress: 1           # nothing moved since the snapshot; incremented by /gse:go 2026-12-04 (threshold 3)
+task_status_snapshot:                  # refreshed at /gse:go 2026-12-04 (unchanged since 2026-12-03)
   TASK-001: planned
   TASK-002: open
   TASK-003: planned
@@ -178,7 +214,7 @@ task_status_snapshot:                  # refreshed at /gse:resume 2026-12-04
   TASK-014: planned
 
 # Review findings counter (used by hooks)
-review_findings_open: 9                # RVW-7 resolved (already covered by the RVW-1 fix); RVW-3..6,8..12 open; RVW-13 refused
+review_findings_open: 11               # 9 from docs/review.md (RVW-3..6,8..12) + RVW-315 (Gate before TASK-003) + RVW-324 (deferred to DELIVER); the 15 TST-SPEC findings are otherwise closed 2026-12-04
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

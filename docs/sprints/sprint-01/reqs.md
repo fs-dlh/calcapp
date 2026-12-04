@@ -76,7 +76,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      `date` has no leading or trailing whitespace.
   3. Given that stored expense falls in the displayed month, when the dashboard renders, then its
      amount is included in the total (42.50 € for one Food expense of 42.5).
-- **Traces:** derives_from (TASK-001) | tested_by (—)
+- **Traces:** derives_from (TASK-001) | tested_by (TST-001, TST-020, TST-021, TST-042)
 
 ### REQ-002 — An unreadable store is reported, in the list and in the total
 
@@ -99,7 +99,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      `0.00 €` are shown exactly as before.
   4. Given the store cannot be read, then no monthly total is rendered, or it is labelled
      unavailable; `0.00 €` appears only in AC3's readable-and-empty case.
-- **Traces:** derives_from (TASK-003) | tested_by (—)
+- **Traces:** derives_from (TASK-003) | tested_by (TST-004, TST-005, TST-009, TST-022, TST-023, TST-024, TST-025)
 
 ### REQ-003 — A failed save keeps the expense, says so, and never overwrites what it could not read
 
@@ -130,7 +130,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      warning reads "Not deleted — the browser refused to store the change.
   7. Given two stored rows that share an id, when the user deletes one, then **exactly one** row
      is removed and the total drops once — deletion targets one row, never every row with that id.
-- **Traces:** derives_from (TASK-003) | tested_by (—)
+- **Traces:** derives_from (TASK-003) | tested_by (TST-026, TST-027, TST-028, TST-029, TST-030, TST-031, TST-032, TST-043)
 
 ### REQ-004 — Ids are generated without `crypto.randomUUID`, and never collide
 
@@ -155,7 +155,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      satisfiable if generation consults the existing ids, so the contract is
      `makeId(existing: readonly string[]): string`, not a bare clock read.
 - **Metric:** rows in storage sharing an id — target 0.
-- **Traces:** derives_from (TASK-004) | tested_by (—)
+- **Traces:** derives_from (TASK-004) | tested_by (TST-006, TST-007, TST-033, TST-034, TST-054)
 
 ### REQ-005 — The work reaches the learner's own repository
 
@@ -176,7 +176,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      attempted to `origin`.
   3. Given a fresh clone of `fs-dlh/calcapp`, when `npm ci` then `npm run test:run` runs, then
      41 tests pass — the pushed repository is complete, not just present.
-- **Traces:** derives_from (TASK-009) | tested_by (—)
+- **Traces:** derives_from (TASK-009) | tested_by (M-01, M-02, M-03 — manual, RVW-108)
 
 ### REQ-006 — An expense is classified as regular or once-off
 
@@ -230,7 +230,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
   7. Given a save that failed (REQ-003 AC1), when the expense is carried to the dashboard in
      session state, then the row shows **the classification the user chose**, not the default —
      the carrier preserves the object shape whether or not the write succeeded.
-- **Traces:** derives_from (TASK-013) | tested_by (—)
+- **Traces:** derives_from (TASK-013) | tested_by (TST-002, TST-003, TST-008, TST-035..TST-040)
 
 ## Non-Functional Requirements
 
@@ -249,7 +249,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
 - **Acceptance Criteria:**
   1. Every expense saved through the add flow appears in the dashboard list.
   2. Every such expense dated in the current month is included in the total shown.
-- **Traces:** derives_from (TASK-001, TASK-003) | tested_by (—)
+- **Traces:** derives_from (TASK-001, TASK-003) | tested_by (TST-041, TST-042, TST-044)
 
 ### REQ-102 — No regression, no weakened tests
 
@@ -273,7 +273,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      `tests/` through `tsconfig.test.json`. Vitest transpiles without type-checking, so this is
      the only AC that notices a required-field change breaking a typed literal. Raising a REQ-104
      budget is itself a DEC-.
-- **Traces:** derives_from (TASK-003, TASK-004, TASK-013) | tested_by (—)
+- **Traces:** derives_from (TASK-003, TASK-004, TASK-013) | tested_by (TST-050, TST-056)
 
 ### REQ-103 — Warnings are announced, not merely coloured
 
@@ -287,7 +287,7 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      appears** (`tabIndex={-1}`): a live region mounted already-populated is not announced, so the
      attribute alone does not meet this requirement's metric.
   2. No requirement in this cycle signals state by colour alone.
-- **Traces:** derives_from (TASK-003) | tested_by (—)
+- **Traces:** derives_from (TASK-003) | tested_by (TST-008, TST-022, TST-023, TST-026, TST-027, TST-031, TST-039)
 
 ### REQ-104 — The quality gates are enforced, not merely displayed
 
@@ -327,22 +327,22 @@ This fence exists so the cycle cannot quietly grow. Anything here needs a new de
      moderate, or an unreachable registry, then it exits 0.
   4. Given a push to `main` on `fs-dlh/calcapp`, when the workflow completes, then its log shows
      the three gate steps and the run is red if any failed.
-- **Traces:** derives_from (TASK-014) | tested_by (—)
+- **Traces:** derives_from (TASK-014) | tested_by (TST-050, TST-051, TST-052, TST-053)
 
 ## Traceability Matrix
 
 | Req ID  | Design | Tests | Status |
 |---------|--------|-------|--------|
-| REQ-001 | — | — | draft |
-| REQ-002 | — | — | draft |
-| REQ-003 | — | — | draft |
-| REQ-004 | — | — | draft |
-| REQ-005 | — | — | draft |
-| REQ-006 | — | — | draft |
-| REQ-101 | — | — | draft |
-| REQ-102 | — | — | draft |
-| REQ-103 | — | — | draft |
-| REQ-104 | — | — | draft |
+| REQ-001 | §2 expense.ts | TST-001, TST-020, TST-021, TST-042 | approved |
+| REQ-002 | §2 storage.ts | TST-004, TST-005, TST-009, TST-022, TST-023, TST-024, TST-025 | approved |
+| REQ-003 | §2 AddExpense / pending / Home | TST-026, TST-027, TST-028, TST-029, TST-030, TST-031, TST-032, TST-043 | approved |
+| REQ-004 | §2 AddExpense | TST-006, TST-007, TST-033, TST-034, TST-054 | approved |
+| REQ-005 | §2 configuration | manual M-01..M-03 (RVW-108 exemption) | approved |
+| REQ-006 | §2 expense / ExpenseForm / Home | TST-002, TST-003, TST-008, TST-035..TST-040 | approved |
+| REQ-101 | §2 all | TST-041, TST-042, TST-044 | approved |
+| REQ-102 | §2 all | TST-050, TST-056 | approved |
+| REQ-103 | §2 Home | TST-008, TST-022, TST-023, TST-026, TST-027, TST-031, TST-039 | approved |
+| REQ-104 | §2 configuration | TST-050, TST-051, TST-052, TST-053 | approved |
 
 ## Quality Coverage Matrix
 

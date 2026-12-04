@@ -60,8 +60,11 @@ workflow:
     - activity: preview
       completed_at: "2026-12-03T17:55:00"
       notes: "Static variant (app already exists). Four wireframes: readable / unreadable / failed-save / add form. Preview surfaced an unrequested marker: the unsaved row is now marked in the list (REQ-003 AC1 amended). UX heuristic pass still running."
-  active: tests
-  pending: [produce, review, deliver]
+    - activity: tests
+      completed_at: "2026-12-04T10:20:00"
+      notes: "Test strategy approved: 42 TSTs (6 unit / 29 integration / 5 acceptance / 2 policy), atdd red-before-green per task, 10/10 REQs covered (REQ-005 manual by RVW-108 exemption). E2E declined with horizons; 3 pre-existing tests declared as contract changes (storage:27 corrupt-JSON semantics, ExpenseForm:14 classification, storage Result shapes). Revised after the TST-SPEC review: 2 HIGH closed (RVW-311 announcement assertions, RVW-312 TST-043 navigation survival), 11 findings applied, RVW-315 escalated to TASK-003."
+  active: produce
+  pending: [review, deliver]
   skipped: []
 
 coherence:
