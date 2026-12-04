@@ -1,10 +1,16 @@
 # Continuous integration for CalcApp (AI4SE edition 2, day 4 — "Measuring quality").
 # On every push and pull request: install, lint, test with coverage, build.
+#
+# REQ-104: the three quality gates are steps, not messages. A failing coverage floor, a
+# bundle over budget or a high/critical runtime advisory turns the run red. The weekly
+# schedule exists so a newly published advisory is seen even in a quiet repository.
 name: CI
 
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
 
 jobs:
   check:
@@ -17,5 +23,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # (a) coverage floor — per file, lines 100 % (thresholds live in vite.config.ts)
       - run: npm run test:coverage
+      # (b) payload budget — chained inside `build` after `vite build`
       - run: npm run build
+      # (c) runtime advisories — high/critical in the production tree only (DEC-007)
+      - run: npm run audit:runtime
