@@ -242,7 +242,7 @@ task_status_snapshot:                  # refreshed at /gse:produce 2026-12-04T11
   TASK-014: done
 
 # Review findings counter (used by hooks)
-review_findings_open: 5                # open: RVW-336 (action SHAs, partial) + RVW-8/9/10 (test hygiene) + RVW-11 (error page); RVW-4 and RVW-339 fixed 2026-12-04
+review_findings_open: 4                # open: RVW-336 (action SHAs, partial) + RVW-8/9/10 (test hygiene); RVW-11 fixed 2026-12-04, RVW-4 and RVW-339 before it
 
 # /gse:audit history — appended by /gse:audit Step 6 after each audit execution.
 # Used for trend analysis (spec §14 Methodology Audit) and /gse:audit --auto cooldown checks.

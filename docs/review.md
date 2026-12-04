@@ -18,7 +18,7 @@ unvalidated, tests that prove nothing.
 | RVW-8 | LOW | `tests/money.test.ts` | later | open |
 | RVW-9 | LOW | `tests/App.test.tsx` | later | open |
 | RVW-10 | LOW | `tests/AddExpense.test.tsx` | later | open |
-| RVW-11 | LOW | `src/App.tsx` | later | open |
+| RVW-11 | LOW | `src/App.tsx` | later | fixed — error page (3632561) |
 | RVW-12 | LOW | `tests/Home.test.tsx` | later | fixed — TASK-013 (Home test imports StoredExpense) |
 | RVW-13 | LOW | `src/storage.ts` | refuse — missing trailing newline is cosmetic; a formatter can handle it later, not worth a review cycle | refused |
 
