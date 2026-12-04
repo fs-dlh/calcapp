@@ -21,7 +21,7 @@ gse:
 ## Test Strategy
 
 - **Domain:** web (unchanged) · **Framework:** Vitest 4 + Testing Library + jsdom (unchanged)
-- **Pyramid target:** unchanged — sprint 2 adds 4 integration and 2 acceptance checks; the
+- **Pyramid target:** unchanged — sprint 2 adds 4 integration and 2 policy checks; the
   distribution stays ~14 % unit / 69 % integration / 12 % acceptance / 5 % policy.
 - **Coverage target:** unchanged — per-file lines 100 %, gated. No exception is requested for the
   new predicate; if it cannot reach 100 %, the test is wrong, not the gate.

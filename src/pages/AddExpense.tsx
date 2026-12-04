@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import ExpenseForm from '../ExpenseForm'
 import { remember } from '../pending'
-import { loadExpenses, makeId, saveExpenses } from '../storage'
+import { existingIds, loadExpenses, makeId, saveExpenses } from '../storage'
 import type { ExpenseDraft } from '../expense'
 
 export default function AddExpense() {
@@ -22,11 +22,10 @@ export default function AddExpense() {
 
     // The ids already stored are handed to makeId so a collision is impossible rather than
     // unlikely (REQ-004 AC4). Rows without an id carry nothing to collide with.
-    const existingIds = existing.expenses
-      .map((expense) => expense.id)
-      .filter((id): id is string => typeof id === 'string')
+    // Against the raw rows, so a new id cannot collide with a row the guard hides (REQ-004 AC4).
+    const ids = existingIds(existing.rows)
 
-    const expense = { ...draft, id: makeId(existingIds) }
+    const expense = { ...draft, id: makeId(ids) }
     // Appends to the rows as parsed, so a row this build cannot render is not deleted by
     // this add (DEC-028).
     const written = saveExpenses([...existing.rows, expense])

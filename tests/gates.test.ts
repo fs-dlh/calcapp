@@ -156,6 +156,10 @@ describe('gate configuration', () => {
     expect(config).toContain('perFile: true')
     expect(config).toContain('lines: 100')
     expect(config).toContain("'src/main.tsx'")
+    // Two ways to retire the floor while every string above stays intact: let vitest raise
+    // the threshold itself, or exclude the file that fails.
+    expect(config).not.toContain('autoUpdate')
+    expect(config).not.toMatch(/exclude:\s*\[[^\]]*src\/(pages|expense|storage|money|App)/)
   })
 
   it('TST-053: CI runs the three gates on push and on a weekly schedule', () => {
@@ -190,6 +194,17 @@ describe('workflow pinning (REQ-105)', () => {
     for (const ref of refs) expect(ref).toMatch(/@[0-9a-f]{40}$/)
   })
 
+  // A shape test alone accepts a fabricated hash: @000…0 passes every regex. These add the
+  // two facts the shape cannot carry — the actions are the expected ones, and no pin is a
+  // placeholder. Realness is bought by M-05 (the run that uses them), not by a local test.
+  it('TST-057: the expected actions are present and none is a placeholder', () => {
+    const refs = [...workflow().matchAll(/uses:\s*(\S+)/g)].map((match) => match[1])
+
+    expect(refs.some((ref) => ref.startsWith('actions/checkout@'))).toBe(true)
+    expect(refs.some((ref) => ref.startsWith('actions/setup-node@'))).toBe(true)
+    for (const ref of refs) expect(ref).not.toMatch(/@0{40}$/)
+  })
+
   it('TST-057: each pin names its human version in a trailing comment', () => {
     const lines = workflow()
       .split('\n')
@@ -199,7 +214,13 @@ describe('workflow pinning (REQ-105)', () => {
   })
 
   it('TST-058: pinning did not remove the least-privilege settings', () => {
-    expect(workflow()).toMatch(/permissions:\s*\n\s*contents:\s*read/)
-    expect(workflow()).toContain('persist-credentials: false')
+    const text = workflow()
+
+    expect(text).toMatch(/permissions:\s*\n\s*contents:\s*read/)
+    // Exactly one permissions block, so a job-level override cannot widen the workflow's.
+    expect([...text.matchAll(/^\s*permissions:/gm)]).toHaveLength(1)
+    expect(text).not.toContain('write-all')
+    // Not in a comment: a `# persist-credentials: false` must not pass as one.
+    expect(text).toMatch(/^\s*persist-credentials:\s*false\s*$/m)
   })
 })

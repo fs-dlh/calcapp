@@ -3,7 +3,7 @@ import { classificationLabel } from '../expense'
 import { formatAmount, monthTotal } from '../money'
 import { clear, read } from '../pending'
 import type { PendingExpense } from '../pending'
-import { isRenderableExpense, loadExpenses, makeId, saveExpenses } from '../storage'
+import { existingIds, isRenderableExpense, loadExpenses, makeId, saveExpenses } from '../storage'
 import type { ReadResult, StoredExpense } from '../storage'
 
 const READ_FAILED =
@@ -65,8 +65,11 @@ export default function Home() {
 
   const visible = [...rows].sort((a, b) => b.expense.date.localeCompare(a.expense.date))
   // The total describes storage, so carried expenses are shown but not counted — the warning
-  // is what says they are not stored (asserted by TST-030's total case).
-  const total = result.ok ? monthTotal(result.expenses, currentMonth()) : null
+  // is what says they are not stored (TST-030).
+  // And when every stored row is hidden there is no number to show: `0,00 €` above "could not
+  // be shown" is the claim "you have no expenses" (DEC-017), which is what this guard prevents.
+  const countsNothing = hiddenCount > 0 && storedExpenses.length === 0
+  const total = result.ok && !countsNothing ? monthTotal(result.expenses, currentMonth()) : null
 
   function announceRemoval() {
     setStatus(REMOVED)
@@ -79,11 +82,9 @@ export default function Home() {
   // is only reachable when the store is readable: writing after a failed read would replace the
   // whole history (REQ-003 AC5).
   function handleRetry(entry: PendingExpense, storedRows: readonly unknown[], position: number) {
-    const existingIds = storedExpenses
-      .map((expense) => expense.id)
-      .filter((id): id is string => typeof id === 'string')
+    const ids = existingIds(storedRows)
     const expense =
-      entry.expense.id === undefined ? { ...entry.expense, id: makeId(existingIds) } : entry.expense
+      entry.expense.id === undefined ? { ...entry.expense, id: makeId(ids) } : entry.expense
 
     const rows = [...storedRows, expense]
     if (!saveExpenses(rows).ok) return

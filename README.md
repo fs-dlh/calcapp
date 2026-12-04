@@ -89,7 +89,7 @@ All scripts are defined in `package.json`:
 | `npm start` | serve the built `dist/` via `vite preview` on `$PORT` (default 3000) |
 | `npm run preview` | serve the built `dist/` (Vite preview defaults) |
 | `npm test` | Vitest in watch mode (`q` to quit) |
-| `npm run test:run` | Vitest once (used in CI and in the Docker build) |
+| `npm run test:run` | Vitest once (used in the Docker build; CI runs the coverage gate below) |
 | `npm run test:coverage` | Vitest once with coverage; **fails** if any `src/` file is below 100 % lines |
 | `npm run audit:runtime` | runtime-advisory gate: fails on a high/critical advisory in the production tree only |
 | `npm run lint` | ESLint over the whole repository, including `scripts/` |
@@ -171,7 +171,8 @@ The delete confirmation is a deliberate trade-off: one more click against losing
 
 ## Tests and evidence
 
-132 tests at v0.2.1 (136 after v0.3), 100 % statements, branches, lines and functions, with per-file
-line coverage gated. Each sprint's requirements, design, review findings, test campaigns and release
-notes live under `docs/sprints/`. The decision log is `.gse/decisions.md` — every non-obvious choice
-records the alternatives it rejected.
+143 tests at v0.3, 100 % statements, branches, lines and functions, with per-file line coverage
+gated — the authoritative count is in every CI log, so this sentence cannot quietly drift. Each
+sprint's requirements, design, review findings, test campaigns and release notes live under
+`docs/sprints/`. The decision log is `.gse/decisions.md` — every non-obvious choice records the
+alternatives it rejected.

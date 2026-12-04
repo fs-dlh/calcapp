@@ -1,0 +1,9 @@
+# REQ-105 bought provenance and paid in patch flow: a pinned action never moves on its own, and
+# the weekly CI schedule re-runs the same SHAs. This is the refresh path (RVW-359).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2

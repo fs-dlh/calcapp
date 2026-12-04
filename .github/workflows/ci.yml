@@ -17,9 +17,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A hanging test would otherwise hold a runner for the 360-minute default, and parallel
+    # runs on a public repo would starve each other (RVW-358).
+    timeout-minutes: 10
     steps:
       # Pinned to the commit SHA of the latest v4 (REQ-105). A tag can move; a SHA cannot.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
