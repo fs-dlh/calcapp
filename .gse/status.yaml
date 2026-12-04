@@ -165,8 +165,8 @@ workflow_observations:
     sprint: 0
     summarized: false
 
-last_activity: "/gse:reqs"               # REQ-007 + REQ-105 approved; design is next
-last_activity_timestamp: "2026-12-04T14:45:00"
+last_activity: "/gse:design"             # one contract change (DEC-031/032); tests are next
+last_activity_timestamp: "2026-12-04T14:50:00"
 
 # Per-activity completion history (appended by orchestrator at each transition).
 # Authoritative source for `workflow.completed[*].completed_at` in `.gse/plan.yaml`.
@@ -188,6 +188,10 @@ activity_history:
     completed_at: "2026-12-04T14:45:00"
     sprint: 2
     notes: "REQ-007 and REQ-105 added and approved; REQ-101 amended (a second clause, not a widened metric); OQ-007 decided at REQS rather than carried to design."
+  - activity: design
+    completed_at: "2026-12-04T14:50:00"
+    sprint: 2
+    notes: "DEC-031 (read guard reuses isCalendarDate — one definition) and DEC-032 (a padded legacy row becomes hidden and reported). No component change; preview skipped with a reason."
 
 sessions_without_progress: 0           # sprint 2 opens clean
 task_status_snapshot:                  # refreshed at /gse:plan 2026-12-04 (sprint 2)

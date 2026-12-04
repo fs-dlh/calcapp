@@ -42,9 +42,14 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-04T14:45:00"
       notes: "Two new requirements approved: REQ-007 (an uncountable stored row is reported, preserved, never silently omitted) and REQ-105 (the two Actions pinned, least privilege kept). REQ-101 amended with a second clause. OQ-007 decided: hide and report, one state."
-  active: design
-  pending: [preview, tests, produce, review, deliver]
-  skipped: []
+    - activity: design
+      completed_at: "2026-12-04T14:50:00"
+      notes: "One contract change: the read guard requires isCalendarDate (DEC-031, one definition). One consequence: a padded legacy row moves from rendered-uncounted to hidden-reported (DEC-032). No component, no data model. Preview skipped by reason."
+  active: tests
+  pending: [produce, review, deliver]
+  skipped:
+    - activity: preview
+      reason: "No new screen and no new visual language — the only visible change is the count inside an alert region that already exists and is already tested (DEC-028)."
 
 coherence:
   last_evaluated: "2026-12-04T14:30:00"

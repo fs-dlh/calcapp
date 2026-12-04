@@ -472,3 +472,37 @@
 - **Traces:** derives_from [RVW-346, REQ-103]; impacts [TASK-003, TST-022, TST-027, TST-031]
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-031 — The read guard reuses `isCalendarDate`
+
+- **Sprint:** 2
+- **Type:** data-model
+- **Tier:** Inform (design-level, affects the whole read path)
+- **Date:** 2026-12-04
+- **Activity:** /gse:design — TASK-017
+- **Options considered:** A. Import `isCalendarDate` from `expense.ts` (chosen) · B. A second regex inside `storage.ts` · C. Validate only on write and accept the read gap
+- **Chosen:** A
+- **Rationale:** "a date this app can count" must have one definition. B drifts silently: the write path would accept what the read path rejects (or the reverse) and both would stay green. C is the status quo this sprint exists to end.
+- **Consequence horizon:** Now: one import, one predicate. 3 months: a date rule change touches one file. 1 year: no divergence to reconcile.
+- **Reversibility:** Low cost.
+- **Review trigger:** if the read guard needs to tolerate a date the write path refuses, the tolerance belongs in `classificationLabel`-style narrowing, not a second parser.
+- **Traces:** derives_from [REQ-007]; impacts [TASK-017, DES-storage]
+- **Status:** accepted
+- **Decided by:** agent — learner informed
+
+### DEC-032 — A padded legacy row becomes hidden and reported, not rendered and uncounted
+
+- **Sprint:** 2
+- **Type:** behavioral
+- **Tier:** Gate (visible consequence for existing data)
+- **Date:** 2026-12-04
+- **Activity:** /gse:design — TASK-017, with REQ-007
+- **Options considered:** A. Hidden and reported (chosen) · B. Rendered with a "not counted" marker · C. Rendered as today, uncounted and silent
+- **Chosen:** A
+- **Rationale:** B leaves a visible row outside the total — the disagreement RVW-106 and REQ-002 AC4 exist to end. C is the silence REQ-007 forbids. A costs the user the sight of the row, which is why the notice exists and why TASK-018 (repair path) is the next step rather than an afterthought.
+- **Consequence horizon:** Now: a padded row leaves the list on next load, announced. 3 months: users with such rows have no action until TASK-018 lands — accepted at the scope Gate. 1 year: no migration debt, because nothing was rewritten.
+- **Reversibility:** Low cost — the predicate can be relaxed and the notice kept.
+- **Review trigger:** if users report a missing expense as "lost", the repair path becomes urgent.
+- **Traces:** derives_from [REQ-007, DEC-010, DEC-028]; impacts [TASK-017, TASK-018]
+- **Status:** accepted
+- **Decided by:** user (OQ-007 at REQS: hide and report)
